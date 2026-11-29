@@ -7,7 +7,7 @@ import type { DiaryEntry, DiaryStore } from "./diary-store";
 import { findDates } from "./find-dates";
 import type { Content, ModelClient } from "./model";
 import { askPersonalAgent, NOT_FOUND } from "./personal-agent";
-import { searchEntries } from "./search";
+import { questionKeywords, searchEntries } from "./search";
 
 const entry = (id: string, date: string, title: string, body: string): DiaryEntry =>
   ({ id, entry_date: date, title, body_text: body, mood: null, tags: [] });
@@ -40,6 +40,25 @@ describe("search", () => {
     expect(searchEntries(entries, ["monal"]).entries.map((e) => e.id)).toEqual(["e1"]);
     expect(searchEntries(entries, ["zebra"])).toMatchObject({ matched: false });
     expect(searchEntries(entries, [], "oldest").entries[0].id).toBe("e1");
+  });
+});
+
+describe("first search", () => {
+  it("keeps only meaningful words", () => {
+    expect(questionKeywords("Where did we go for my sister's birthday?")).toEqual(["sister", "birthday"]);
+  });
+
+  it("sends matching entries with the question, and nothing when none match", async () => {
+    const answer = call("answer", { reply: "Monal.", uses_diary: true, source_ids: ["e1"] });
+    const hit = scripted(answer);
+    const result = await askPersonalAgent({ question: "sister birthday", today: "2026-11-29", store, model: hit.model });
+    expect(result).toMatchObject({ found: true, searches: 1 });
+    expect(JSON.stringify(hit.seen[0].contents)).toContain("It was raining");
+    expect(JSON.stringify(hit.seen[0].contents)).not.toContain("Studied all night");
+
+    const miss = scripted(call("answer", { reply: "Here is a draft.", uses_diary: false, source_ids: [] }));
+    await askPersonalAgent({ question: "polish my poem about oceans", today: "2026-11-29", store, model: miss.model });
+    expect(JSON.stringify(miss.seen[0].contents)).not.toMatch(/raining|Studied/);
   });
 });
 

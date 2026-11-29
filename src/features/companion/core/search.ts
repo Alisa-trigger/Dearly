@@ -5,6 +5,19 @@ export type Order = "relevance" | "newest" | "oldest";
 
 const normalise = (text: string) => text.toLocaleLowerCase().normalize("NFKC");
 
+const COMMON = new Set(
+  ("a an and are as at be been but by did do does for from had has have help how i in is it last me my of on or our " +
+    "she he so that the their them there they this to was we were what when where which who why with you your about " +
+    "can could would should tell find show write writing today day time went go some something anything ever").split(" "),
+);
+
+/** The meaningful words of a question, for a first search before asking the model. */
+export function questionKeywords(question: string): string[] {
+  return normalise(question)
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((word) => word.length > 2 && !COMMON.has(word));
+}
+
 export function searchEntries(
   entries: DiaryEntry[],
   keywords: string[],
