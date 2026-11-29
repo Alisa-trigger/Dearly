@@ -30,3 +30,18 @@ Times are Pakistan time (UTC+5).
 - Files: `.gitignore`, `.env.example`, `docs/PROGRESS_LOG.md`, `docs/DECISION_LOG.md`.
 - Verification: watcher not running; `main` matched `origin/main`; ignore rules checked with `git check-ignore`.
 - Next: check current official documentation for Supabase Auth, Next.js, ADK and Gemini.
+
+### 2. Official documentation check (2026-11-29)
+
+- Objective: confirm packages and patterns before choosing them.
+- Files: none.
+- Result: Next.js 16.4.6 (`proxy.ts`); `@supabase/ssr` 0.12.7; `@supabase/supabase-js` 2.119.2; `@google/adk` 2.5.0; `gemini-3.8-flash`; `gemini-embedding-001`.
+- Not yet verified: against installed packages or live APIs; embedding dimension; ADK TypeScript multi-agent API; Vertex AI region.
+- Warning: ADK quickstart requires Node 24.13.0+ and npm 11.8+; installed are 24.3.0 and 11.4.2.
+
+### 3. Requirements traceability (2026-11-29)
+
+- Objective: record every requirement so none is dropped.
+- Files: `docs/REQUIREMENTS_TRACEABILITY.md`.
+- Verification: 180 rows, unique IDs, consistent columns and statuses.
+- Next: architecture, schema, security, API, agent, testing and roadmap documents.

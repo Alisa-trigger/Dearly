@@ -1,0 +1,295 @@
+# Requirements traceability
+
+Source of truth: the Dearly master specification (2026-11-29) and the product owner's later additions on authentication, Git workflow and traceability. `§` is the master specification section; `A` marks an addition.
+
+**Statuses:** NOT STARTED, IN PROGRESS, IMPLEMENTED, TESTED, BLOCKED, DEFERRED (needs a written reason).
+
+**Priority** sets build order only. Every row is required. **P0** security and the two demo journeys. **P1** core application. **P2** remaining product capability.
+
+**Rules**
+
+1. Never silently remove or simplify a requirement.
+2. Placeholder UI is not IMPLEMENTED.
+3. TESTED needs evidence in the Evidence column.
+4. If something cannot be finished by the deadline, record what remains and why.
+5. For a technical limitation, propose an alternative that keeps the user-facing requirement.
+6. Update this file after every meaningful milestone, and keep it consistent with the other documents and the code.
+7. Audit every row before declaring the project complete.
+8. At the end of each phase, report completed, tested, pending, blocked and deviations.
+
+A feature is done only when its UI and backend work, data persists, permissions are enforced, errors are handled, tests pass and behaviour is verified (§21).
+
+## Working process
+
+| ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
+|---|---|---|---|---|---|---|---|---|
+| PRC-01 | 1,20 | Read-only inspection before changes; preserve existing work | P0 | Report of folder, Git, tools, cloud, env files | TESTED | PROGRESS_LOG | Operation 0 commands | |
+| PRC-02 | 2.1-2.3 | Report before and after each meaningful operation; show failures | P0 | Every operation has both reports, with actual results | IN PROGRESS | | | |
+| PRC-03 | 2.4 | Small verifiable stages; approval before destructive, paid or irreversible actions | P0 | No such action without approval | IN PROGRESS | | | |
+| PRC-04 | 2.5 | Live progress log and decision log with status summary | P0 | Both updated per operation | IN PROGRESS | docs/ | | |
+| PRC-05 | 2.6 | Phase and session summaries with exact next steps | P1 | Delivered at each phase and session end | IN PROGRESS | | | |
+| PRC-06 | A,18 | Meaningful commits after verified operations; regular pushes to main; report hash, files, checks, result | P0 | History matches reports | IN PROGRESS | | e6f9510 | |
+| PRC-07 | A,15,18 | No secrets, env files or sensitive data committed; .gitignore correct | P0 | Ignore check and secret scan before commits | IN PROGRESS | .gitignore | git check-ignore, scan before e6f9510 | |
+| PRC-08 | A,18 | Run type check, lint, tests before commit; no broken or unverified milestones; no force push | P0 | Checks reported per commit | IN PROGRESS | | | Code needed |
+| PRC-09 | A | Auto-push watcher stays off | P0 | No watcher process | IN PROGRESS | autopush.ps1 | Process check, Operation 1 | |
+| PRC-10 | A | Traceability maintained; final full audit | P0 | This file current; audit delivered | IN PROGRESS | docs/ | | |
+
+## Product principles
+
+| ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
+|---|---|---|---|---|---|---|---|---|
+| PRD-01 | 3 | AI is a bridge to human relationships; no dependency, manipulation or guilt | P0 | Agent instructions and tests reflect it | NOT STARTED | agents | | |
+| PRD-02 | 3 | Not a generic chatbot or notes app, surveillance or monitoring tool; every feature serves journaling, memory, expression or connection | P0 | Design review passes | NOT STARTED | | | |
+| PRD-03 | 3 | Serves couples, friends, siblings, parents and children, distant families, individuals | P1 | Copy and space model do not assume one relationship type | NOT STARTED | | | |
+
+## Authentication and onboarding
+
+| ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
+|---|---|---|---|---|---|---|---|---|
+| AUTH-01 | 4.1,A | Supabase Auth only, with the official Next.js App Router SSR integration | P0 | No other auth provider; @supabase/ssr used | NOT STARTED | lib/supabase | | |
+| AUTH-02 | 4.1,A | Email and password registration and login | P0 | Works against real project | NOT STARTED | | | Supabase project |
+| AUTH-03 | A | Email verification | P0 | Unverified user cannot enter; link confirms | NOT STARTED | auth/confirm | | Supabase project, email template |
+| AUTH-04 | 4.1,A | Password recovery and reset | P0 | Reset link sets new password | NOT STARTED | | | Supabase project |
+| AUTH-05 | 4.1,A | Logout and secure session management; expired sessions handled | P0 | Session cleared; refresh works | NOT STARTED | proxy.ts | | |
+| AUTH-06 | A | Google OAuth architecture and configuration | P1 | Callback route and setup guide; sign-in works once credentials exist | NOT STARTED | auth/callback | | Google OAuth client |
+| AUTH-07 | 4.1,A | Protected routes and authenticated server operations; client checks never the only layer | P0 | Signed-out requests rejected server side | NOT STARTED | | | |
+| AUTH-08 | A | Profile created automatically, linked to auth user ID | P0 | Trigger creates row on signup | NOT STARTED | migrations | | Supabase project |
+| AUTH-09 | A | Correct sessions across server and client components | P0 | Both read the same user | NOT STARTED | lib/supabase | | |
+| AUTH-10 | A | Authentication and authorisation tested before diary and agent features | P0 | Auth and RLS tests pass first | NOT STARTED | tests | | Supabase project |
+| AUTH-11 | 4.1 | User profiles and profile editing | P1 | Edits persist | NOT STARTED | | | |
+| AUTH-12 | 4.1 | User preferences | P1 | Persist and take effect | NOT STARTED | | | |
+| AUTH-13 | 4.1 | Onboarding, understandable without technical knowledge | P1 | New user reaches first entry | NOT STARTED | | | Designs |
+| AUTH-14 | 4.1 | Companion creation during onboarding | P1 | Companion saved | NOT STARTED | | | CMP-01 |
+| AUTH-15 | 4.1 | Shared-space invitation onboarding | P1 | Invited new user can join | NOT STARTED | | | SPC-02 |
+
+## My Diary
+
+| ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
+|---|---|---|---|---|---|---|---|---|
+| DRY-01 | 4.2 | Create, edit, delete private entries | P0 | Persisted, owner only | NOT STARTED | | | AUTH-10 |
+| DRY-02 | 4.2 | Autosave drafts | P1 | Draft survives reload | NOT STARTED | | | |
+| DRY-03 | 4.2 | Rich or structured text | P1 | Formatting persists; rendered safely | NOT STARTED | | | |
+| DRY-04 | 4.2 | Titles, dates, timestamps | P0 | Stored and shown | NOT STARTED | | | |
+| DRY-05 | 4.2 | Tags | P1 | Add, remove, filter | NOT STARTED | | | |
+| DRY-06 | 4.2 | Voluntary mood labels | P1 | Optional; never inferred | NOT STARTED | | | |
+| DRY-07 | 4.2 | Image attachments | P1 | Private upload and view | NOT STARTED | | | SEC-06 |
+| DRY-08 | 4.2 | Voice recordings and transcriptions on entries | P1 | Attached and viewable | NOT STARTED | | | VOX-01 |
+| DRY-09 | 4.2 | Search and filtering | P1 | Finds only own entries | NOT STARTED | | | |
+| DRY-10 | 4.2 | Calendar view | P2 | Entries by date | NOT STARTED | | | |
+| DRY-11 | 4.2 | Entry history | P2 | Previous versions viewable | NOT STARTED | | | |
+| DRY-12 | 4.2 | Favourite or pinned entries | P2 | Persisted | NOT STARTED | | | |
+| DRY-13 | 4.2 | Private and explicitly shared states, clear before saving or sharing | P0 | Visibility shown at save and share | NOT STARTED | | | |
+
+## Voice diary
+
+| ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
+|---|---|---|---|---|---|---|---|---|
+| VOX-01 | 4.3 | Record only after explicit action and consent; never in background | P0 | Mic off until pressed, released after | NOT STARTED | | | |
+| VOX-02 | 4.3 | Secure upload or processing | P0 | Private storage, validated | NOT STARTED | | | SEC-06 |
+| VOX-03 | 4.3 | Transcribe; user reviews and edits | P0 | Editable transcript | NOT STARTED | | | Google Cloud |
+| VOX-04 | 4.3 | Optional generated title or draft | P1 | Optional | NOT STARTED | | | Google Cloud |
+| VOX-05 | 4.3 | Save only after approval | P0 | Nothing saved without confirm | NOT STARTED | | | |
+| VOX-06 | 4.3 | Audio kept per retention preference | P1 | Delete or keep honoured | NOT STARTED | | | AUTH-12 |
+| VOX-07 | 4.3 | Playback where supported | P1 | Plays; fallback shown | NOT STARTED | | | |
+
+## Shared spaces (Our Memories)
+
+| ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
+|---|---|---|---|---|---|---|---|---|
+| SPC-01 | 4.4 | Create shared space | P0 | Creator is owner | NOT STARTED | | | AUTH-10 |
+| SPC-02 | 4.4 | Invite, accept, decline | P0 | Only invitee can accept | NOT STARTED | | | |
+| SPC-03 | 4.4 | Remove members and manage membership | P0 | Removed member loses access | NOT STARTED | | | |
+| SPC-04 | 4.4 | Shared timeline and entries | P0 | Members only | NOT STARTED | | | |
+| SPC-05 | 4.4 | Shared images and attachments | P1 | Members only | NOT STARTED | | | SEC-06 |
+| SPC-06 | 4.4 | Comments or reactions | P2 | Members only | NOT STARTED | | | |
+| SPC-07 | 4.4 | Shared prompts and activities | P2 | Visible to members | NOT STARTED | | | RIT-01 |
+| SPC-08 | 4.4 | Shared memory search | P1 | Scoped to space | NOT STARTED | | | FND-01 |
+| SPC-09 | 4.4 | Space settings | P1 | Permissioned changes | NOT STARTED | | | |
+| SPC-10 | 4.4 | Membership permissions; membership never exposes a private diary | P0 | RLS tests pass | NOT STARTED | migrations | | |
+
+## Between Us and Unsaid Things
+
+| ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
+|---|---|---|---|---|---|---|---|---|
+| BTW-01 | 4.5 | Collaborative journaling with individual contributions | P1 | Each contribution attributed; edit own only | NOT STARTED | | | SPC-01 |
+| BTW-02 | 4.5 | Shared writing prompts | P2 | Usable in a space | NOT STARTED | | | |
+| BTW-03 | 4.5 | Private and unsent letters saved privately | P1 | Owner only | NOT STARTED | | | |
+| BTW-04 | 4.5 | Optional AI letter editing | P1 | User chooses | NOT STARTED | | | Google Cloud |
+| BTW-05 | 4.5 | Share only after explicit approval; never auto-send | P0 | No send path without user action | NOT STARTED | | | |
+| BTW-06 | 4.5 | Letter history and status | P2 | States and versions visible | NOT STARTED | | | |
+| UNS-01 | 4.6 | Private unsent letters for hard things, with draft saving | P1 | Private by default | NOT STARTED | | | |
+| UNS-02 | 4.6 | Emotional writing prompts | P2 | Optional | NOT STARTED | | | |
+| UNS-03 | 4.6 | AI rewriting and tone adjustment | P1 | Original stays recoverable | NOT STARTED | | | Google Cloud |
+| UNS-04 | 4.6 | Optional sharing after approval; no pressure to share | P0 | No nudging to share | NOT STARTED | | | |
+
+## Understanding Cards
+
+| ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
+|---|---|---|---|---|---|---|---|---|
+| UND-01 | 4.7 | Create and edit cards (communication, appreciation, upset, dislikes, favourites, disagreements, current work, things to understand) | P0 | Persisted | NOT STARTED | | | AUTH-10 |
+| UND-02 | 4.7 | Choose visibility; share with people or spaces | P0 | Only recipients read | NOT STARTED | | | |
+| UND-03 | 4.7 | Revoke sharing | P0 | Access ends immediately | NOT STARTED | | | |
+| UND-04 | 4.7 | AI summary of explicitly shared information only | P0 | Private cards excluded | NOT STARTED | | | AGT-05 |
+| UND-05 | 4.7 | Show source and sharing status | P0 | Visible on card and answer | NOT STARTED | | | |
+| UND-06 | 4.7 | No hidden profiling, diagnosis or emotion assumptions | P0 | Instructions and tests | NOT STARTED | | | |
+
+## Memory Lane, Memory Finder, dates and life events
+
+| ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
+|---|---|---|---|---|---|---|---|---|
+| LAN-01 | 4.8 | Chronological timeline and memory cards | P1 | Ordered, authorised only | NOT STARTED | | | MEM-01 |
+| LAN-02 | 4.8 | Milestones, including first meetings | P1 | Shown on timeline | NOT STARTED | | | |
+| LAN-03 | 4.8 | Anniversary and birthday reminders | P1 | From confirmed dates | NOT STARTED | | | DAT-05 |
+| LAN-04 | 4.8 | Old memory resurfacing | P2 | Respects preferences | NOT STARTED | | | |
+| LAN-05 | 4.8 | Date filtering, related entries, photos and media | P2 | Works with permissions | NOT STARTED | | | |
+| FND-01 | 4.9 | Natural-language questions over authorised scope | P0 | Example questions answered | NOT STARTED | | | Google Cloud |
+| FND-02 | 4.9 | Semantic search with metadata filtering | P0 | pgvector plus filters | NOT STARTED | | | MEM-04 |
+| FND-03 | 4.9 | Grounded answer with source entry, date, excerpt, people, relevance and link | P0 | All six shown | NOT STARTED | | | |
+| FND-04 | 4.9 | Never invent; say when nothing matches | P0 | No-match test passes | NOT STARTED | | | |
+| FND-05 | 4.9 | Find pictures from a memory | P2 | Returns source media | NOT STARTED | | | DRY-07 |
+| DAT-01 | 4.10 | Extract birthdays, anniversaries, first meetings, milestones, events as candidates | P0 | Candidates, not facts | NOT STARTED | | | MEM-01 |
+| DAT-02 | 4.10 | Confirm, reject, edit with source shown | P0 | State persists | NOT STARTED | | | |
+| DAT-03 | 4.10 | Schedule reminders | P1 | Fire at due time | NOT STARTED | | | Scheduler |
+| DAT-04 | 4.10 | Reminder preferences | P1 | Honoured | NOT STARTED | | | |
+| DAT-05 | 4.10 | Upcoming events view; link to source memories | P1 | Confirmed only | NOT STARTED | | | |
+| LIF-01 | 4.11 | Surface upcoming dates and relevant old memories | P1 | Source shown | NOT STARTED | | | DAT-05 |
+| LIF-02 | 4.11 | Suggest messages, activities, shared prompts | P2 | Optional and dismissible | NOT STARTED | | | AGT-06 |
+| LIF-03 | 4.11 | No automatic message, invite or external action | P0 | No such path | NOT STARTED | | | |
+
+## Companion, live connection, rituals, notifications
+
+| ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
+|---|---|---|---|---|---|---|---|---|
+| CMP-01 | 4.12 | Per-user animated companion, not a generic chat window | P1 | Own animated presence | NOT STARTED | | | Designs |
+| CMP-02 | 4.12 | Customise appearance, colour, expressions, accessories, animation | P1 | Persisted and rendered | NOT STARTED | | | Designs |
+| CMP-03 | 4.12 | Customise name, personality, communication style, interaction preferences | P1 | Changes behaviour | NOT STARTED | | | |
+| CMP-04 | 4.12 | Voice, if supported | P2 | Optional | NOT STARTED | | | |
+| CMP-05 | 4.12 | Writing help, organising, reflection, prompts | P0 | Uses only authorised content | NOT STARTED | | | AGT-03 |
+| CMP-06 | 4.12 | Discuss and find memories, summarise, manage dates, suggest actions | P1 | Routed to correct agent | NOT STARTED | | | AGT-01 |
+| CMP-07 | 4.12 | Never claims to be human, fosters dependency, guilts, fakes knowledge or leaks others' data | P0 | Tests | NOT STARTED | | | |
+| LIV-01 | 4.13 | Online status and last active, configurable | P2 | Can be disabled | NOT STARTED | | | Realtime |
+| LIV-02 | 4.13 | Writing indicator in shared spaces only; never private typing | P2 | No private signal sent | NOT STARTED | | | |
+| LIV-03 | 4.13 | Realtime shared updates and new-entry notice; handles disconnect | P2 | Members only | NOT STARTED | | | |
+| LIV-04 | 4.13 | No emotion inference or engagement pressure | P0 | Review | NOT STARTED | | | |
+| RIT-01 | 4.14 | Daily and weekly questions, monthly reflections | P2 | Delivered on schedule | NOT STARTED | | | |
+| RIT-02 | 4.14 | Personal and shared answers; memory from completed activity | P2 | Correct visibility | NOT STARTED | | | |
+| RIT-03 | 4.14 | Optional reminders; control of participation | P2 | Can opt out | NOT STARTED | | | |
+| NTF-01 | 4.15 | Notify invitations, shared activity, confirmed dates, resurfacing, reminders | P1 | Created for each type | NOT STARTED | | | |
+| NTF-02 | 4.15 | Preferences and disable; no excess or manipulation | P1 | Honoured | NOT STARTED | | | |
+
+## Stack and cloud
+
+| ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
+|---|---|---|---|---|---|---|---|---|
+| STK-01 | 5 | Next.js App Router, TypeScript, React, Tailwind, modular components | P0 | Production build passes | NOT STARTED | | | |
+| STK-02 | 5 | Supabase PostgreSQL, Auth, Storage, Realtime, RLS, pgvector; no Firebase | P0 | In use | NOT STARTED | | | Supabase project |
+| STK-03 | 5 | Gemini primary; ADK TypeScript preferred; verify packages and models | P0 | Verified by a real call | IN PROGRESS | AGENT_ARCHITECTURE | Docs read only | Node 24.13+, Google Cloud |
+| STK-04 | 5 | Cloud Run for agent backend if compatible; Vercel for frontend | P1 | Deployed or reasoned alternative | NOT STARTED | | | Accounts |
+| STK-05 | 5,19 | Modular monolith with separated layers | P0 | No business logic in UI | NOT STARTED | | | |
+| STK-06 | 19 | No unnecessary dependencies or silent stack changes | P1 | Changes logged and approved | IN PROGRESS | DECISION_LOG | | |
+| GCP-01 | 6 | Use project dearly-516209 consistently | P0 | CLI and config match | BLOCKED | .env.example | | Google Cloud login |
+| GCP-02 | 6 | Check auth, enabled APIs, Vertex AI API; enable only after billing confirmed | P0 | Recorded | BLOCKED | | | Login, billing |
+| GCP-03 | 6,17 | Redeem credits; verify billing account, linkage, billing path and attribution; keep evidence | P0 | Evidence recorded | BLOCKED | HACKATHON_SUBMISSION | | Event credit link |
+| GCP-04 | 6,2.4 | No unexpected paid services or cost; never assume credits | P0 | No unapproved spend | IN PROGRESS | | | |
+
+## Agents and AI workflows
+
+| ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
+|---|---|---|---|---|---|---|---|---|
+| AGT-01 | 7.1 | Orchestrator: routing, authorised context, output validation, failures, coherent response, tracking | P0 | Routing tests | NOT STARTED | | | Google Cloud |
+| AGT-02 | 7 | Four distinct agents, each with own instructions, tools, permissions, schemas, validation, tests | P0 | Per-agent tests | NOT STARTED | | | |
+| AGT-03 | 7.2 | Companion Agent | P0 | Meets §7.2 | NOT STARTED | | | |
+| AGT-04 | 7.3 | Memory Agent: extract people, places, topics, events, dates; summarise; embed; retrieve; verify; keep source and scope | P0 | Meets §7.3 | NOT STARTED | | | |
+| AGT-05 | 7.4 | Shared Understanding Agent, shared information only after backend check | P0 | Meets §7.4 | NOT STARTED | | | |
+| AGT-06 | 7.5 | Life Events Agent; drafts only, no sending | P0 | Meets §7.5 | NOT STARTED | | | |
+| AGT-07 | 7.6 | Each run: task id, input validation, context, tools, structured output, errors, status, logging, tests | P0 | agent_runs row per run | NOT STARTED | | | |
+| AGT-08 | 7.6 | Permissions and persistence are deterministic code; model never decides access | P0 | Access resolved before model call | NOT STARTED | | | |
+| WFL-01 | 8A | Voice or text to approved entry, extraction, embeddings, storage with source and permissions, then grounded recall | P0 | All 13 steps and recall work | NOT STARTED | | | |
+| WFL-02 | 8B | Shared card to permitted question; facts separated from suggestions; private diary never read | P0 | Two-account test | NOT STARTED | | | |
+| WFL-03 | 8C | Candidate date, confirm or edit, reminder, resurfacing | P0 | End to end | NOT STARTED | | | |
+| WFL-04 | 8D | Letter editing; original recoverable; private until user shares | P1 | End to end | NOT STARTED | | | |
+| MEM-01 | 8A | Extract structured information from approved entries only | P0 | Unapproved never processed | NOT STARTED | | | |
+| MEM-02 | 10 | Users edit and correct extracted memories | P1 | Corrections persist | NOT STARTED | | | |
+| MEM-03 | 10 | Delete derived memories, embeddings and caches | P0 | SEC test 9 | NOT STARTED | | | |
+| MEM-04 | 5,8A | Create and store embeddings | P0 | Vector stored with source | NOT STARTED | | | Dimension to confirm |
+
+## Database
+
+| ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
+|---|---|---|---|---|---|---|---|---|
+| DB-01 | 9 | All listed tables or a justified alternative | P0 | Migrations cover every entity | NOT STARTED | supabase/migrations | | |
+| DB-02 | 9 | Per table: keys, fields, types, constraints, indexes, ownership, visibility, timestamps, deletion; documented before implementation | P0 | DATABASE_SCHEMA complete | IN PROGRESS | DATABASE_SCHEMA | | |
+| DB-03 | 9 | UUIDs, created_at and updated_at, migrations in Git, no needless redundancy | P1 | Review | NOT STARTED | | | |
+| DB-04 | 9 | Data boundaries: explicit owners and spaces; derived data and media inherit source access; candidates separate from confirmed; letter states; no secret leakage in logs | P0 | Constraints and tests | NOT STARTED | | | |
+
+## Security and privacy
+
+| ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
+|---|---|---|---|---|---|---|---|---|
+| SEC-01 | 10 | Private diary readable only by owner and owner's processing | P0 | Tests 1, 7 | NOT STARTED | | | |
+| SEC-02 | 10 | Shared data only to authorised members | P0 | Tests 3-6 | NOT STARTED | | | |
+| SEC-03 | 10,A | RLS on every sensitive table, tested with different users | P0 | Policy tests pass | NOT STARTED | | | Supabase project |
+| SEC-04 | 10 | Permissions enforced server side before retrieval or model call; not frontend or prompts | P0 | Tests | NOT STARTED | | | |
+| SEC-05 | 10,11,A | Secret key server only; independent identity and permission checks when used | P0 | Bundle contains no secret | NOT STARTED | | | |
+| SEC-06 | 10 | Private buckets; validate type, size, MIME, owner, scope; signed URLs | P0 | Test 12 | NOT STARTED | | | |
+| SEC-07 | 10 | Prompt-injection defence; entries are data | P0 | Injection tests | NOT STARTED | | | |
+| SEC-08 | 10 | AI cannot change permissions, expose secrets, read unauthorised data, run SQL, send, invent or diagnose | P0 | Tool allow-lists and tests | NOT STARTED | | | |
+| SEC-09 | 10 | Data export | P1 | User downloads own data | NOT STARTED | | | |
+| SEC-10 | 10 | Data and account deletion | P1 | Cascades verified | NOT STARTED | | | |
+| SEC-11 | 10 | Revoke shared access | P0 | Immediate | NOT STARTED | | | |
+| SEC-12 | 10 | Input validation and rate limiting | P0 | Rejects bad and excess requests | NOT STARTED | | | |
+| SEC-13 | 10 | Secure sessions, env protection, safe errors, least privilege, CORS, common web vulnerabilities | P0 | Security review | NOT STARTED | | | |
+| SEC-14 | 10 | Audit logging | P1 | Sensitive actions recorded | NOT STARTED | | | |
+
+## API, frontend, environment
+
+| ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
+|---|---|---|---|---|---|---|---|---|
+| API-01 | 11 | Modules for auth, profiles, companion, diary, entries, media, voice, spaces, invitations, shared journaling, cards, letters, extraction, retrieval, dates, reminders, notifications, orchestration | P0 | Each exists | NOT STARTED | | | |
+| API-02 | 11 | Server-side privileged operations; validated schemas; consistent errors and status codes; documented contracts | P0 | Contracts match code | IN PROGRESS | API_CONTRACTS | | |
+| UX-01 | 12 | Implement owner's designs faithfully; no independent redesign or new identity | P1 | Owner approves | BLOCKED | | | Designs not yet provided |
+| UX-02 | 12 | Responsive and mobile layouts | P1 | Phone and desktop checked | NOT STARTED | | | |
+| UX-03 | 12 | Reusable components, design tokens, clear navigation | P1 | Review | NOT STARTED | | | |
+| UX-04 | 12 | Loading, empty, error, success states and form validation | P1 | Each screen | NOT STARTED | | | |
+| UX-05 | 12 | Accessibility, sensible animation, performance | P1 | Keyboard and contrast checks | NOT STARTED | | | |
+| UX-06 | 12 | No dead buttons or mock data posing as real; label incomplete features | P0 | Audit | NOT STARTED | | | |
+| ENV-01 | 15 | .env.example with only needed variables and current names | P0 | Matches code | IN PROGRESS | .env.example | | Code needed |
+| ENV-02 | 15 | Explain each credential: why, where from, where to enter, how to verify, when needed; never ask in chat or invent | P0 | ENVIRONMENT_SETUP complete | IN PROGRESS | ENVIRONMENT_SETUP | | |
+
+## Testing
+
+| ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
+|---|---|---|---|---|---|---|---|---|
+| TST-01 | 13 | User A cannot read B's private diary | P0 | Automated test | NOT STARTED | tests | | Supabase |
+| TST-02 | 13 | A cannot read B's private letters | P0 | Automated test | NOT STARTED | | | |
+| TST-03 | 13 | Members read authorised shared entries | P0 | Automated test | NOT STARTED | | | |
+| TST-04 | 13 | Non-members cannot access a space | P0 | Automated test | NOT STARTED | | | |
+| TST-05 | 13 | Revoked members lose access | P0 | Automated test | NOT STARTED | | | |
+| TST-06 | 13 | Cards visible only to authorised recipients | P0 | Automated test | NOT STARTED | | | |
+| TST-07 | 13 | Private content never reaches another user's agent | P0 | Automated test | NOT STARTED | | | |
+| TST-08 | 13 | Retrieval cannot cross permissions | P0 | Automated test | NOT STARTED | | | |
+| TST-09 | 13 | Deleting a source removes derived embeddings and caches | P0 | Automated test | NOT STARTED | | | |
+| TST-10 | 13 | Unconfirmed dates cannot trigger reminders | P0 | Automated test | NOT STARTED | | | |
+| TST-11 | 13 | AI letters not sent without explicit action | P0 | Automated test | NOT STARTED | | | |
+| TST-12 | 13 | Uploads cannot bypass access control | P0 | Automated test | NOT STARTED | | | |
+| TST-13 | 13 | Tests for utilities, components, routes, agent tools and schemas, database, permissions, realtime, auth, retrieval, dates, media | P1 | Suites run | NOT STARTED | | | |
+| TST-14 | 13 | Failure cases: empty, invalid input, network, AI provider, missing env, expired session, duplicate, database, realtime drop | P1 | Covered | NOT STARTED | | | |
+| TST-15 | 13 | Type check, lint, unit, integration, build, browser and permission checks per phase; never report unrun tests | P0 | Reported with output | NOT STARTED | | | |
+
+## Documentation, deployment, hackathon
+
+| ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
+|---|---|---|---|---|---|---|---|---|
+| DOC-01 | 14 | PRODUCT_SPEC, SYSTEM_ARCHITECTURE, DATABASE_SCHEMA, AGENT_ARCHITECTURE, SECURITY_MODEL, API_CONTRACTS, TESTING_STRATEGY, IMPLEMENTATION_ROADMAP, DECISION_LOG, PROGRESS_LOG, ENVIRONMENT_SETUP, DEPLOYMENT_GUIDE, HACKATHON_SUBMISSION | P0 | All exist | IN PROGRESS | docs/ | | |
+| DOC-02 | 14 | Documents describe actual implementation and are updated with changes | P0 | Planned versus built is marked | IN PROGRESS | docs/ | | |
+| PHS-00 | 16 | Phase 0 inspection | P0 | Report delivered | TESTED | | Operation 0 | |
+| PHS-01 | 16 | Phase 1 foundation | P0 | Related rows done | IN PROGRESS | | | |
+| PHS-02 | 16 | Phase 2 core application | P0 | Real persistence and permissions | NOT STARTED | | | |
+| PHS-03 | 16 | Phase 3 AI and memory | P0 | Related rows done | NOT STARTED | | | |
+| PHS-04 | 16 | Phase 4 remaining capabilities | P2 | Related rows done | NOT STARTED | | | |
+| PHS-05 | 16 | Phase 5 integration and polish, permission-safe demo data | P1 | Journeys tested | NOT STARTED | | | |
+| DEP-01 | 16 | Deploy frontend to Vercel and backend to Cloud Run if required | P0 | Live URL works | NOT STARTED | | | Accounts, credits |
+| DEP-02 | 16 | Verify env vars, migrations, auth and AI workflows live | P0 | Checked on live app | NOT STARTED | | | |
+| HAK-01 | 16,17 | README, demo video, submission details by 2026-12-04 23:59 PKT | P0 | Submitted by owner | NOT STARTED | | | |
+| HAK-02 | 17 | Primary demo: account, memory, companion help, approval, extraction, storage, embeddings, question, retrieval, source link | P0 | Runs reliably, no fake responses | NOT STARTED | | | |
+| HAK-03 | 17 | Secondary demo: two accounts, shared diary, shared card used by agent, private diary inaccessible | P0 | Runs reliably | NOT STARTED | | | |
