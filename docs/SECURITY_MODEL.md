@@ -1,0 +1,64 @@
+# Security model
+
+**Implementation state: design only. Nothing here is verified yet.**
+
+## Layers
+
+| Layer | Job |
+|---|---|
+| Supabase Auth | Who the caller is |
+| Server checks | Validate input and identity on every operation |
+| RLS and storage policies | Which rows and files that identity may touch |
+| Agent context builder | Only authorised content reaches a model |
+
+Client-side checks and prompt instructions are never authorisation.
+
+## Access rules
+
+| Data | Who can read |
+|---|---|
+| Private entries, versions, media, drafts, unshared letters | Owner only |
+| Shared entries, media and space memories | Active members |
+| Understanding Cards | Owner and explicit recipients |
+| Shared letters | Owner and the named recipient |
+| Agent conversations and runs | Owner |
+| Audit logs | No client |
+
+Removing a member sets their membership to `removed`; every policy requires `active`, so access ends at once.
+
+## Secrets
+
+- Browser: only the Supabase URL and publishable key.
+- Server: the Supabase secret key bypasses RLS. Modules using it import `server-only`, verify the caller and check ownership first.
+- Google: Application Default Credentials locally, a service account on Cloud Run. No key files in the repository.
+- `.env*` is ignored except `.env.example`. Staged changes are scanned before each commit.
+
+## AI safety
+
+- Diary text and retrieved memories are passed as delimited data, never as instructions.
+- Each agent has an allow-list of tools. No tool runs SQL, changes permissions, shares or sends.
+- Tools take the user identity from the verified session, never from model output.
+- Model output is validated against a schema. Cited memory IDs must be among those retrieved, or the answer is rejected.
+- No diagnosis, profiling or guesses about another person's emotions.
+
+## Uploads
+
+Check type by content as well as declared MIME, enforce size limits, generate file names on the server, keep buckets private.
+
+## Other protections
+
+Schema validation, rate limits on auth, upload and AI routes, error messages without internals, same-origin CORS, escaped rich text (no raw HTML), security headers, and audit records for sharing, membership, deletion and export.
+
+## User rights
+
+Export, account deletion, editing or deleting extracted memories, removal of embeddings and cached answers, and revoking any share.
+
+## Verification
+
+The twelve scenarios in the testing strategy (TST-01 to TST-12) run with at least two real user identities before diary or agent features are treated as safe.
+
+## Open risks
+
+- A recipient may already have read or copied something before access is revoked.
+- A verified token can stay valid until it expires after sign-out elsewhere; sensitive actions re-check with the auth server.
+- Content sent to Gemini leaves Supabase. Users must be told this before AI processing, and data-handling terms need checking.

@@ -45,3 +45,10 @@ Times are Pakistan time (UTC+5).
 - Files: `docs/REQUIREMENTS_TRACEABILITY.md`.
 - Verification: 180 rows, unique IDs, consistent columns and statuses.
 - Next: architecture, schema, security, API, agent, testing and roadmap documents.
+
+### 4. Architecture, database and security design (2026-11-29)
+
+- Objective: design Supabase Auth, the schema and access rules before migrations.
+- Files: `docs/SYSTEM_ARCHITECTURE.md`, `docs/DATABASE_SCHEMA.md`, `docs/SECURITY_MODEL.md`, `docs/DECISION_LOG.md`, `.env.example`.
+- Verification: design review only; nothing applied to a database.
+- Next: remaining project documents.
