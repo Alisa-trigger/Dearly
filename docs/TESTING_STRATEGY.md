@@ -50,6 +50,10 @@ ACD-T1 to T10, LFT-T1 to T8, LTR-T1 to T15 and OWN-T1 to T10 in [DELETION_AND_LE
 
 Email verification and password reset are not tested while they are deferred.
 
+## Invitation tests
+
+INV-T1 to T12 in [USERNAME_INVITATIONS.md](USERNAME_INVITATIONS.md), written with that migration.
+
 ## Order
 
 Authentication and RLS tests pass **before** diary and agent features are built on them (AUTH-10).

@@ -14,7 +14,8 @@
     "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build",
     "test": "vitest run",
     "test:rls": "vitest run --config vitest.rls.config.mts",
-    "test:auth": "vitest run --config vitest.e2e.config.mts"
+    "test:auth": "vitest run --config vitest.e2e.config.mts",
+    "autopush": "powershell -NoProfile -ExecutionPolicy Bypass -File ./autopush.ps1"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

@@ -28,6 +28,8 @@ Foundation stage. Email sign-up, login, logout and profile access rules are test
 
 Email and password through Supabase Auth. For development and the demo, email addresses are **not verified**; password reset and Google sign-in are off. See [ENVIRONMENT_SETUP.md](ENVIRONMENT_SETUP.md).
 
+Design and invitations: [UI_DIRECTION.md](UI_DIRECTION.md), [USERNAME_INVITATIONS.md](USERNAME_INVITATIONS.md).
+
 ## Run it
 
 ```bash
@@ -41,6 +43,8 @@ pnpm test:auth # real sign-up, login, logout (after pnpm build)
 Setup of keys and services: [ENVIRONMENT_SETUP.md](ENVIRONMENT_SETUP.md).
 
 ## Autopush (approved; stops when its terminal or session ends)
+
+Start with `npm run autopush`.
 
 `powershell -ExecutionPolicy Bypass -File .utopush.ps1` commits `main` after 3 quiet minutes and pushes.
 

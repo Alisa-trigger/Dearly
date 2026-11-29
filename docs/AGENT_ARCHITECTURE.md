@@ -24,7 +24,7 @@ A private entry and its shared copy are **separate records with separate permiss
 
 ## Findings from Google documentation (2026-11-29, not tested)
 
-- `gemini-3.8-flash` is **not listed for `us-central1`**; use location `global` (or `us`). Accepts text, image, audio including `audio/webm`; outputs text.
+- `gemini-3.8-flash` is **not listed for `us-central1`**. Proposed: location `us` for generation, `us-central1` for embeddings; see SHARED_BOOK_AND_MEMORY.md section 7.
 - Embeddings: `gemini-embedding-001` is text only, 3072 dimensions by default, configurable. `gemini-embedding-2` also takes images and audio.
 - Live two-way voice needs `gemini-3.8-live`; speech output uses a text-to-speech model.
 - SDK: `@google/genai` with `enterprise: true`, project and location; server only.

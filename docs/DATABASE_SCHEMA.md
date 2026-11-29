@@ -1,5 +1,7 @@
 # Database schema
 
+> Shared writing and memory consent: [SHARED_BOOK_AND_MEMORY.md](SHARED_BOOK_AND_MEMORY.md). Invitations and usernames: [USERNAME_INVITATIONS.md](USERNAME_INVITATIONS.md). Both await approval and take precedence on those topics.
+
 **Implementation state: `profiles` and `user_preferences` are applied. `diaries` and `diary_entries` have a migration awaiting application. Other tables are design only. The first diary version has no rich-text `body`, pin, favourite or draft columns yet; they come in later migrations.**
 
 ## Conventions

@@ -167,3 +167,12 @@ Run locally: `pnpm install`, then `pnpm dev`; `pnpm check` before committing.
 - Research: Supabase Realtime, Yjs and Storage documentation. Nothing tested.
 - Noted: diary migration still not applied.
 - Next: owner approval of the design and build order.
+
+### 16. Open-book revision, username invitations, redesign proposal (2026-11-29)
+
+- Pushed `b525e13`, `6085fe6`, `bff67b0` on owner instruction and removed the push hold. The diary code is pushed but unverified on the real project.
+- Files: shared book design, new `USERNAME_INVITATIONS.md`, `UI_DIRECTION.md`, `design/redesign-mockup.html`, traceability, related documents; `package.json` (`autopush` script).
+- Verification: `npm run autopush` refused to start a second watcher, as designed; mock-up screenshot reviewed.
+- Failure: a documentation script stopped on an ID pattern that skipped `DB-` and `UX-`, then a follow-on check hung and was stopped. Nothing was lost.
+- Correction: earlier requirement counts omitted `DB-` and `UX-` rows (245, not 235, before this change).
+- Not done: no app code, migrations or infrastructure changes.

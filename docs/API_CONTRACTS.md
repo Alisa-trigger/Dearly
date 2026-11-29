@@ -1,5 +1,7 @@
 # API contracts
 
+> Planned invitation actions: [USERNAME_INVITATIONS.md](USERNAME_INVITATIONS.md). They replace the email invitation operations once approved.
+
 **Implementation state: auth actions and diary `saveEntry` / `deleteEntry` exist. Everything else is a planned outline.** Exact schemas are added with each module.
 
 ## Conventions

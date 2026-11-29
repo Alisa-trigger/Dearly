@@ -369,7 +369,7 @@ Design: [SHARED_BOOK_AND_MEMORY.md](SHARED_BOOK_AND_MEMORY.md). Earlier rows rem
 | BOOK-09 | A | Optimised for two people; more participants possible later | P1 | Schema has no two-person limit | NOT STARTED | | | |
 | BOOK-10 | A | Removed members stop receiving live writing | P0 | Removal during a live session | NOT STARTED | | | |
 | MED-01 | A | Videos in private and shared memories | P2 | Private upload and playback | NOT STARTED | | | Storage limits |
-| PPL-01 | A | Add or invite friends and family | P0 | Invite link accepted by the intended person | NOT STARTED | | | SPC-02 |
+| PPL-01 | A | Add or invite friends and family | P0 | Invitation by username accepted by the intended person; link invites later | NOT STARTED | | | SPC-02 |
 | PPL-02 | A | Several shared spaces and diaries, each with own members, content, memory index and permissions | P0 | No cross-space access | NOT STARTED | | | |
 | RET-01 | A | Distinguish personal memories, shared memories and explicit copies | P0 | Separate scope and source | NOT STARTED | | | |
 | RET-02 | A | Evidence from entries, book pages, photos and descriptions, dates, transcripts, people and places | P0 | Each source type retrievable | NOT STARTED | | | |
@@ -377,3 +377,66 @@ Design: [SHARED_BOOK_AND_MEMORY.md](SHARED_BOOK_AND_MEMORY.md). Earlier rows rem
 | RET-04 | A | Answers include dates, excerpts and links to authorised originals; nothing invented | P0 | Citation check; no-match case | NOT STARTED | | | |
 | RET-05 | A | Never another person's private diary through a shared space | P0 | Two-account test | NOT STARTED | | | |
 | CMP-08 | A | Companion keeps conversation history; visual companion and backend agent are separate | P1 | History persists; avatar has no access of its own | NOT STARTED | | | |
+
+## Open book refinements (decision 24)
+
+| ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
+|---|---|---|---|---|---|---|---|---|
+| BOOK-11 | A | Spreads created manually at any time; daily ones only suggested, never created empty | P0 | No row without a user action | NOT STARTED | | | |
+| BOOK-12 | A | Past pages editable, with edited indicator and revision history | P0 | Earlier text retrievable by the permitted reader | NOT STARTED | | | Visibility awaiting approval |
+| BOOK-13 | A | Pause live sharing; drafts safe; both see paused state | P0 | Nothing delivered while paused; draft survives reload | NOT STARTED | | | |
+| BOOK-14 | A | Live updates are durably saved; refresh or reconnect loses no saved writing | P0 | Kill and reload tests | NOT STARTED | | | |
+| RET-06 | A | Add to memories is explicit and reversible; removal excludes content from retrieval | P0 | Revoked content never returned | NOT STARTED | | | |
+| UX-07 | A | Keepsake design: ivory paper, muted plum, dusty rose, serif, texture, two-page layout | P0 | Owner approves | NOT STARTED | | | |
+
+## Username invitations and redesign (decision 25)
+
+Designs: [USERNAME_INVITATIONS.md](USERNAME_INVITATIONS.md), [UI_DIRECTION.md](UI_DIRECTION.md).
+
+| ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
+|---|---|---|---|---|---|---|---|---|
+| PPL-03 | A | Every user has a unique, validated username | P0 | INV-T1 | NOT STARTED | | | Design approval |
+| PPL-04 | A | Search by username shows only appropriate profile information; no private data | P0 | INV-T2, T3 | NOT STARTED | | | Design approval |
+| PPL-05 | A | Send a shared-space invitation; only authorised members | P0 | INV-T5 | NOT STARTED | | | Design approval |
+| PPL-06 | A | Recipient sees pending invitations in Dearly and can accept or decline | P0 | INV-T7 | NOT STARTED | | | Design approval |
+| PPL-07 | A | Membership only after server-validated acceptance; then book access by permission | P0 | INV-T6, T8 | NOT STARTED | | | Design approval |
+| PPL-08 | A | View pending, accepted and declined invitations | P0 | Lists match database | NOT STARTED | | | Design approval |
+| PPL-09 | A | No duplicate or self invitations | P0 | INV-T4 | NOT STARTED | | | Design approval |
+| PPL-10 | A | Expired, revoked and accepted invitations handled; RLS and tests | P0 | INV-T9 to T12 | NOT STARTED | | | Design approval |
+| UX-08 | A | Proper redesign across authentication, home, My Diary, Our Diary, People and companion, per UI_DIRECTION | P0 | Owner approves; responsive | NOT STARTED | | | Design approval |
+| UX-09 | A | Avoid template dashboards, excess rounded cards, random gradients, needless decoration, inconsistency and dead buttons | P0 | Design review | NOT STARTED | | | Design approval |
+
+## Delivery tiers (proposed, awaiting approval)
+
+Every requirement above (261) is in exactly one tier. Tiers set order for the hackathon; they remove nothing.
+
+**Essential (hackathon): 138**
+
+PRC-01, PRC-02, PRC-03, PRC-04, PRC-05, PRC-06, PRC-07, PRC-08, PRC-09, PRC-10, PRD-01, PRD-02
+AUTH-01, AUTH-02, AUTH-05, AUTH-07, AUTH-08, AUTH-09, AUTH-10, AUTH-16, AUTH-17, DRY-01, DRY-04, DRY-07
+DRY-13, SPC-01, SPC-02, SPC-03, SPC-04, SPC-05, SPC-10, BTW-01, PPL-01, PPL-02, PPL-03, PPL-04
+PPL-05, PPL-06, PPL-07, PPL-08, PPL-09, PPL-10, BOOK-01, BOOK-02, BOOK-03, BOOK-04, BOOK-05, BOOK-06
+BOOK-07, BOOK-09, BOOK-10, BOOK-11, BOOK-12, BOOK-13, BOOK-14, LIV-02, LIV-03, LIV-04, MEM-01, MEM-03
+MEM-04, FND-01, FND-02, FND-03, FND-04, RET-01, RET-02, RET-03, RET-04, RET-05, RET-06, CMP-01
+CMP-03, CMP-05, CMP-07, CMP-08, AGT-01, AGT-03, AGT-04, AGT-07, AGT-08, WFL-01, STK-01, STK-02
+STK-03, STK-04, STK-05, STK-06, GCP-01, GCP-02, GCP-03, GCP-04, DB-01, DB-02, DB-03, DB-04
+SEC-01, SEC-02, SEC-03, SEC-04, SEC-05, SEC-06, SEC-07, SEC-08, SEC-11, SEC-12, SEC-13, API-02
+UX-01, UX-02, UX-03, UX-04, UX-06, UX-07, UX-08, UX-09, ENV-01, ENV-02, TST-01, TST-03
+TST-04, TST-05, TST-07, TST-08, TST-09, TST-12, TST-15, DOC-01, DOC-02, PHS-00, PHS-01, PHS-02
+PHS-03, PHS-05, DEP-01, DEP-02, HAK-01, HAK-02
+
+**Later roadmap: 123**
+
+PRD-03, AUTH-03, AUTH-04, AUTH-06, AUTH-11, AUTH-12, AUTH-13, AUTH-14, AUTH-15, DRY-02, DRY-03, DRY-05
+DRY-06, DRY-08, DRY-09, DRY-10, DRY-11, DRY-12, VOX-01, VOX-02, VOX-03, VOX-04, VOX-05, VOX-06
+VOX-07, SPC-06, SPC-07, SPC-08, SPC-09, BTW-02, BTW-03, BTW-04, BTW-05, BTW-06, UNS-01, UNS-02
+UNS-03, UNS-04, UND-01, UND-02, UND-03, UND-04, UND-05, UND-06, LAN-01, LAN-02, LAN-03, LAN-04
+LAN-05, FND-05, DAT-01, DAT-02, DAT-03, DAT-04, DAT-05, LIF-01, LIF-02, LIF-03, CMP-02, CMP-04
+CMP-06, LIV-01, RIT-01, RIT-02, RIT-03, NTF-01, NTF-02, AGT-02, AGT-05, AGT-06, WFL-02, WFL-03
+WFL-04, MEM-02, SEC-09, SEC-10, SEC-14, API-01, UX-05, TST-02, TST-06, TST-10, TST-11, TST-13
+TST-14, PHS-04, HAK-03, CPY-01, CPY-02, CPY-03, CPY-04, CPY-05, CPY-06, CPY-07, CPY-08, CPY-09
+CPY-10, CPY-11, ACD-01, ACD-02, ACD-03, ACD-04, ACD-05, ACD-06, LFT-01, LFT-02, LFT-03, LTR-01
+LTR-02, LTR-03, LTR-04, ACD-07, ACD-08, OWN-01, OWN-02, OWN-03, LFT-04, LTR-05, LTR-06, LTR-07
+AUTH-18, BOOK-08, MED-01
+
+Worth noting in later: the Shared Understanding and Life Events agents (AGT-02, AGT-05, AGT-06), the Understanding Card demo (WFL-02, HAK-03), sharing private copies (CPY), account deletion and ownership workflows (ACD, OWN), voice and video. Their rules still bind the database design.

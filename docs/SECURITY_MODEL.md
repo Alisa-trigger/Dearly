@@ -1,5 +1,7 @@
 # Security model
 
+> Live delivery, consent and invitations are specified in [SHARED_BOOK_AND_MEMORY.md](SHARED_BOOK_AND_MEMORY.md) and [USERNAME_INVITATIONS.md](USERNAME_INVITATIONS.md) (awaiting approval).
+
 **Implementation state: profile RLS verified on the project. Diary RLS verified only on local Postgres until its migration is applied. Everything else here is design.**
 
 ## Layers
