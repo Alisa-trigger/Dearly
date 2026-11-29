@@ -7,7 +7,8 @@ import { requireUser } from "@/lib/auth/require-user";
 import { supabaseDiaryStore } from "./core/diary-store";
 import { findDates, type DateSuggestion } from "./core/find-dates";
 import { geminiModel } from "./core/model";
-import { askPersonalAgent, type Source, type Turn } from "./core/personal-agent";
+import { askPersonalAgent, SHARED, type Source, type Turn } from "./core/personal-agent";
+import { sharedMemoryStore } from "./core/shared-store";
 import { companionStatus, CONSENT_VERSION } from "./server/consent";
 import { allowCall } from "./server/limits";
 
@@ -88,6 +89,41 @@ export async function askCompanion(state: ChatState, formData: FormData): Promis
     };
   } catch (error) {
     return { messages, error: failure(error) };
+  }
+}
+
+export type SharedSource = Source & { spreadId: string };
+export type SharedState = { question?: string; reply?: string; sources?: SharedSource[]; error?: string };
+
+/** One question about one space. No earlier turns are sent, so withdrawn pages cannot linger. */
+export async function askShared(_state: SharedState, formData: FormData): Promise<SharedState> {
+  const { supabase, userId, enabled } = await companionStatus();
+  if (!enabled) return { error: OFF };
+  const space = z.uuid().safeParse(formData.get("spaceId"));
+  const parsed = question.safeParse(formData.get("question"));
+  if (!space.success) return { error: "That space could not be found." };
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message };
+  if (!allowCall(userId)) return { error: LIMITED };
+
+  const sent = z.iso.date().safeParse(formData.get("today"));
+  const { store, spreadOf } = sharedMemoryStore(supabase, space.data);
+  try {
+    const answer = await withDeadline(
+      askPersonalAgent({
+        question: parsed.data,
+        today: sent.success ? sent.data : new Date().toISOString().slice(0, 10),
+        store,
+        model: geminiModel(),
+        persona: SHARED,
+      }),
+    );
+    return {
+      question: parsed.data,
+      reply: answer.reply,
+      sources: answer.sources.map((source) => ({ ...source, spreadId: spreadOf.get(source.id) ?? "" })),
+    };
+  } catch (error) {
+    return { question: parsed.data, error: failure(error) };
   }
 }
 
