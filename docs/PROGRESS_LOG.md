@@ -245,3 +245,10 @@ Run locally: `pnpm install`, then `pnpm dev`; `pnpm check` before committing.
 - Verified locally: 91 tests (19 for books), 6 concurrency tests, undo, typecheck, lint.
 - Not verified: live delivery, removal from the live feed, storage policies on Supabase.
 - Next: owner approval, then the open-book screens.
+
+### 27. Open book and Shared Memory Companion (2026-11-29)
+
+- Corrective migration `20261130010000_book_fixes.sql` written, tested locally, NOT applied.
+- Verified live: two-browser book test 28/28; permissions 35 (1 skipped until the fix); app flows 15/15; real Gemini 15/15.
+- Found: Supabase's cache can re-serve a file a removed member had already downloaded; never-fetched files are refused. Media screens must serve files through the app server.
+- Not built: media upload screens, past-contribution removal screen, embeddings, reminders, voice.

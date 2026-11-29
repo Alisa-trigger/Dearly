@@ -103,7 +103,7 @@ A feature is done only when its UI and backend work, data persists, permissions 
 | SPC-05 | 4.4 | Shared images and attachments | P1 | Members only | NOT STARTED | | | SEC-06 |
 | SPC-06 | 4.4 | Comments or reactions | P2 | Members only | NOT STARTED | | | |
 | SPC-07 | 4.4 | Shared prompts and activities | P2 | Visible to members | NOT STARTED | | | RIT-01 |
-| SPC-08 | 4.4 | Shared memory search | P1 | Scoped to space | NOT STARTED | | | FND-01 |
+| SPC-08 | 4.4 | Shared memory search | P1 | Scoped to space | TESTED | src/features/companion | test:ai 15/15 (real Gemini), 2026-11-29 | Keyword search |
 | SPC-09 | 4.4 | Space settings | P1 | Permissioned changes | NOT STARTED | | | |
 | SPC-10 | 4.4 | Membership permissions; membership never exposes a private diary | P0 | RLS tests pass | TESTED | supabase/migrations, src/features/people | pnpm test:rls 26/26, test:auth 15/15, 2026-11-29 | |
 
@@ -111,7 +111,7 @@ A feature is done only when its UI and backend work, data persists, permissions 
 
 | ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
 |---|---|---|---|---|---|---|---|---|
-| BTW-01 | 4.5 | Collaborative journaling with individual contributions | P1 | Each contribution attributed; edit own only | NOT STARTED | | | SPC-01 |
+| BTW-01 | 4.5 | Collaborative journaling with individual contributions | P1 | Each contribution attributed; edit own only | TESTED | src/features/book | test:book 28/28, test:rls 35 (1 skipped), 2026-11-29 | |
 | BTW-02 | 4.5 | Shared writing prompts | P2 | Usable in a space | NOT STARTED | | | |
 | BTW-03 | 4.5 | Private and unsent letters saved privately | P1 | Owner only | NOT STARTED | | | |
 | BTW-04 | 4.5 | Optional AI letter editing | P1 | User chooses | NOT STARTED | | | Google Cloud |
@@ -168,9 +168,9 @@ A feature is done only when its UI and backend work, data persists, permissions 
 | CMP-06 | 4.12 | Discuss and find memories, summarise, manage dates, suggest actions | P1 | Routed to correct agent | IN PROGRESS | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Chat only; writing help not separately tested |
 | CMP-07 | 4.12 | Never claims to be human, fosters dependency, guilts, fakes knowledge or leaks others' data | P0 | Tests | IN PROGRESS | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Chat only; writing help not separately tested |
 | LIV-01 | 4.13 | Online status and last active, configurable | P2 | Can be disabled | NOT STARTED | | | Realtime |
-| LIV-02 | 4.13 | Writing indicator in shared spaces only; never private typing | P2 | No private signal sent | NOT STARTED | | | |
-| LIV-03 | 4.13 | Realtime shared updates and new-entry notice; handles disconnect | P2 | Members only | NOT STARTED | | | |
-| LIV-04 | 4.13 | No emotion inference or engagement pressure | P0 | Review | NOT STARTED | | | |
+| LIV-02 | 4.13 | Writing indicator in shared spaces only; never private typing | P2 | No private signal sent | TESTED | src/features/book | test:book 28/28, test:rls 35 (1 skipped), 2026-11-29 | |
+| LIV-03 | 4.13 | Realtime shared updates and new-entry notice; handles disconnect | P2 | Members only | TESTED | src/features/book | test:book 28/28, test:rls 35 (1 skipped), 2026-11-29 | |
+| LIV-04 | 4.13 | No emotion inference or engagement pressure | P0 | Review | IMPLEMENTED | src/features/book | test:book 28/28, test:rls 35 (1 skipped), 2026-11-29 | Not specifically exercised in a browser |
 | RIT-01 | 4.14 | Daily and weekly questions, monthly reflections | P2 | Delivered on schedule | NOT STARTED | | | |
 | RIT-02 | 4.14 | Personal and shared answers; memory from completed activity | P2 | Correct visibility | NOT STARTED | | | |
 | RIT-03 | 4.14 | Optional reminders; control of participation | P2 | Can opt out | NOT STARTED | | | |
@@ -197,7 +197,7 @@ A feature is done only when its UI and backend work, data persists, permissions 
 | ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
 |---|---|---|---|---|---|---|---|---|
 | AGT-01 | 7.1 | Orchestrator: routing, authorised context, output validation, failures, coherent response, tracking | P0 | Routing tests | NOT STARTED | | | Google Cloud |
-| AGT-02 | 7 | Four distinct agents, each with own instructions, tools, permissions, schemas, validation, tests | P0 | Per-agent tests | NOT STARTED | | | Wording preserved; delivered as two logical agents (decision 27) |
+| AGT-02 | 7 | Four distinct agents, each with own instructions, tools, permissions, schemas, validation, tests | P0 | Per-agent tests | IN PROGRESS | src/features/companion | test:ai 15/15 (real Gemini), 2026-11-29 | Two logical agents working; Understanding Cards and events not built |
 | AGT-03 | 7.2 | Companion Agent | P0 | Meets §7.2 | IN PROGRESS | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Chat only; writing help not separately tested |
 | AGT-04 | 7.3 | Memory Agent: extract people, places, topics, events, dates; summarise; embed; retrieve; verify; keep source and scope | P0 | Meets §7.3 | IN PROGRESS | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | No embeddings, extraction or run records yet |
 | AGT-05 | 7.4 | Shared Understanding Agent, shared information only after backend check | P0 | Meets §7.4 | NOT STARTED | | | |
@@ -231,7 +231,7 @@ A feature is done only when its UI and backend work, data persists, permissions 
 | SEC-03 | 10,A | RLS on every sensitive table, tested with different users | P0 | Policy tests pass | IN PROGRESS | supabase/migrations | test:rls 13/13, test:auth 10/10, 2026-11-29 | 4 tables so far |
 | SEC-04 | 10 | Permissions enforced server side before retrieval or model call; not frontend or prompts | P0 | Tests | IN PROGRESS | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Google SDK, not ADK; injection not specifically tested |
 | SEC-05 | 10,11,A | Secret key server only; independent identity and permission checks when used | P0 | Bundle contains no secret | NOT STARTED | | | |
-| SEC-06 | 10 | Private buckets; validate type, size, MIME, owner, scope; signed URLs | P0 | Test 12 | NOT STARTED | | | |
+| SEC-06 | 10 | Private buckets; validate type, size, MIME, owner, scope; signed URLs | P0 | Test 12 | IN PROGRESS | src/features/book | test:book 28/28, test:rls 35 (1 skipped), 2026-11-29 | Storage rules tested; upload screen not built; corrective migration pending |
 | SEC-07 | 10 | Prompt-injection defence; entries are data | P0 | Injection tests | IN PROGRESS | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Google SDK, not ADK; injection not specifically tested |
 | SEC-08 | 10 | AI cannot change permissions, expose secrets, read unauthorised data, run SQL, send, invent or diagnose | P0 | Tool allow-lists and tests | IN PROGRESS | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Google SDK, not ADK; injection not specifically tested |
 | SEC-09 | 10 | Data export | P1 | User downloads own data | NOT STARTED | | | Later by decision 27; not to be built now |
@@ -262,12 +262,12 @@ A feature is done only when its UI and backend work, data persists, permissions 
 |---|---|---|---|---|---|---|---|---|
 | TST-01 | 13 | User A cannot read B's private diary | P0 | Automated test | TESTED | supabase/tests/diary.rls.test.ts | test:rls 13/13, test:auth 10/10, 2026-11-29 | |
 | TST-02 | 13 | A cannot read B's private letters | P0 | Automated test | NOT STARTED | | | |
-| TST-03 | 13 | Members read authorised shared entries | P0 | Automated test | NOT STARTED | | | |
+| TST-03 | 13 | Members read authorised shared entries | P0 | Automated test | TESTED | src/features/book | test:book 28/28, test:rls 35 (1 skipped), 2026-11-29 | |
 | TST-04 | 13 | Non-members cannot access a space | P0 | Automated test | TESTED | supabase/migrations, src/features/people | pnpm test:rls 26/26, test:auth 15/15, 2026-11-29 | |
 | TST-05 | 13 | Revoked members lose access | P0 | Automated test | TESTED | supabase/migrations, src/features/people | pnpm test:rls 26/26, test:auth 15/15, 2026-11-29 | |
 | TST-06 | 13 | Cards visible only to authorised recipients | P0 | Automated test | NOT STARTED | | | |
 | TST-07 | 13 | Private content never reaches another user's agent | P0 | Automated test | TESTED | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Personal companion |
-| TST-08 | 13 | Retrieval cannot cross permissions | P0 | Automated test | NOT STARTED | | | |
+| TST-08 | 13 | Retrieval cannot cross permissions | P0 | Automated test | TESTED | src/features/companion | test:ai 15/15 (real Gemini), 2026-11-29 | Keyword search |
 | TST-09 | 13 | Deleting a source removes derived embeddings and caches | P0 | Automated test | NOT STARTED | | | |
 | TST-10 | 13 | Unconfirmed dates cannot trigger reminders | P0 | Automated test | NOT STARTED | | | |
 | TST-11 | 13 | AI letters not sent without explicit action | P0 | Automated test | NOT STARTED | | | |
@@ -358,35 +358,35 @@ Design: [SHARED_BOOK_AND_MEMORY.md](SHARED_BOOK_AND_MEMORY.md). Earlier rows rem
 
 | ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
 |---|---|---|---|---|---|---|---|---|
-| BOOK-01 | A | Shared diary looks and behaves like an open book with two facing pages, not a chat or post list | P0 | Owner approves the screen; both see the same spread | NOT STARTED | | | SPC-01, designs |
-| BOOK-02 | A | Each person's typing appears live to the other, both at once | P0 | Two-browser test | NOT STARTED | | | Design approval |
-| BOOK-03 | A | Separate authorship per page; only the author writes it | P0 | RLS and channel tests | NOT STARTED | | | |
-| BOOK-04 | A | Presence and typing indicators only inside the open shared book; never private typing | P0 | No signal from private pages | NOT STARTED | | | |
-| BOOK-05 | A | Autosave and draft recovery | P0 | Reload and crash keep text | NOT STARTED | | | |
-| BOOK-06 | A | Simultaneous edits and network loss never overwrite or lose text | P0 | Disconnect, reorder and two-device tests | NOT STARTED | | | |
-| BOOK-07 | A | Saved book history that can be revisited | P0 | Earlier spreads open in order | NOT STARTED | | | |
-| BOOK-08 | A | Photos, notes and other media on shared pages | P1 | Members only | NOT STARTED | | | Storage |
-| BOOK-09 | A | Optimised for two people; more participants possible later | P1 | Schema has no two-person limit | NOT STARTED | | | |
-| BOOK-10 | A | Removed members stop receiving live writing | P0 | Removal during a live session | NOT STARTED | | | |
+| BOOK-01 | A | Shared diary looks and behaves like an open book with two facing pages, not a chat or post list | P0 | Owner approves the screen; both see the same spread | IN PROGRESS | src/features/book | test:book 28/28, test:rls 35 (1 skipped), 2026-11-29 | Awaiting owner approval of the screen |
+| BOOK-02 | A | Each person's typing appears live to the other, both at once | P0 | Two-browser test | TESTED | src/features/book | test:book 28/28, test:rls 35 (1 skipped), 2026-11-29 | |
+| BOOK-03 | A | Separate authorship per page; only the author writes it | P0 | RLS and channel tests | TESTED | src/features/book | test:book 28/28, test:rls 35 (1 skipped), 2026-11-29 | |
+| BOOK-04 | A | Presence and typing indicators only inside the open shared book; never private typing | P0 | No signal from private pages | TESTED | src/features/book | test:book 28/28, test:rls 35 (1 skipped), 2026-11-29 | |
+| BOOK-05 | A | Autosave and draft recovery | P0 | Reload and crash keep text | TESTED | src/features/book | test:book 28/28, test:rls 35 (1 skipped), 2026-11-29 | |
+| BOOK-06 | A | Simultaneous edits and network loss never overwrite or lose text | P0 | Disconnect, reorder and two-device tests | TESTED | src/features/book | test:book 28/28, test:rls 35 (1 skipped), 2026-11-29 | |
+| BOOK-07 | A | Saved book history that can be revisited | P0 | Earlier spreads open in order | IMPLEMENTED | src/features/book | test:book 28/28, test:rls 35 (1 skipped), 2026-11-29 | Not specifically exercised in a browser |
+| BOOK-08 | A | Photos, notes and other media on shared pages | P1 | Members only | IN PROGRESS | src/features/book | test:book 28/28, test:rls 35 (1 skipped), 2026-11-29 | Storage rules tested; upload screen not built; corrective migration pending |
+| BOOK-09 | A | Optimised for two people; more participants possible later | P1 | Schema has no two-person limit | IMPLEMENTED | src/features/book | test:book 28/28, test:rls 35 (1 skipped), 2026-11-29 | Not specifically exercised in a browser |
+| BOOK-10 | A | Removed members stop receiving live writing | P0 | Removal during a live session | TESTED | src/features/book | test:book 28/28, test:rls 35 (1 skipped), 2026-11-29 | |
 | MED-01 | A | Videos in private and shared memories | P2 | Private upload and playback | NOT STARTED | | | Storage limits |
 | PPL-01 | A | Add or invite friends and family | P0 | Invitation by username accepted by the intended person; link invites later | TESTED | supabase/migrations, src/features/people | pnpm test:rls 26/26, test:auth 15/15, 2026-11-29 | |
 | PPL-02 | A | Several shared spaces and diaries, each with own members, content, memory index and permissions | P0 | No cross-space access | IN PROGRESS | supabase/migrations/20261129020000, src/features/people | Local Postgres tests, 2026-11-29 | Spaces and members; books and memory not built |
 | RET-01 | A | Distinguish personal memories, shared memories and explicit copies | P0 | Separate scope and source | NOT STARTED | | | |
 | RET-02 | A | Evidence from entries, book pages, photos and descriptions, dates, transcripts, people and places | P0 | Each source type retrievable | NOT STARTED | | | |
 | RET-03 | A | Time and order questions: last year, first, last birthday, a given month | P0 | Example questions pass | NOT STARTED | | | |
-| RET-04 | A | Answers include dates, excerpts and links to authorised originals; nothing invented | P0 | Citation check; no-match case | NOT STARTED | | | |
-| RET-05 | A | Never another person's private diary through a shared space | P0 | Two-account test | TESTED | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Personal companion |
+| RET-04 | A | Answers include dates, excerpts and links to authorised originals; nothing invented | P0 | Citation check; no-match case | TESTED | src/features/companion | test:ai 15/15 (real Gemini), 2026-11-29 | Keyword search |
+| RET-05 | A | Never another person's private diary through a shared space | P0 | Two-account test | TESTED | src/features/companion | test:ai 15/15 (real Gemini), 2026-11-29 | Keyword search |
 | CMP-08 | A | Companion keeps conversation history; visual companion and backend agent are separate | P1 | History persists; avatar has no access of its own | NOT STARTED | | | |
 
 ## Open book refinements (decision 24)
 
 | ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
 |---|---|---|---|---|---|---|---|---|
-| BOOK-11 | A | Spreads created manually at any time; daily ones only suggested, never created empty | P0 | No row without a user action | NOT STARTED | | | |
-| BOOK-12 | A | Past pages editable, with edited indicator and revision history | P0 | Edited indicator; both participants see revisions | NOT STARTED | | | |
-| BOOK-13 | A | Pause live sharing; drafts safe; both see paused state | P0 | Nothing delivered while paused; draft survives reload | NOT STARTED | | | |
-| BOOK-14 | A | Live updates are durably saved; refresh or reconnect loses no saved writing | P0 | Kill and reload tests | NOT STARTED | | | |
-| RET-06 | A | Add to memories is explicit and reversible; removal excludes content from retrieval | P0 | Revoked content never returned | NOT STARTED | | | Applies to shared-space contributions; own diary needs no action (decision 28) |
+| BOOK-11 | A | Spreads created manually at any time; daily ones only suggested, never created empty | P0 | No row without a user action | IMPLEMENTED | src/features/book | test:book 28/28, test:rls 35 (1 skipped), 2026-11-29 | Not specifically exercised in a browser |
+| BOOK-12 | A | Past pages editable, with edited indicator and revision history | P0 | Edited indicator; both participants see revisions | IN PROGRESS | src/features/book | test:book 28/28, test:rls 35 (1 skipped), 2026-11-29 | History kept per session; filled history view not browser tested |
+| BOOK-13 | A | Pause live sharing; drafts safe; both see paused state | P0 | Nothing delivered while paused; draft survives reload | TESTED | src/features/book | test:book 28/28, test:rls 35 (1 skipped), 2026-11-29 | |
+| BOOK-14 | A | Live updates are durably saved; refresh or reconnect loses no saved writing | P0 | Kill and reload tests | TESTED | src/features/book | test:book 28/28, test:rls 35 (1 skipped), 2026-11-29 | |
+| RET-06 | A | Add to memories is explicit and reversible; removal excludes content from retrieval | P0 | Revoked content never returned | TESTED | src/features/book | test:book 28/28, test:rls 35 (1 skipped), 2026-11-29; test:ai 15/15 (real Gemini), 2026-11-29 | |
 | UX-07 | A | Keepsake design: ivory paper, muted plum, dusty rose, serif, texture, two-page layout | P0 | Owner approves | IN PROGRESS | src/app | Screens built from the mock-up | Book screen not built |
 
 ## Username invitations and redesign (decision 25)
@@ -414,9 +414,9 @@ Designs: [USERNAME_INVITATIONS.md](USERNAME_INVITATIONS.md), [UI_DIRECTION.md](U
 | PPL-11 | A | Only the space creator invites in the MVP | P0 | INV-T5 | TESTED | supabase/migrations, src/features/people | pnpm test:rls 26/26, test:auth 15/15, 2026-11-29 | |
 | PPL-12 | A | Configurable member invitation permissions | P2 | Creator can allow members | NOT STARTED | | | |
 | PPL-13 | A | Creator explicitly chooses history access before sending; default none; clearly stated | P0 | HIS-T1 to T4 | TESTED | src/features/people | pnpm test:rls 26/26, test:auth 15/15, 2026-11-29 | Default and storage tested; page restriction comes with the book |
-| BOOK-15 | A | Participants see shared history with authorship and revision records, within their access | P0 | HIS-T5 | NOT STARTED | | | |
-| RET-07 | A | Retrieval honours history access | P0 | HIS-T6 | NOT STARTED | | | |
-| RET-08 | A | Editing a remembered page requires the author to update memory permission | P0 | Old and new text not retrievable until updated | NOT STARTED | | | Applies to shared pages (decision 28) |
+| BOOK-15 | A | Participants see shared history with authorship and revision records, within their access | P0 | HIS-T5 | IN PROGRESS | src/features/book | test:book 28/28, test:rls 35 (1 skipped), 2026-11-29 | History kept per session; filled history view not browser tested |
+| RET-07 | A | Retrieval honours history access | P0 | HIS-T6 | TESTED | src/features/book | test:book 28/28, test:rls 35 (1 skipped), 2026-11-29; test:ai 15/15 (real Gemini), 2026-11-29 | |
+| RET-08 | A | Editing a remembered page requires the author to update memory permission | P0 | Old and new text not retrievable until updated | TESTED | src/features/book | test:book 28/28, test:rls 35 (1 skipped), 2026-11-29; test:ai 15/15 (real Gemini), 2026-11-29 | |
 
 Tiers: see [SCOPE.md](SCOPE.md).
 

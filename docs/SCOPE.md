@@ -47,9 +47,9 @@ Generated with [the matrix](audit/REQUIREMENTS_MATRIX.md). **293 requirements: t
 | SPC-03 | Remove members and manage membership | 1 Verified |
 | SPC-04 | Shared timeline and entries | 4 Immediate |
 | SPC-05 | Shared images and attachments | 4 Immediate |
-| SPC-08 | Shared memory search | 4 Immediate |
+| SPC-08 | Shared memory search | 1 Verified |
 | SPC-10 | Membership permissions; membership never exposes a private diary | 1 Verified |
-| BTW-01 | Collaborative journaling with individual contributions | 4 Immediate |
+| BTW-01 | Collaborative journaling with individual contributions | 1 Verified |
 | LAN-03 | Anniversary and birthday reminders | 4 Immediate |
 | FND-01 | Natural-language questions over authorised scope | 1 Verified |
 | FND-02 | Semantic search with metadata filtering | 4 Immediate |
@@ -72,9 +72,9 @@ Generated with [the matrix](audit/REQUIREMENTS_MATRIX.md). **293 requirements: t
 | CMP-06 | Discuss and find memories, summarise, manage dates, suggest actions | 3 In progress |
 | CMP-07 | Never claims to be human, fosters dependency, guilts, fakes knowledge or leaks others' data | 3 In progress |
 | LIV-01 | Online status and last active, configurable | 4 Immediate |
-| LIV-02 | Writing indicator in shared spaces only; never private typing | 4 Immediate |
-| LIV-03 | Realtime shared updates and new-entry notice; handles disconnect | 4 Immediate |
-| LIV-04 | No emotion inference or engagement pressure | 4 Immediate |
+| LIV-02 | Writing indicator in shared spaces only; never private typing | 1 Verified |
+| LIV-03 | Realtime shared updates and new-entry notice; handles disconnect | 1 Verified |
+| LIV-04 | No emotion inference or engagement pressure | 2 Unverified |
 | STK-01 | Next.js App Router, TypeScript, React, Tailwind, modular components | 3 In progress |
 | STK-02 | Supabase PostgreSQL, Auth, Storage, Realtime, RLS, pgvector; no Firebase | 4 Immediate |
 | STK-03 | Gemini primary; ADK TypeScript preferred; verify packages and models | 3 In progress |
@@ -86,7 +86,7 @@ Generated with [the matrix](audit/REQUIREMENTS_MATRIX.md). **293 requirements: t
 | GCP-03 | Redeem credits; verify billing account, linkage, billing path and attribution; keep evidence | 6 Blocked |
 | GCP-04 | No unexpected paid services or cost; never assume credits | 3 In progress |
 | AGT-01 | Orchestrator: routing, authorised context, output validation, failures, coherent response, tracking | 4 Immediate |
-| AGT-02 | Four distinct agents, each with own instructions, tools, permissions, schemas, validation, tests | 4 Immediate |
+| AGT-02 | Four distinct agents, each with own instructions, tools, permissions, schemas, validation, tests | 3 In progress |
 | AGT-03 | Companion Agent | 3 In progress |
 | AGT-04 | Memory Agent: extract people, places, topics, events, dates; summarise; embed; retrieve; verify; keep source and scope | 3 In progress |
 | AGT-05 | Shared Understanding Agent, shared information only after backend check | 4 Immediate |
@@ -108,7 +108,7 @@ Generated with [the matrix](audit/REQUIREMENTS_MATRIX.md). **293 requirements: t
 | SEC-03 | RLS on every sensitive table, tested with different users | 3 In progress |
 | SEC-04 | Permissions enforced server side before retrieval or model call; not frontend or prompts | 3 In progress |
 | SEC-05 | Secret key server only; independent identity and permission checks when used | 4 Immediate |
-| SEC-06 | Private buckets; validate type, size, MIME, owner, scope; signed URLs | 4 Immediate |
+| SEC-06 | Private buckets; validate type, size, MIME, owner, scope; signed URLs | 3 In progress |
 | SEC-07 | Prompt-injection defence; entries are data | 3 In progress |
 | SEC-08 | AI cannot change permissions, expose secrets, read unauthorised data, run SQL, send, invent or diagnose | 3 In progress |
 | SEC-10 | Data and account deletion | 4 Immediate |
@@ -127,11 +127,11 @@ Generated with [the matrix](audit/REQUIREMENTS_MATRIX.md). **293 requirements: t
 | ENV-01 | .env.example with only needed variables and current names | 3 In progress |
 | ENV-02 | Explain each credential: why, where from, where to enter, how to verify, when needed; never ask in chat or invent | 3 In progress |
 | TST-01 | User A cannot read B's private diary | 1 Verified |
-| TST-03 | Members read authorised shared entries | 4 Immediate |
+| TST-03 | Members read authorised shared entries | 1 Verified |
 | TST-04 | Non-members cannot access a space | 1 Verified |
 | TST-05 | Revoked members lose access | 1 Verified |
 | TST-07 | Private content never reaches another user's agent | 1 Verified |
-| TST-08 | Retrieval cannot cross permissions | 4 Immediate |
+| TST-08 | Retrieval cannot cross permissions | 1 Verified |
 | TST-09 | Deleting a source removes derived embeddings and caches | 4 Immediate |
 | TST-10 | Unconfirmed dates cannot trigger reminders | 4 Immediate |
 | TST-12 | Uploads cannot bypass access control | 4 Immediate |
@@ -166,30 +166,30 @@ Generated with [the matrix](audit/REQUIREMENTS_MATRIX.md). **293 requirements: t
 | AUTH-16 | Email confirmation off only for development and demo, explicitly; never silently in production | 1 Verified |
 | AUTH-17 | Password reset not presented as functional until delivery is configured and tested | 1 Verified |
 | AUTH-18 | No custom SMTP or templates now; architecture stays ready for them | 2 Unverified |
-| BOOK-01 | Shared diary looks and behaves like an open book with two facing pages, not a chat or post list | 4 Immediate |
-| BOOK-02 | Each person's typing appears live to the other, both at once | 4 Immediate |
-| BOOK-03 | Separate authorship per page; only the author writes it | 4 Immediate |
-| BOOK-04 | Presence and typing indicators only inside the open shared book; never private typing | 4 Immediate |
-| BOOK-05 | Autosave and draft recovery | 4 Immediate |
-| BOOK-06 | Simultaneous edits and network loss never overwrite or lose text | 4 Immediate |
-| BOOK-07 | Saved book history that can be revisited | 4 Immediate |
-| BOOK-08 | Photos, notes and other media on shared pages | 4 Immediate |
-| BOOK-09 | Optimised for two people; more participants possible later | 4 Immediate |
-| BOOK-10 | Removed members stop receiving live writing | 4 Immediate |
+| BOOK-01 | Shared diary looks and behaves like an open book with two facing pages, not a chat or post list | 3 In progress |
+| BOOK-02 | Each person's typing appears live to the other, both at once | 1 Verified |
+| BOOK-03 | Separate authorship per page; only the author writes it | 1 Verified |
+| BOOK-04 | Presence and typing indicators only inside the open shared book; never private typing | 1 Verified |
+| BOOK-05 | Autosave and draft recovery | 1 Verified |
+| BOOK-06 | Simultaneous edits and network loss never overwrite or lose text | 1 Verified |
+| BOOK-07 | Saved book history that can be revisited | 2 Unverified |
+| BOOK-08 | Photos, notes and other media on shared pages | 3 In progress |
+| BOOK-09 | Optimised for two people; more participants possible later | 2 Unverified |
+| BOOK-10 | Removed members stop receiving live writing | 1 Verified |
 | MED-01 | Videos in private and shared memories | 4 Immediate |
 | PPL-01 | Add or invite friends and family | 1 Verified |
 | PPL-02 | Several shared spaces and diaries, each with own members, content, memory index and permissions | 3 In progress |
 | RET-01 | Distinguish personal memories, shared memories and explicit copies | 4 Immediate |
 | RET-02 | Evidence from entries, book pages, photos and descriptions, dates, transcripts, people and places | 4 Immediate |
 | RET-03 | Time and order questions: last year, first, last birthday, a given month | 4 Immediate |
-| RET-04 | Answers include dates, excerpts and links to authorised originals; nothing invented | 4 Immediate |
+| RET-04 | Answers include dates, excerpts and links to authorised originals; nothing invented | 1 Verified |
 | RET-05 | Never another person's private diary through a shared space | 1 Verified |
 | CMP-08 | Companion keeps conversation history; visual companion and backend agent are separate | 4 Immediate |
-| BOOK-11 | Spreads created manually at any time; daily ones only suggested, never created empty | 4 Immediate |
-| BOOK-12 | Past pages editable, with edited indicator and revision history | 4 Immediate |
-| BOOK-13 | Pause live sharing; drafts safe; both see paused state | 4 Immediate |
-| BOOK-14 | Live updates are durably saved; refresh or reconnect loses no saved writing | 4 Immediate |
-| RET-06 | Add to memories is explicit and reversible; removal excludes content from retrieval | 4 Immediate |
+| BOOK-11 | Spreads created manually at any time; daily ones only suggested, never created empty | 2 Unverified |
+| BOOK-12 | Past pages editable, with edited indicator and revision history | 3 In progress |
+| BOOK-13 | Pause live sharing; drafts safe; both see paused state | 1 Verified |
+| BOOK-14 | Live updates are durably saved; refresh or reconnect loses no saved writing | 1 Verified |
+| RET-06 | Add to memories is explicit and reversible; removal excludes content from retrieval | 1 Verified |
 | UX-07 | Keepsake design: ivory paper, muted plum, dusty rose, serif, texture, two-page layout | 3 In progress |
 | PPL-03 | Every user has a unique, validated username | 1 Verified |
 | PPL-04 | Search by username shows only appropriate profile information; no private data | 1 Verified |
@@ -203,9 +203,9 @@ Generated with [the matrix](audit/REQUIREMENTS_MATRIX.md). **293 requirements: t
 | UX-09 | Avoid template dashboards, excess rounded cards, random gradients, needless decoration, inconsistency and dead buttons | 4 Immediate |
 | PPL-11 | Only the space creator invites in the MVP | 1 Verified |
 | PPL-13 | Creator explicitly chooses history access before sending; default none; clearly stated | 1 Verified |
-| BOOK-15 | Participants see shared history with authorship and revision records, within their access | 4 Immediate |
-| RET-07 | Retrieval honours history access | 4 Immediate |
-| RET-08 | Editing a remembered page requires the author to update memory permission | 4 Immediate |
+| BOOK-15 | Participants see shared history with authorship and revision records, within their access | 3 In progress |
+| RET-07 | Retrieval honours history access | 1 Verified |
+| RET-08 | Editing a remembered page requires the author to update memory permission | 1 Verified |
 | REM-01 | Recurring reminders | 4 Immediate |
 | REM-02 | Link reminders to originating diary entries | 4 Immediate |
 | REM-03 | Automatic date recognition and reminder suggestions | 3 In progress |

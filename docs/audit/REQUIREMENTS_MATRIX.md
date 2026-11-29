@@ -6,10 +6,10 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 
 | Status | Count |
 |---|---|
-| 1 Verified | 41 |
-| 2 Unverified | 4 |
-| 3 In progress | 45 |
-| 4 Immediate | 131 |
+| 1 Verified | 59 |
+| 2 Unverified | 8 |
+| 3 In progress | 51 |
+| 4 Immediate | 103 |
 | 5 Later | 68 |
 | 6 Blocked | 4 |
 | 7 Missing or omitted | 0 |
@@ -112,7 +112,7 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 | SPC-05 | 4.4 | Shared images and attachments | Web app + database | 4 Immediate | shared_spaces, members, invitations | /people, /spaces | none | Members only | Build in step 9 |
 | SPC-06 | 4.4 | Comments or reactions | Web app + database | 5 Later | shared_spaces, members, invitations | /people, /spaces | none | Members only | Build after the buildathon |
 | SPC-07 | 4.4 | Shared prompts and activities | Web app + database | 5 Later | shared_spaces, members, invitations | /people, /spaces | none | Visible to members | Build after the buildathon |
-| SPC-08 | 4.4 | Shared memory search | Web app + database | 4 Immediate | shared_spaces, members, invitations | /people, /spaces | none | Scoped to space | Build in step 6 |
+| SPC-08 | 4.4 | Shared memory search | Web app + database | 1 Verified | shared_spaces, members, invitations | /people, /spaces | none | Scoped to space | Keep covered by tests |
 | SPC-09 | 4.4 | Space settings | Web app + database | 5 Later | shared_spaces, members, invitations | /people, /spaces | none | Permissioned changes | Build after the buildathon |
 | SPC-10 | 4.4 | Membership permissions; membership never exposes a private diary | Web app + database | 1 Verified | shared_spaces, members, invitations | /people, /spaces | none | RLS tests pass | Keep covered by tests |
 | PPL-01 | A | Add or invite friends and family | Database + server | 1 Verified | profiles.username, invitations | /people | none | Invitation by username accepted by the intended person; link invites later | Keep covered by tests |
@@ -133,7 +133,7 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 
 | ID | Source | Requirement | Agent or system | Status | Database | UI | AI | Acceptance criteria | Next step |
 |---|---|---|---|---|---|---|---|---|---|
-| BTW-01 | 4.5 | Collaborative journaling with individual contributions | Personal agent | 4 Immediate | letters, sent_letters | Letters | Optional rewrite | Each contribution attributed; edit own only | Build in step 3 |
+| BTW-01 | 4.5 | Collaborative journaling with individual contributions | Personal agent | 1 Verified | letters, sent_letters | Letters | Optional rewrite | Each contribution attributed; edit own only | Keep covered by tests |
 | BTW-02 | 4.5 | Shared writing prompts | Personal agent | 5 Later | letters, sent_letters | Letters | Optional rewrite | Usable in a space | Build after the buildathon |
 | BTW-03 | 4.5 | Private and unsent letters saved privately | Personal agent | 5 Later | letters, sent_letters | Letters | Optional rewrite | Owner only | Build after the buildathon |
 | BTW-04 | 4.5 | Optional AI letter editing | Personal agent | 5 Later | letters, sent_letters | Letters | Optional rewrite | User chooses | Build after the buildathon |
@@ -194,11 +194,11 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 | RET-01 | A | Distinguish personal memories, shared memories and explicit copies | Personal and Shared Memory agents | 4 Immediate | memories, sources, consents | Companion | Retrieval | Separate scope and source | Build in step 4 |
 | RET-02 | A | Evidence from entries, book pages, photos and descriptions, dates, transcripts, people and places | Personal and Shared Memory agents | 4 Immediate | memories, sources, consents | Companion | Retrieval | Each source type retrievable | Build in step 4 |
 | RET-03 | A | Time and order questions: last year, first, last birthday, a given month | Personal and Shared Memory agents | 4 Immediate | memories, sources, consents | Companion | Retrieval | Example questions pass | Build in step 4 |
-| RET-04 | A | Answers include dates, excerpts and links to authorised originals; nothing invented | Personal and Shared Memory agents | 4 Immediate | memories, sources, consents | Companion | Retrieval | Citation check; no-match case | Build in step 4 |
+| RET-04 | A | Answers include dates, excerpts and links to authorised originals; nothing invented | Personal and Shared Memory agents | 1 Verified | memories, sources, consents | Companion | Retrieval | Citation check; no-match case | Keep covered by tests |
 | RET-05 | A | Never another person's private diary through a shared space | Personal and Shared Memory agents | 1 Verified | memories, sources, consents | Companion | Retrieval | Two-account test | Keep covered by tests |
-| RET-06 | A | Add to memories is explicit and reversible; removal excludes content from retrieval | Personal and Shared Memory agents | 4 Immediate | memories, sources, consents | Companion | Retrieval | Revoked content never returned | Build in step 4 |
-| RET-07 | A | Retrieval honours history access | Personal and Shared Memory agents | 4 Immediate | memories, sources, consents | Companion | Retrieval | HIS-T6 | Build in step 4 |
-| RET-08 | A | Editing a remembered page requires the author to update memory permission | Personal and Shared Memory agents | 4 Immediate | memories, sources, consents | Companion | Retrieval | Old and new text not retrievable until updated | Build in step 4 |
+| RET-06 | A | Add to memories is explicit and reversible; removal excludes content from retrieval | Personal and Shared Memory agents | 1 Verified | memories, sources, consents | Companion | Retrieval | Revoked content never returned | Keep covered by tests |
+| RET-07 | A | Retrieval honours history access | Personal and Shared Memory agents | 1 Verified | memories, sources, consents | Companion | Retrieval | HIS-T6 | Keep covered by tests |
+| RET-08 | A | Editing a remembered page requires the author to update memory permission | Personal and Shared Memory agents | 1 Verified | memories, sources, consents | Companion | Retrieval | Old and new text not retrievable until updated | Keep covered by tests |
 | RET-09 | A | Rediscovery of shared memories | Shared Memory agent | 4 Immediate | memories, sources, consents | Companion | Retrieval | Only consented content the member may read | Build in step 6; depends on RET-06 |
 
 ## Dates and reminders (17)
@@ -251,24 +251,24 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 | ID | Source | Requirement | Agent or system | Status | Database | UI | AI | Acceptance criteria | Next step |
 |---|---|---|---|---|---|---|---|---|---|
 | LIV-01 | 4.13 | Online status and last active, configurable | Realtime | 4 Immediate | page_presence | Open book | none | Can be disabled | Build in step 3 |
-| LIV-02 | 4.13 | Writing indicator in shared spaces only; never private typing | Realtime | 4 Immediate | page_presence | Open book | none | No private signal sent | Build in step 3 |
-| LIV-03 | 4.13 | Realtime shared updates and new-entry notice; handles disconnect | Realtime | 4 Immediate | page_presence | Open book | none | Members only | Build in step 3 |
-| LIV-04 | 4.13 | No emotion inference or engagement pressure | Realtime | 4 Immediate | page_presence | Open book | none | Review | Build in step 3 |
-| BOOK-01 | A | Shared diary looks and behaves like an open book with two facing pages, not a chat or post list | Realtime + database | 4 Immediate | books, spreads, pages, updates, drafts, revisions | Open book | none | Owner approves the screen; both see the same spread | Build in step 3 |
-| BOOK-02 | A | Each person's typing appears live to the other, both at once | Realtime + database | 4 Immediate | books, spreads, pages, updates, drafts, revisions | Open book | none | Two-browser test | Build in step 3 |
-| BOOK-03 | A | Separate authorship per page; only the author writes it | Realtime + database | 4 Immediate | books, spreads, pages, updates, drafts, revisions | Open book | none | RLS and channel tests | Build in step 3 |
-| BOOK-04 | A | Presence and typing indicators only inside the open shared book; never private typing | Realtime + database | 4 Immediate | books, spreads, pages, updates, drafts, revisions | Open book | none | No signal from private pages | Build in step 3 |
-| BOOK-05 | A | Autosave and draft recovery | Realtime + database | 4 Immediate | books, spreads, pages, updates, drafts, revisions | Open book | none | Reload and crash keep text | Build in step 3 |
-| BOOK-06 | A | Simultaneous edits and network loss never overwrite or lose text | Realtime + database | 4 Immediate | books, spreads, pages, updates, drafts, revisions | Open book | none | Disconnect, reorder and two-device tests | Build in step 3 |
-| BOOK-07 | A | Saved book history that can be revisited | Realtime + database | 4 Immediate | books, spreads, pages, updates, drafts, revisions | Open book | none | Earlier spreads open in order | Build in step 3 |
-| BOOK-08 | A | Photos, notes and other media on shared pages | Realtime + database | 4 Immediate | books, spreads, pages, updates, drafts, revisions | Open book | none | Members only | Build in step 9 |
-| BOOK-09 | A | Optimised for two people; more participants possible later | Realtime + database | 4 Immediate | books, spreads, pages, updates, drafts, revisions | Open book | none | Schema has no two-person limit | Build in step 3 |
-| BOOK-10 | A | Removed members stop receiving live writing | Realtime + database | 4 Immediate | books, spreads, pages, updates, drafts, revisions | Open book | none | Removal during a live session | Build in step 3 |
-| BOOK-11 | A | Spreads created manually at any time; daily ones only suggested, never created empty | Realtime + database | 4 Immediate | books, spreads, pages, updates, drafts, revisions | Open book | none | No row without a user action | Build in step 3 |
-| BOOK-12 | A | Past pages editable, with edited indicator and revision history | Realtime + database | 4 Immediate | books, spreads, pages, updates, drafts, revisions | Open book | none | Edited indicator; both participants see revisions | Build in step 3 |
-| BOOK-13 | A | Pause live sharing; drafts safe; both see paused state | Realtime + database | 4 Immediate | books, spreads, pages, updates, drafts, revisions | Open book | none | Nothing delivered while paused; draft survives reload | Build in step 3 |
-| BOOK-14 | A | Live updates are durably saved; refresh or reconnect loses no saved writing | Realtime + database | 4 Immediate | books, spreads, pages, updates, drafts, revisions | Open book | none | Kill and reload tests | Build in step 3 |
-| BOOK-15 | A | Participants see shared history with authorship and revision records, within their access | Realtime + database | 4 Immediate | books, spreads, pages, updates, drafts, revisions | Open book | none | HIS-T5 | Build in step 3 |
+| LIV-02 | 4.13 | Writing indicator in shared spaces only; never private typing | Realtime | 1 Verified | page_presence | Open book | none | No private signal sent | Keep covered by tests |
+| LIV-03 | 4.13 | Realtime shared updates and new-entry notice; handles disconnect | Realtime | 1 Verified | page_presence | Open book | none | Members only | Keep covered by tests |
+| LIV-04 | 4.13 | No emotion inference or engagement pressure | Realtime | 2 Unverified | page_presence | Open book | none | Review | Verify live: Not specifically exercised in a browser |
+| BOOK-01 | A | Shared diary looks and behaves like an open book with two facing pages, not a chat or post list | Realtime + database | 3 In progress | books, spreads, pages, updates, drafts, revisions | Open book | none | Owner approves the screen; both see the same spread | Finish in step 3: Awaiting owner approval of the screen |
+| BOOK-02 | A | Each person's typing appears live to the other, both at once | Realtime + database | 1 Verified | books, spreads, pages, updates, drafts, revisions | Open book | none | Two-browser test | Keep covered by tests |
+| BOOK-03 | A | Separate authorship per page; only the author writes it | Realtime + database | 1 Verified | books, spreads, pages, updates, drafts, revisions | Open book | none | RLS and channel tests | Keep covered by tests |
+| BOOK-04 | A | Presence and typing indicators only inside the open shared book; never private typing | Realtime + database | 1 Verified | books, spreads, pages, updates, drafts, revisions | Open book | none | No signal from private pages | Keep covered by tests |
+| BOOK-05 | A | Autosave and draft recovery | Realtime + database | 1 Verified | books, spreads, pages, updates, drafts, revisions | Open book | none | Reload and crash keep text | Keep covered by tests |
+| BOOK-06 | A | Simultaneous edits and network loss never overwrite or lose text | Realtime + database | 1 Verified | books, spreads, pages, updates, drafts, revisions | Open book | none | Disconnect, reorder and two-device tests | Keep covered by tests |
+| BOOK-07 | A | Saved book history that can be revisited | Realtime + database | 2 Unverified | books, spreads, pages, updates, drafts, revisions | Open book | none | Earlier spreads open in order | Verify live: Not specifically exercised in a browser |
+| BOOK-08 | A | Photos, notes and other media on shared pages | Realtime + database | 3 In progress | books, spreads, pages, updates, drafts, revisions | Open book | none | Members only | Finish in step 9: Storage rules tested; upload screen not built; corrective migration pending |
+| BOOK-09 | A | Optimised for two people; more participants possible later | Realtime + database | 2 Unverified | books, spreads, pages, updates, drafts, revisions | Open book | none | Schema has no two-person limit | Verify live: Not specifically exercised in a browser |
+| BOOK-10 | A | Removed members stop receiving live writing | Realtime + database | 1 Verified | books, spreads, pages, updates, drafts, revisions | Open book | none | Removal during a live session | Keep covered by tests |
+| BOOK-11 | A | Spreads created manually at any time; daily ones only suggested, never created empty | Realtime + database | 2 Unverified | books, spreads, pages, updates, drafts, revisions | Open book | none | No row without a user action | Verify live: Not specifically exercised in a browser |
+| BOOK-12 | A | Past pages editable, with edited indicator and revision history | Realtime + database | 3 In progress | books, spreads, pages, updates, drafts, revisions | Open book | none | Edited indicator; both participants see revisions | Finish in step 3: History kept per session; filled history view not browser tested |
+| BOOK-13 | A | Pause live sharing; drafts safe; both see paused state | Realtime + database | 1 Verified | books, spreads, pages, updates, drafts, revisions | Open book | none | Nothing delivered while paused; draft survives reload | Keep covered by tests |
+| BOOK-14 | A | Live updates are durably saved; refresh or reconnect loses no saved writing | Realtime + database | 1 Verified | books, spreads, pages, updates, drafts, revisions | Open book | none | Kill and reload tests | Keep covered by tests |
+| BOOK-15 | A | Participants see shared history with authorship and revision records, within their access | Realtime + database | 3 In progress | books, spreads, pages, updates, drafts, revisions | Open book | none | HIS-T5 | Finish in step 3: History kept per session; filled history view not browser tested |
 | BOOK-16 | A | Shared Memory Agent helps with shared diary writing | Shared Memory agent | 4 Immediate | books, spreads, pages, updates, drafts, revisions | Open book | none | Suggests only; never writes a page | Build in step 6; depends on BOOK-02, AGT-04 |
 
 ## Meaningful interactions (3)
@@ -314,7 +314,7 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 | ID | Source | Requirement | Agent or system | Status | Database | UI | AI | Acceptance criteria | Next step |
 |---|---|---|---|---|---|---|---|---|---|
 | AGT-01 | 7.1 | Orchestrator: routing, authorised context, output validation, failures, coherent response, tracking | Personal and Shared Memory agents | 4 Immediate | agent_runs | Companion | ADK, Gemini | Routing tests | Build in step 4 |
-| AGT-02 | 7 | Four distinct agents, each with own instructions, tools, permissions, schemas, validation, tests | Personal and Shared Memory agents | 4 Immediate | agent_runs | Companion | ADK, Gemini | Per-agent tests | Build in step 4 |
+| AGT-02 | 7 | Four distinct agents, each with own instructions, tools, permissions, schemas, validation, tests | Personal and Shared Memory agents | 3 In progress | agent_runs | Companion | ADK, Gemini | Per-agent tests | Finish in step 4: Two logical agents working; Understanding Cards and events not built |
 | AGT-03 | 7.2 | Companion Agent | Personal and Shared Memory agents | 3 In progress | agent_runs | Companion | ADK, Gemini | Meets §7.2 | Finish in step 5: Chat only; writing help not separately tested |
 | AGT-04 | 7.3 | Memory Agent: extract people, places, topics, events, dates; summarise; embed; retrieve; verify; keep source and scope | Personal and Shared Memory agents | 3 In progress | agent_runs | Companion | ADK, Gemini | Meets §7.3 | Finish in step 4: No embeddings, extraction or run records yet |
 | AGT-05 | 7.4 | Shared Understanding Agent, shared information only after backend check | Personal and Shared Memory agents | 4 Immediate | agent_runs | Companion | ADK, Gemini | Meets §7.4 | Build in step 6 |
@@ -340,7 +340,7 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 | SEC-03 | 10,A | RLS on every sensitive table, tested with different users | Database + server | 3 In progress | RLS, audit_logs | Consent and errors | Tool limits | Policy tests pass | Finish in step 1: 4 tables so far |
 | SEC-04 | 10 | Permissions enforced server side before retrieval or model call; not frontend or prompts | Database + server | 3 In progress | RLS, audit_logs | Consent and errors | Tool limits | Tests | Finish in step 4: Google SDK, not ADK; injection not specifically tested |
 | SEC-05 | 10,11,A | Secret key server only; independent identity and permission checks when used | Database + server | 4 Immediate | RLS, audit_logs | Consent and errors | Tool limits | Bundle contains no secret | Build in step 1 |
-| SEC-06 | 10 | Private buckets; validate type, size, MIME, owner, scope; signed URLs | Database + server | 4 Immediate | RLS, audit_logs | Consent and errors | Tool limits | Test 12 | Build in step 9 |
+| SEC-06 | 10 | Private buckets; validate type, size, MIME, owner, scope; signed URLs | Database + server | 3 In progress | RLS, audit_logs | Consent and errors | Tool limits | Test 12 | Finish in step 9: Storage rules tested; upload screen not built; corrective migration pending |
 | SEC-07 | 10 | Prompt-injection defence; entries are data | Database + server | 3 In progress | RLS, audit_logs | Consent and errors | Tool limits | Injection tests | Finish in step 4: Google SDK, not ADK; injection not specifically tested |
 | SEC-08 | 10 | AI cannot change permissions, expose secrets, read unauthorised data, run SQL, send, invent or diagnose | Database + server | 3 In progress | RLS, audit_logs | Consent and errors | Tool limits | Tool allow-lists and tests | Finish in step 4: Google SDK, not ADK; injection not specifically tested |
 | SEC-09 | 10 | Data export | Database + server | 5 Later | RLS, audit_logs | Consent and errors | Tool limits | User downloads own data | Later by decision 27 |
@@ -372,12 +372,12 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 |---|---|---|---|---|---|---|---|---|---|
 | TST-01 | 13 | User A cannot read B's private diary | Tests | 1 Verified | test users | none | Agent tests | Automated test | Keep covered by tests |
 | TST-02 | 13 | A cannot read B's private letters | Tests | 5 Later | test users | none | Agent tests | Automated test | Build after the buildathon |
-| TST-03 | 13 | Members read authorised shared entries | Tests | 4 Immediate | test users | none | Agent tests | Automated test | Build in step 1 |
+| TST-03 | 13 | Members read authorised shared entries | Tests | 1 Verified | test users | none | Agent tests | Automated test | Keep covered by tests |
 | TST-04 | 13 | Non-members cannot access a space | Tests | 1 Verified | test users | none | Agent tests | Automated test | Keep covered by tests |
 | TST-05 | 13 | Revoked members lose access | Tests | 1 Verified | test users | none | Agent tests | Automated test | Keep covered by tests |
 | TST-06 | 13 | Cards visible only to authorised recipients | Tests | 5 Later | test users | none | Agent tests | Automated test | Build after the buildathon |
 | TST-07 | 13 | Private content never reaches another user's agent | Tests | 1 Verified | test users | none | Agent tests | Automated test | Keep covered by tests |
-| TST-08 | 13 | Retrieval cannot cross permissions | Tests | 4 Immediate | test users | none | Agent tests | Automated test | Build in step 4 |
+| TST-08 | 13 | Retrieval cannot cross permissions | Tests | 1 Verified | test users | none | Agent tests | Automated test | Keep covered by tests |
 | TST-09 | 13 | Deleting a source removes derived embeddings and caches | Tests | 4 Immediate | test users | none | Agent tests | Automated test | Build in step 4 |
 | TST-10 | 13 | Unconfirmed dates cannot trigger reminders | Tests | 4 Immediate | test users | none | Agent tests | Automated test | Build in step 7 |
 | TST-11 | 13 | AI letters not sent without explicit action | Tests | 5 Later | test users | none | Agent tests | Automated test | Build after the buildathon |
