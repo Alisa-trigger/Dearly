@@ -38,7 +38,7 @@ Owner A, member B, non-member C.
 
 ## Deletion and letter tests (to be written with those migrations)
 
-ACD-T1 to T10, LFT-T1 to T8 and LTR-T1 to T8 in [DELETION_AND_LETTERS.md](DELETION_AND_LETTERS.md). Deletion tests use disposable test accounts only.
+ACD-T1 to T10, LFT-T1 to T8, LTR-T1 to T15 and OWN-T1 to T10 in [DELETION_AND_LETTERS.md](DELETION_AND_LETTERS.md). Deletion tests use disposable test accounts only.
 
 ## Order
 

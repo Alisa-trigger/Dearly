@@ -68,6 +68,9 @@ See [DELETION_AND_LETTERS.md](DELETION_AND_LETTERS.md). These override the "Casc
 - `author_id`, `uploaded_by`, `created_by`, `confirmed_by` and `sent_letters.sender_id` are **nullable, `on delete set null`**. Deleting an auth user never cascades into shared content; the deletion workflow removes it only when chosen.
 - `shared_entries.removed_at?`: a placeholder whose content is erased but whose others' contributions remain.
 - `shared_space_members.space_name_at_exit?`: shown to former members.
+- `shared_spaces.status` (`active`, `closing`) and `closes_at?`; `owner_id?` may be empty only while ownership is pending.
+- `space_ownership_offers`: `id`; `space_id`; `offered_to`; `offered_by?`; `status` (`pending`, `accepted`, `declined`, `expired`, `cancelled`); `expires_at`. Visible to the two parties; accepted only through a function that changes the owner atomically.
+- `sent_letters` and their files survive the sender's account deletion in either choice.
 - `deletion_requests`: `id`; `user_id` (no foreign key); `choice` (`delete`, `anonymise`); `status`; `step`; `completed_at?`. Server only.
 - Former members delete through `delete_own_contribution()`, which checks authorship; RLS gives them no read or update access.
 

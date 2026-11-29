@@ -321,7 +321,7 @@ Edge cases and test definitions: [DELETION_AND_LETTERS.md](DELETION_AND_LETTERS.
 | ACD-03 | A | Derived memories, embeddings, indexes and caches follow the choice and source permissions | P0 | ACD-T3, T5 | NOT STARTED | | | |
 | ACD-04 | A | Retained contributions expose no private account information | P0 | ACD-T4 | NOT STARTED | | | |
 | ACD-05 | A | Secure, auditable, resumable deletion workflow | P0 | ACD-T7 to T10 | NOT STARTED | | | Secret key |
-| ACD-06 | A | Ownership, sole-member, placeholder, letter and card edge cases | P1 | ACD-T5, T6 | NOT STARTED | | | Proposed defaults unconfirmed |
+| ACD-06 | A | Ownership, sole-member, placeholder, letter and card edge cases | P1 | ACD-T5, T6 | NOT STARTED | | | OWN rows |
 | LFT-01 | A | Former member may delete own contributions without regaining access | P0 | LFT-T1, T2, T8 | NOT STARTED | | | |
 | LFT-02 | A | Cannot edit or delete others' contributions; narrow server operation verifying authorship | P0 | LFT-T3, T4, T6 | NOT STARTED | | | |
 | LFT-03 | A | Attachments and derived records handled consistently | P0 | LFT-T5, T7 | NOT STARTED | | | |
@@ -329,3 +329,17 @@ Edge cases and test definitions: [DELETION_AND_LETTERS.md](DELETION_AND_LETTERS.
 | LTR-02 | A | Recipient cannot access private drafts or originals | P0 | LTR-T3, T5 | NOT STARTED | | | |
 | LTR-03 | A | Attachments copied independently | P1 | LTR-T6 | NOT STARTED | | | |
 | LTR-04 | A | Explicit confirmation to send | P0 | LTR-T1, T7, T8 | NOT STARTED | | | |
+
+## Final defaults (approved additions, decisions 13 to 19)
+
+| ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
+|---|---|---|---|---|---|---|---|---|
+| ACD-07 | A | Removed contributions show "This contribution was removed"; others' comments kept; deleted content never exposed | P0 | LFT-T6, ACD-T5 | NOT STARTED | | | |
+| ACD-08 | A | Understanding Cards deleted with the owner's account | P0 | ACD-T2 | NOT STARTED | | | |
+| OWN-01 | A | Owner asked to nominate a successor before deletion; otherwise eligible members invited | P0 | OWN-T1, T2 | NOT STARTED | | | |
+| OWN-02 | A | No ownership transfer without consent | P0 | OWN-T3 to T5 | NOT STARTED | | | |
+| OWN-03 | A | Safe closure when nobody accepts, preserving export of permitted data | P0 | OWN-T6 to T10 | NOT STARTED | | | Periods proposed, unconfirmed |
+| LFT-04 | A | Removed members keep the narrow deletion right | P0 | LFT-T8 | NOT STARTED | | | |
+| LTR-05 | A | Received letter copy survives the sender's account deletion in either choice; original deleted | P0 | LTR-T9 to T12, T15 | NOT STARTED | | | |
+| LTR-06 | A | No edit or recall; copy kept after sender leaves | P0 | LTR-T13, T14 | NOT STARTED | | | |
+| LTR-07 | A | Send only to people sharing at least one space | P0 | LTR-T7, T14 | NOT STARTED | | | |

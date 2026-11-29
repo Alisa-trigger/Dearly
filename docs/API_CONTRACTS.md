@@ -36,6 +36,10 @@ Input: `{ sharedContent: "delete" | "anonymise", confirmed: true }` after recent
 
 `listMyPastContributions()` returns only the caller's items. `deleteMyPastContribution({ type, id, confirmed: true })`; anything not authored by the caller is `not_found`.
 
+## Ownership and closure (planned)
+
+`offerOwnership({ spaceId, userId })`, `acceptOwnership({ offerId })`, `declineOwnership({ offerId })`, `exportSpaceData({ spaceId })`. Accept is allowed only for the invited active member; a second acceptance returns `conflict`.
+
 ## sendLetter (planned)
 
 Input: `{ letterId, recipientId, mediaIds: [], requestKey, confirmed: true }`. Output: `{ sentLetterId }`. Errors: `invalid_input`, `not_found`, `forbidden` (ineligible recipient). Also: `listReceivedLetters`, `listSentLetters`, `deleteReceivedLetter`. It replaces the earlier `share` letter operation.

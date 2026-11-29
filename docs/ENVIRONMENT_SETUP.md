@@ -22,7 +22,7 @@ The database password is typed into the terminal when applying migrations and is
 2. Authentication: keep email confirmation on.
 3. URL configuration: Site URL `http://localhost:3000`; allow `http://localhost:3000/**`.
 4. Email templates:
-   - Confirm signup link: `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/onboarding`
+   - Confirm signup link: `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/dashboard`
    - Reset password link: `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/account/update-password`
 5. Verify: register a test user and receive the email.
 

@@ -92,3 +92,13 @@ Run locally: `pnpm install`, then `pnpm dev`; `pnpm check` before committing.
 - Note: the instruction ended mid-sentence ("These decisions should not unnecessarily block"); read as "block current work".
 - Open: items marked proposed in DELETION_AND_LETTERS.md.
 - Next: Operation 9, Supabase clients, `proxy.ts`, profiles migration and authentication.
+
+### 8b. Final decisions on the seven defaults (2026-11-29)
+
+- Objective: record decisions 13 to 19, including consent-based ownership transfer.
+- Files: deletion and letters rules, schema, security, API, testing, guide, environment setup, traceability, decision log.
+- Interpretation: decision 16 keeps the recipient copy under both deletion choices.
+- Verification: document review only. Nothing built or tested.
+- Open: offer and closure periods and related closure details (proposed).
+- Next: Operation 9, authentication.
+

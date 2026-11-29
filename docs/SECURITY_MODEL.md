@@ -44,7 +44,9 @@ Full rules and tests: [DELETION_AND_LETTERS.md](DELETION_AND_LETTERS.md).
 
 - Account deletion: explicit choice, re-authentication, resumable audited server workflow.
 - Former members: one delete-only operation on their own items; no restored access.
-- Letters: independent recipient copy; originals and drafts stay owner-only.
+- Letters: independent recipient copy; originals and drafts stay owner-only. No edit or recall. The copy survives the sender leaving or deleting their account, without sender identity. Recipients limited to people sharing a space.
+- Removed contributions show "This contribution was removed"; the deleted content is erased, not hidden.
+- Space ownership changes only on the new owner's acceptance. Unclaimed spaces close, read-only, with member export first.
 
 ## Secrets
 

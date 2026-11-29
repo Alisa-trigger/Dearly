@@ -14,3 +14,10 @@
 | 10 | 2026-11-29 | **Approved:** on account deletion the user chooses to delete shared contributions or retain them without identifying account information; private data is always deleted; secure audited workflow | Always delete; always retain | User control, without destroying others' shared history. Details in DELETION_AND_LETTERS.md |
 | 11 | 2026-11-29 | **Approved:** former members may delete their own contributions through a narrow server operation, with no restored access | No deletion after leaving; temporary re-entry | Keeps control of own content without exposing the space |
 | 12 | 2026-11-29 | **Approved:** sending a letter creates an independent recipient copy, including attachments, after confirmation | Recipient reads the sender's record | Same privacy principle as decision 9; replaces the earlier letter design |
+| 13 | 2026-11-29 | **Approved:** A removed contribution leaves "This contribution was removed"; others' comments stay; content never exposed | Delete the whole thread | Product owner decision |
+| 14 | 2026-11-29 | **Approved:** No ownership transfer without consent: nominate, else invite, else close with member export | Automatic transfer to longest-standing member (rejected) | Product owner decision |
+| 15 | 2026-11-29 | **Approved:** Understanding Cards deleted with the account | Retain anonymously | Product owner decision |
+| 16 | 2026-11-29 | **Approved:** Sender's deletion removes their original; the recipient copy is kept (in both choices) | Delete copies when sender chooses deletion | Product owner decision |
+| 17 | 2026-11-29 | **Approved:** Removed members may delete their own contributions without regaining access | Only voluntary leavers | Product owner decision |
+| 18 | 2026-11-29 | **Approved:** Sent letters cannot be edited or recalled; recipient keeps the copy | Recall window | Product owner decision |
+| 19 | 2026-11-29 | **Approved:** Initially letters only to people sharing at least one space | Any registered user | Product owner decision |
