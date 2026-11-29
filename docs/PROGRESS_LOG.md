@@ -191,3 +191,10 @@ Run locally: `pnpm install`, then `pnpm dev`; `pnpm check` before committing.
 - Verified: typecheck, lint, 51 tests (13 on local Postgres for the new migration), build; `test:auth` 10/10 against the project.
 - Not verified: the new migration on the project; invitation screens end to end; simultaneous requests.
 - Migration not applied. The live book is not started.
+
+### 19. Full audit (2026-11-29)
+
+- Files: `docs/audit/AUDIT_REPORT.md`, `docs/audit/REQUIREMENTS_MATRIX.md`. No code, database or infrastructure changes.
+- Checks: typecheck passed; 51 tests passed.
+- Found: two privacy gaps in the unapplied spaces migration (unlimited username testing; space name shown after removal). Do not apply it until fixed.
+- Next: owner review.
