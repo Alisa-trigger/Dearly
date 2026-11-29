@@ -1,7 +1,7 @@
 /** Our Diary permissions, writing rules, history, consent and files on local Postgres. */
-import { readdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { migrationFiles, migrationSql } from "./schema";
 import { STAND_IN } from "./stand-in";
 
 const id = (n: string) => `00000000-0000-4000-8000-00000000000${n}`;
@@ -40,8 +40,8 @@ async function join(user: string, name: string, history: boolean) {
 
 beforeAll(async () => {
   await db.exec(STAND_IN);
-  for (const file of readdirSync("supabase/migrations").sort()) {
-    await db.exec(readFileSync(`supabase/migrations/${file}`, "utf8"));
+  for (const file of migrationFiles()) {
+    await db.exec(migrationSql(file));
   }
   for (const user of [AMNA, SARA, ZAIN, LATE]) await db.query("insert into auth.users (id) values ($1)", [user]);
   for (const [user, name] of [[AMNA, "amna"], [SARA, "sara"], [ZAIN, "zain"], [LATE, "late"]]) {
@@ -206,6 +206,21 @@ describe("Add to memories", () => {
   });
 });
 
+describe("files and notes", () => {
+  it("lets the spread's readers see a stored file and its record, nobody else", async () => {
+    const path = `${space}/${amnaPage}/photo.jpg`;
+    // Stored the way the server does it; browser upload rules are tested separately.
+    await db.query("insert into storage.objects (bucket_id, name) values ('book-media', $1)", [path]);
+    await db.query(
+      "insert into public.page_media (page_id, spread_id, space_id, uploaded_by, kind, storage_path) values ($1, $2, $3, $4, 'image', $5)",
+      [amnaPage, spread, space, AMNA, path],
+    );
+    expect(await rows(SARA, "page_media")).toHaveLength(1);
+    const visible = async (user: string) => (await as(user, "select * from storage.objects where name = $1", [path])).length;
+    expect([await visible(SARA), await visible(ZAIN)]).toEqual([1, 0]);
+  });
+});
+
 describe("removal, leaving and deletion", () => {
   it("ends all access for a removed member", async () => {
     await call(AMNA, "public.remove_member($1, 'sara')", [space]);
@@ -214,6 +229,7 @@ describe("removal, leaving and deletion", () => {
     }
     expect(await memories(SARA, space)).toEqual([]);
     expect(await save(SARA, saraPage, "x", 3)).toMatchObject({ status: "not_allowed" });
+    expect((await as(SARA, "select * from storage.objects")).length).toBe(0);
   });
 
   it("lets a former member erase their own page without regaining access", async () => {

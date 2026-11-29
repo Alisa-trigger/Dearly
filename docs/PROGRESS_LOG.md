@@ -259,3 +259,11 @@ Run locally: `pnpm install`, then `pnpm dev`; `pnpm check` before committing.
 - Live defects: resume with different text discards the draft; 40 simultaneous uploads stored 22; malformed path raises an error; no worker deletes queued files; space deletion misses unrecorded files.
 - Proposed `20261130020000_book_media_hardening.sql` (NOT applied); client now merges a stored draft before resuming.
 - Not built: cleanup worker, upload through the server, book tables in the backup script.
+
+### 29. Media hardening revised (2026-11-29)
+
+- Revised the unapplied `20261130020000_book_media_hardening.sql`: resume fix, malformed paths, deletion queue, no browser file uploads or deletes. NOT applied.
+- Deferred to the server upload work: reservations, expiry, cancellation, attachment deletion, retry tracking, orphan sweep.
+- Restored the removed upload and file-read tests. Local tests now run separately on the applied and proposed schemas (`supabase/applied-migrations.json`; add a file there only after the owner applies it).
+- Local: unit 46; applied 64; proposed 70; concurrency 7 (2 proposed-only skipped) and 9. Live tests not run.
+- Account deletion is unchanged. The choice to delete one's contributions (ACD-01) is still to be built.

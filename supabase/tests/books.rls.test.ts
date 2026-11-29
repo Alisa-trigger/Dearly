@@ -6,6 +6,7 @@ import { randomUUID } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { config } from "dotenv";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import appliedMigrations from "../applied-migrations.json";
 
 config({ path: ".env.local", quiet: true });
 
@@ -15,8 +16,8 @@ const publishable = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
 const admin = createClient(url, process.env.SUPABASE_SECRET_KEY!, options);
 const applied = !(await admin.from("books").select("id").limit(1)).error;
 const fixed = !(await admin.from("media_deletions").select("path").limit(1)).error;
-// True once 20261130020000 is applied: browsers can no longer upload directly.
-const hardened = (await admin.rpc("queue_orphan_media", { p_older_than: "100 years" })).error === null;
+// Listed once the owner has applied it: browsers can then no longer upload directly.
+const hardened = appliedMigrations.includes("20261130020000_book_media_hardening.sql");
 
 type Person = { id: string; name: string; client: SupabaseClient; email: string; password: string; heard: string[] };
 const people: Person[] = [];
@@ -183,6 +184,25 @@ describe.skipIf(!applied)("Our Diary (live)", () => {
     const unseen = `${space}/${amnaPage}/unseen.jpg`;
     expect((await upload(amna, unseen)).error).toBeNull();
     files.push(unseen);
+  });
+
+  it.runIf(hardened)("files: no browser can upload or delete; members read; outsiders get nothing", async () => {
+    const path = `${space}/${amnaPage}/photo.jpg`;
+    const unseen = `${space}/${amnaPage}/unseen.jpg`;
+    const image = new Blob([new Uint8Array([255, 216, 255, 224, 1, 2, 3])], { type: "image/jpeg" });
+    for (const who of [amna, sara, zain]) {
+      expect((await who.client.storage.from("book-media").upload(path, image, { contentType: "image/jpeg" })).error).not.toBeNull();
+      expect((await who.client.storage.from("book-media").createSignedUploadUrl(path)).error).not.toBeNull();
+    }
+    // Stored by the server, as the future upload endpoint will.
+    for (const name of [path, unseen]) {
+      expect((await admin.storage.from("book-media").upload(name, image, { contentType: "image/jpeg" })).error).toBeNull();
+      files.push(name);
+    }
+    expect((await sara.client.storage.from("book-media").download(path)).error).toBeNull();
+    expect((await zain.client.storage.from("book-media").download(path)).error).not.toBeNull();
+    await amna.client.storage.from("book-media").remove([path]);
+    expect((await admin.storage.from("book-media").list(`${space}/${amnaPage}`)).data?.map((f) => f.name)).toContain("photo.jpg");
   });
 
   it.skipIf(!fixed)("after the corrective migration: no upload while paused, drafts safe, files queued", async () => {

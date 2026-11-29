@@ -2,9 +2,9 @@
  * Runs the real migrations on an in-process Postgres with a minimal stand-in for
  * Supabase's auth schema and roles. A pre-check, not a replacement for test:rls.
  */
-import { readdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { migrationFiles, migrationSql } from "./schema";
 import { STAND_IN } from "./stand-in";
 
 const A = "00000000-0000-4000-8000-00000000000a";
@@ -25,11 +25,11 @@ let entry: string;
 
 beforeAll(async () => {
   await db.exec(STAND_IN);
-  const files = readdirSync("supabase/migrations").sort();
-  await db.exec(readFileSync(`supabase/migrations/${files[0]}`, "utf8"));
+  const files = migrationFiles();
+  await db.exec(migrationSql(files[0]));
   // A account that existed before the diary migration.
   await db.query("insert into auth.users (id) values ($1)", [A]);
-  for (const file of files.slice(1)) await db.exec(readFileSync(`supabase/migrations/${file}`, "utf8"));
+  for (const file of files.slice(1)) await db.exec(migrationSql(file));
   await db.query("insert into auth.users (id) values ($1)", [B]);
   const created = await as(A, "insert into public.diary_entries (body_text) values ('secret of A') returning id");
   entry = created.rows[0].id as string;

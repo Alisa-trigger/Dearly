@@ -2,9 +2,9 @@
  * Usernames, spaces and invitations on an in-process Postgres with a stand-in for
  * Supabase auth. Simultaneous requests cannot be simulated here (one connection).
  */
-import { readdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { migrationFiles, migrationSql } from "./schema";
 import { STAND_IN } from "./stand-in";
 
 const id = (n: string) => `00000000-0000-4000-8000-00000000000${n}`;
@@ -33,8 +33,8 @@ let space: string;
 
 beforeAll(async () => {
   await db.exec(STAND_IN);
-  for (const file of readdirSync("supabase/migrations").sort()) {
-    await db.exec(readFileSync(`supabase/migrations/${file}`, "utf8"));
+  for (const file of migrationFiles()) {
+    await db.exec(migrationSql(file));
   }
   for (const user of [AMNA, SARA, ZAIN, HIRA]) await db.query("insert into auth.users (id) values ($1)", [user]);
 }, 120000);

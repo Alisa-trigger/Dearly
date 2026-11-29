@@ -13,7 +13,7 @@ export const STAND_IN = `
   create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text, created_at timestamptz default now());
   alter table storage.objects enable row level security;
   grant usage on schema storage to authenticated, anon;
-  grant select, insert, delete on storage.objects to authenticated, anon;
+  grant select, insert, update, delete on storage.objects to authenticated, anon;
   -- Supabase grants broad table rights by default; the migrations must revoke them.
   alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
   alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;

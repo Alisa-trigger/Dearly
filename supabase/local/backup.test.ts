@@ -1,9 +1,9 @@
 /** The restore SQL, proven with awkward made-up data (the real diary may be empty). */
-import { readdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { expect, it } from "vitest";
 // @ts-expect-error plain JavaScript module used by the backup scripts
 import { restoreSql } from "../../scripts/backup-lib.mjs";
+import { migrationFiles, migrationSql } from "./schema";
 import { STAND_IN } from "./stand-in";
 
 const A = "00000000-0000-4000-8000-00000000000a";
@@ -13,8 +13,8 @@ const text = "It's raining; 'quoted' text\nsecond line \\ backslash $$ دل 🌧
 it("restores deleted entries and profile values without overwriting surviving entries", async () => {
   const db = new PGlite();
   await db.exec(STAND_IN);
-  for (const file of readdirSync("supabase/migrations").sort()) {
-    await db.exec(readFileSync(`supabase/migrations/${file}`, "utf8"));
+  for (const file of migrationFiles()) {
+    await db.exec(migrationSql(file));
   }
   await db.query("insert into auth.users (id) values ($1)", [A]);
   await db.query("update public.profiles set display_name = 'Amna O''Neil', birthday = '2000-02-29' where id = $1", [A]);
@@ -52,8 +52,8 @@ it("restores deleted entries and profile values without overwriting surviving en
 it("restores lost spaces, memberships and invitations without changing surviving access", async () => {
   const db = new PGlite();
   await db.exec(STAND_IN);
-  for (const file of readdirSync("supabase/migrations").sort()) {
-    await db.exec(readFileSync(`supabase/migrations/${file}`, "utf8"));
+  for (const file of migrationFiles()) {
+    await db.exec(migrationSql(file));
   }
   await db.query("insert into auth.users (id) values ($1), ($2)", [A, B]);
   await db.query("update public.profiles set username = 'amna' where id = $1", [A]);

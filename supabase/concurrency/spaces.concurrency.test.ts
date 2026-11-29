@@ -4,13 +4,14 @@
  * SPACES_SQL can point at another version of the migration to check that these
  * tests fail against it.
  */
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import EmbeddedPostgres from "embedded-postgres";
 import { Client } from "pg";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { migrationFiles, migrationSql, SCHEMA } from "../local/schema";
 import { STAND_IN } from "../local/stand-in";
 
 const id = (n: number) => `00000000-0000-4000-8000-0000000000${String(n).padStart(2, "0")}`;
@@ -68,9 +69,9 @@ beforeAll(async () => {
   await server.start();
   admin = await connect();
   await admin.query(STAND_IN);
-  for (const file of readdirSync("supabase/migrations").sort()) {
-    const path = file.includes("spaces") && process.env.SPACES_SQL ? process.env.SPACES_SQL : `supabase/migrations/${file}`;
-    await admin.query(readFileSync(path, "utf8"));
+  for (const file of migrationFiles()) {
+    const other = file.includes("spaces") && process.env.SPACES_SQL;
+    await admin.query(other ? readFileSync(other, "utf8") : migrationSql(file));
   }
 }, 180000);
 
@@ -94,6 +95,10 @@ const usernameOf = async (user: string) =>
   (await admin.query("select username from public.profiles where id = $1", [user])).rows[0].username;
 
 beforeEach(() => admin.query("delete from private.rate_events"));
+// Close each test's connections (all but admin's), or the server runs out of them.
+afterEach(async () => {
+  await Promise.allSettled(open.splice(1).map((client) => client.end()));
+});
 
 describe("simultaneous requests (real Postgres)", () => {
   it("a second request for the same account cannot report success", async () => {
@@ -180,18 +185,51 @@ describe("simultaneous requests (real Postgres)", () => {
     expect(rows.map((r) => r.position)).toEqual([1, 2, 3, 4, 5, 6]);
   });
 
-  it("40 simultaneous upload reservations give exactly 20", async () => {
+  /** A user with their own space and one page. */
+  async function writerWithPage(name: string) {
     const user = await newUser();
     const setup = await connect(user);
-    await call(setup, "public.set_username('uploader')");
+    await call(setup, "public.set_username($1)", [name]);
     const space = await call(setup, "public.create_space('Files')");
     const spread = await call(setup, "public.create_spread($1, '2026-11-29')", [space]);
     const page = await call(setup, "public.open_page($1)", [spread]);
-    const clients = await Promise.all(Array.from({ length: 40 }, () => connect(user)));
-    const results = await Promise.allSettled(clients.map((c) => call(c, "public.reserve_page_upload($1, 'image/jpeg', 10)", [page])));
+    return { user, setup, space, page };
+  }
+
+  it("30 notes added at once give exactly 20", async () => {
+    const { user, page } = await writerWithPage("noter");
+    const clients = await Promise.all(Array.from({ length: 30 }, () => connect(user)));
+    const results = await Promise.allSettled(
+      clients.map((c) => call(c, "public.add_page_note_or_media($1, 'note', null, 'n', null, 0)", [page])),
+    );
     expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(20);
     const { rows } = await admin.query("select count(*)::int n from public.page_media where page_id = $1", [page]);
     expect(rows).toEqual([{ n: 20 }]);
   });
-});
 
+  it.runIf(SCHEMA === "proposed")("40 simultaneous direct uploads store nothing", async () => {
+    const { user, space, page } = await writerWithPage("uploader");
+    const clients = await Promise.all(Array.from({ length: 40 }, () => connect(user)));
+    const results = await Promise.allSettled(
+      clients.map((c, i) => c.query("insert into storage.objects (bucket_id, name) values ('book-media', $1)", [`${space}/${page}/${i}.jpg`])),
+    );
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(0);
+  });
+
+  it.runIf(SCHEMA === "proposed")("a draft saved on another device while resuming is not lost", async () => {
+    const { user, setup, page } = await writerWithPage("drafter");
+    await call(setup, "public.pause_page($1)", [page]);
+    await call(setup, "public.save_draft($1, 'ZA==', 'older draft')", [page]);
+    const [phone, laptop] = [await connect(user), await connect(user)];
+
+    await phone.query("begin");
+    expect(await call(phone, "public.save_draft($1, 'ZA==', 'newer from the phone')", [page])).toBe("ok");
+    const pending = laptop.query("select status from public.resume_page($1, 'ZA==', 'older draft', 0)", [page]);
+    await waitUntilBlocked();
+    await phone.query("commit");
+
+    expect((await pending).rows).toEqual([{ status: "draft_unpublished" }]);
+    const { rows } = await admin.query("select body_text from public.page_drafts where page_id = $1", [page]);
+    expect(rows).toEqual([{ body_text: "newer from the phone" }]);
+  });
+});
