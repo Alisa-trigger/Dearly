@@ -142,4 +142,37 @@ describe("simultaneous requests (real Postgres)", () => {
     );
     expect(results.filter((status) => status !== "rate_limited")).toHaveLength(10);
   });
+
+  it("two devices saving one page at once: one is stored, the other must merge first", async () => {
+    const user = await newUser();
+    const [first, second] = [await connect(user), await connect(user)];
+    await call(first, "public.set_username('writer')");
+    const space = await call(first, "public.create_space('Book')");
+    const spread = await call(first, "public.create_spread($1, '2026-11-29')", [space]);
+    const page = await call(first, "public.open_page($1)", [spread]);
+    const save = (client: Client, text: string) =>
+      client.query("select status, version from public.save_page($1, $2, $3, 0)", [page, Buffer.from(text).toString("base64"), text]);
+
+    await first.query("begin");
+    expect((await save(first, "from the laptop")).rows[0]).toEqual({ status: "ok", version: 1 });
+    const pending = save(second, "from the phone");
+    await waitUntilBlocked();
+    await first.query("commit");
+
+    expect((await pending).rows[0]).toEqual({ status: "stale", version: 1 });
+    const stored = await admin.query("select body_text from public.book_pages where id = $1", [page]);
+    expect(stored.rows).toEqual([{ body_text: "from the laptop" }]);
+  });
+
+  it("spreads created at the same moment get different positions", async () => {
+    const user = await newUser();
+    const setup = await connect(user);
+    await call(setup, "public.set_username('maker')");
+    const space = await call(setup, "public.create_space('Book 2')");
+    const clients = await Promise.all(Array.from({ length: 6 }, () => connect(user)));
+    await Promise.all(clients.map((client) => call(client, "public.create_spread($1, '2026-11-29')", [space])));
+    const { rows } = await admin.query("select position from public.book_spreads where space_id = $1 order by position", [space]);
+    expect(rows.map((r) => r.position)).toEqual([1, 2, 3, 4, 5, 6]);
+  });
 });
+

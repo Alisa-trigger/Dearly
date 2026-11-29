@@ -238,3 +238,10 @@ Run locally: `pnpm install`, then `pnpm dev`; `pnpm check` before committing.
 - Built: consent, chat with source links, Find dates, limits, retry, 2-minute deadline.
 - Verified: 72 unit tests, 9 real-Gemini tests, desktop and phone screenshots. Answers about 9 s after searching first.
 - Not built: semantic search, saved dates and reminders, saved chats, voice, ADK.
+
+### 26. Our Diary database (2026-11-29)
+
+- Migration `20261130000000_shared_books.sql` and undo script written; NOT applied.
+- Verified locally: 91 tests (19 for books), 6 concurrency tests, undo, typecheck, lint.
+- Not verified: live delivery, removal from the live feed, storage policies on Supabase.
+- Next: owner approval, then the open-book screens.
