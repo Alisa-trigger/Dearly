@@ -218,3 +218,8 @@ Run locally: `pnpm install`, then `pnpm dev`; `pnpm check` before committing.
 - Added dev dependencies: `embedded-postgres`, `pg`, `@types/pg` (its install script stays blocked; not needed on Windows).
 - Verified: 59 tests, 4 concurrency tests (2 fail against the old SQL), typecheck, lint, undo script.
 - Not done: migration not applied; live database not modified; live tests not run; notice page not checked in a browser.
+
+### 23. Autopush set to one second (2026-11-29)
+
+- Defaults: 1 second without changes; checks and secret scan unchanged.
+- Verified: 30 of 30 watcher tests on temporary repositories.
