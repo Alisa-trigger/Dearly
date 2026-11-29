@@ -1,6 +1,6 @@
 # Security model
 
-**Implementation state: design only. Nothing here is verified yet.**
+**Implementation state: profile RLS verified on the project. Diary RLS verified only on local Postgres until its migration is applied. Everything else here is design.**
 
 ## Layers
 

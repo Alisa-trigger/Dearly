@@ -6,11 +6,11 @@ Times are Pakistan time (UTC+5).
 
 | State | Items |
 |---|---|
-| Completed and verified | Phase 0 inspection |
-| In progress | Phase 1: foundation |
-| Blocked | Supabase integration testing (no project or keys yet); AI testing (no Google Cloud login) |
-| Not started | Application features, agents, deployment |
-| Not yet verified | Google Cloud APIs, billing and event credits |
+| Completed and verified | Foundation, email sign-up and login, profile RLS, autopush |
+| In progress | Private diary (migration not yet applied) |
+| Blocked | Gemini testing (no call made yet); event credits; owner designs |
+| Not started | Agents, shared spaces, media, voice, deployment |
+| Not yet verified | Diary on the real project; billing; phone layout |
 
 ## Operations
 
@@ -149,3 +149,13 @@ Run locally: `pnpm install`, then `pnpm dev`; `pnpm check` before committing.
 
 - The separate PowerShell window closed within seconds (cause unknown); the watcher runs as a background task of the coding session instead.
 - It stops when that session ends. To run it yourself: `powershell -ExecutionPolicy Bypass -File .utopush.ps1`.
+
+### 14. Private diary (2026-11-29)
+
+- Objective: create, view, edit and delete private entries with owner-only access.
+- Files: `supabase/migrations/20261129010000_private_diary.sql`, `src/features/diary/`, `src/app/diary/`, dashboard, tests in `supabase/local`, `supabase/tests`, `supabase/e2e`.
+- Added dev dependency: `@electric-sql/pglite`.
+- Verified: `pnpm check` (36 tests, including 9 on local Postgres); `pnpm test:auth` sign-in flow.
+- Not verified: migration on the real project; `diary.rls.test.ts`; `diary-flow.test.ts`; screens in a browser.
+- Not built: autosave, rich text, search, calendar, history, pinning, images, audio.
+- Git: autopush held until the live tests pass.

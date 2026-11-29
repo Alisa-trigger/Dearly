@@ -8,7 +8,7 @@ A personal and shared diary with AI companions. See [PRODUCT_SPEC.md](PRODUCT_SP
 
 ## Where things stand
 
-Foundation stage. Email sign-up, login, logout and profile access rules are tested against the development project; no diary features work yet. See [PROGRESS_LOG.md](PROGRESS_LOG.md) and [REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md).
+Foundation stage. Email sign-up, login, logout and profile access rules are tested against the development project; the private diary is written and awaits its database migration. See [PROGRESS_LOG.md](PROGRESS_LOG.md) and [REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md).
 
 ## Rules that must not be broken
 
@@ -38,7 +38,7 @@ pnpm test:auth # real sign-up, login, logout (after pnpm build)
 
 Setup of keys and services: [ENVIRONMENT_SETUP.md](ENVIRONMENT_SETUP.md).
 
-## Autopush (built and tested, not started)
+## Autopush (approved; stops when its terminal or session ends)
 
 `powershell -ExecutionPolicy Bypass -File .utopush.ps1` commits `main` after 3 quiet minutes and pushes.
 

@@ -1,6 +1,6 @@
 # Testing strategy
 
-**Implementation state: no tests exist yet.**
+**Implementation state: unit, local-Postgres, permission and app-flow tests exist for authentication and the private diary.**
 
 | Level | Tool (planned) | Covers |
 |---|---|---|

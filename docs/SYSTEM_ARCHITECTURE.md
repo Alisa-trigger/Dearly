@@ -1,6 +1,6 @@
 # System architecture
 
-**Implementation state: planned. No application code exists yet.**
+**Implementation state: web app, Supabase Auth and the private diary exist. The agent service, storage and realtime are not built.**
 
 ## Shape
 

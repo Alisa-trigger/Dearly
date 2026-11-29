@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Brand } from "@/components/brand";
 import { FeatureCards } from "@/components/feature-cards";
 import { signOut } from "@/features/auth/actions";
@@ -29,7 +30,11 @@ export default async function DashboardPage() {
             <p role="alert" className="mt-2 text-red-700">Your profile could not be loaded.</p>
           )}
         </section>
-        <FeatureCards />
+        <Link href="/diary" className="card mb-4 block transition-colors hover:border-rose">
+          <h2 className="text-xl font-semibold text-plum">Open My Diary</h2>
+          <p className="mt-1 text-sm text-muted">Write something only you can see.</p>
+        </Link>
+        <FeatureCards omit="My Diary" />
       </main>
     </div>
   );

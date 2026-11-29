@@ -1,6 +1,6 @@
 # API contracts
 
-**Implementation state: planned outline. No endpoint exists yet.** Exact schemas are added with each module.
+**Implementation state: auth actions and diary `saveEntry` / `deleteEntry` exist. Everything else is a planned outline.** Exact schemas are added with each module.
 
 ## Conventions
 

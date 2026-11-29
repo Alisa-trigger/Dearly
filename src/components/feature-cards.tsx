@@ -5,12 +5,12 @@ const FEATURES = [
 ];
 
 /** Describes planned features. Deliberately not clickable until they exist. */
-export function FeatureCards() {
+export function FeatureCards({ omit }: { omit?: string }) {
   return (
     <ul className="grid gap-4 sm:grid-cols-3">
-      {FEATURES.map((feature) => (
+      {FEATURES.filter((feature) => feature.title !== omit).map((feature) => (
         <li key={feature.title} className="card">
-          <span className="badge">Coming soon</span>
+          <span className="badge">{feature.title === "My Diary" ? "Private" : "Coming soon"}</span>
           <h2 className="mt-3 text-lg font-semibold text-plum">{feature.title}</h2>
           <p className="mt-1 text-sm text-muted">{feature.text}</p>
         </li>

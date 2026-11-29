@@ -66,19 +66,19 @@ A feature is done only when its UI and backend work, data persists, permissions 
 
 | ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
 |---|---|---|---|---|---|---|---|---|
-| DRY-01 | 4.2 | Create, edit, delete private entries | P0 | Persisted, owner only | NOT STARTED | | | AUTH-10 |
+| DRY-01 | 4.2 | Create, edit, delete private entries | P0 | Persisted, owner only | IMPLEMENTED | src/features/diary | Local Postgres RLS 9/9 | Migration not applied |
 | DRY-02 | 4.2 | Autosave drafts | P1 | Draft survives reload | NOT STARTED | | | |
 | DRY-03 | 4.2 | Rich or structured text | P1 | Formatting persists; rendered safely | NOT STARTED | | | |
-| DRY-04 | 4.2 | Titles, dates, timestamps | P0 | Stored and shown | NOT STARTED | | | |
-| DRY-05 | 4.2 | Tags | P1 | Add, remove, filter | NOT STARTED | | | |
-| DRY-06 | 4.2 | Voluntary mood labels | P1 | Optional; never inferred | NOT STARTED | | | |
+| DRY-04 | 4.2 | Titles, dates, timestamps | P0 | Stored and shown | IMPLEMENTED | src/features/diary | Unit tests | Migration not applied |
+| DRY-05 | 4.2 | Tags | P1 | Add, remove, filter | IN PROGRESS | src/features/diary | Unit tests | Add and remove; filtering not built |
+| DRY-06 | 4.2 | Voluntary mood labels | P1 | Optional; never inferred | IMPLEMENTED | src/features/diary | Unit tests | Migration not applied |
 | DRY-07 | 4.2 | Image attachments | P1 | Private upload and view | NOT STARTED | | | SEC-06 |
 | DRY-08 | 4.2 | Voice recordings and transcriptions on entries | P1 | Attached and viewable | NOT STARTED | | | VOX-01 |
 | DRY-09 | 4.2 | Search and filtering | P1 | Finds only own entries | NOT STARTED | | | |
 | DRY-10 | 4.2 | Calendar view | P2 | Entries by date | NOT STARTED | | | |
 | DRY-11 | 4.2 | Entry history | P2 | Previous versions viewable | NOT STARTED | | | |
 | DRY-12 | 4.2 | Favourite or pinned entries | P2 | Persisted | NOT STARTED | | | |
-| DRY-13 | 4.2 | Private and explicitly shared states, clear before saving or sharing | P0 | Visibility shown at save and share | NOT STARTED | | | |
+| DRY-13 | 4.2 | Private and explicitly shared states, clear before saving or sharing | P0 | Visibility shown at save and share | IN PROGRESS | src/features/diary | | Private label shown; sharing not built |
 
 ## Voice diary
 
@@ -217,7 +217,7 @@ A feature is done only when its UI and backend work, data persists, permissions 
 
 | ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
 |---|---|---|---|---|---|---|---|---|
-| DB-01 | 9 | All listed tables or a justified alternative | P0 | Migrations cover every entity | NOT STARTED | supabase/migrations | | |
+| DB-01 | 9 | All listed tables or a justified alternative | P0 | Migrations cover every entity | IN PROGRESS | supabase/migrations | | 4 tables written |
 | DB-02 | 9 | Per table: keys, fields, types, constraints, indexes, ownership, visibility, timestamps, deletion; documented before implementation | P0 | DATABASE_SCHEMA complete | IN PROGRESS | DATABASE_SCHEMA | | |
 | DB-03 | 9 | UUIDs, created_at and updated_at, migrations in Git, no needless redundancy | P1 | Review | NOT STARTED | | | |
 | DB-04 | 9 | Data boundaries: explicit owners and spaces; derived data and media inherit source access; candidates separate from confirmed; letter states; no secret leakage in logs | P0 | Constraints and tests | NOT STARTED | | | |
@@ -226,7 +226,7 @@ A feature is done only when its UI and backend work, data persists, permissions 
 
 | ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
 |---|---|---|---|---|---|---|---|---|
-| SEC-01 | 10 | Private diary readable only by owner and owner's processing | P0 | Tests 1, 7 | NOT STARTED | | | |
+| SEC-01 | 10 | Private diary readable only by owner and owner's processing | P0 | Tests 1, 7 | IN PROGRESS | supabase/migrations | Local Postgres RLS 9/9 | Live test pending |
 | SEC-02 | 10 | Shared data only to authorised members | P0 | Tests 3-6 | NOT STARTED | | | |
 | SEC-03 | 10,A | RLS on every sensitive table, tested with different users | P0 | Policy tests pass | IN PROGRESS | supabase/migrations | Profiles and preferences only: pnpm test:rls 6/6, 2026-11-29 | Other tables not created |
 | SEC-04 | 10 | Permissions enforced server side before retrieval or model call; not frontend or prompts | P0 | Tests | NOT STARTED | | | |
@@ -248,9 +248,9 @@ A feature is done only when its UI and backend work, data persists, permissions 
 | API-01 | 11 | Modules for auth, profiles, companion, diary, entries, media, voice, spaces, invitations, shared journaling, cards, letters, extraction, retrieval, dates, reminders, notifications, orchestration | P0 | Each exists | NOT STARTED | | | |
 | API-02 | 11 | Server-side privileged operations; validated schemas; consistent errors and status codes; documented contracts | P0 | Contracts match code | IN PROGRESS | API_CONTRACTS | | |
 | UX-01 | 12 | Implement owner's designs faithfully; no independent redesign or new identity | P1 | Owner approves | IN PROGRESS | src/app/globals.css | | Interim palette proposed at owner's request; owner designs still to come |
-| UX-02 | 12 | Responsive and mobile layouts | P1 | Phone and desktop checked | NOT STARTED | | | |
+| UX-02 | 12 | Responsive and mobile layouts | P1 | Phone and desktop checked | IN PROGRESS | src/app/diary | | Phone width not visually checked |
 | UX-03 | 12 | Reusable components, design tokens, clear navigation | P1 | Review | IN PROGRESS | src/components | Screenshots of home and register | More screens to build |
-| UX-04 | 12 | Loading, empty, error, success states and form validation | P1 | Each screen | NOT STARTED | | | |
+| UX-04 | 12 | Loading, empty, error, success states and form validation | P1 | Each screen | IN PROGRESS | src/app/diary | Build | Not yet exercised live |
 | UX-05 | 12 | Accessibility, sensible animation, performance | P1 | Keyboard and contrast checks | NOT STARTED | | | |
 | UX-06 | 12 | No dead buttons or mock data posing as real; label incomplete features | P0 | Audit | NOT STARTED | | | |
 | ENV-01 | 15 | .env.example with only needed variables and current names | P0 | Matches code | IN PROGRESS | .env.example | | Code needed |
@@ -260,7 +260,7 @@ A feature is done only when its UI and backend work, data persists, permissions 
 
 | ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
 |---|---|---|---|---|---|---|---|---|
-| TST-01 | 13 | User A cannot read B's private diary | P0 | Automated test | NOT STARTED | tests | | Supabase |
+| TST-01 | 13 | User A cannot read B's private diary | P0 | Automated test | IN PROGRESS | supabase/tests/diary.rls.test.ts | Local Postgres only | Migration not applied |
 | TST-02 | 13 | A cannot read B's private letters | P0 | Automated test | NOT STARTED | | | |
 | TST-03 | 13 | Members read authorised shared entries | P0 | Automated test | NOT STARTED | | | |
 | TST-04 | 13 | Non-members cannot access a space | P0 | Automated test | NOT STARTED | | | |

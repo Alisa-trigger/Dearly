@@ -22,6 +22,13 @@ Each agent has its own instructions, input and output schemas, permissions and t
 
 A private entry and its shared copy are **separate records with separate permissions** (decision 9). Memories are derived from each independently. Shared-space tasks never receive the original or its provenance, and no agent can share an entry.
 
+## Findings from Google documentation (2026-11-29, not tested)
+
+- `gemini-3.8-flash` is **not listed for `us-central1`**; use location `global` (or `us`). Accepts text, image, audio including `audio/webm`; outputs text.
+- Embeddings: `gemini-embedding-001` is text only, 3072 dimensions by default, configurable. `gemini-embedding-2` also takes images and audio.
+- Live two-way voice needs `gemini-3.8-live`; speech output uses a text-to-speech model.
+- SDK: `@google/genai` with `enterprise: true`, project and location; server only.
+
 ## Runs and failures
 
 Every run has an ID, task, validated input, status, duration and error code. On model or schema failure the app says so and keeps the user's text; it never substitutes an invented answer. Saving an entry does not depend on AI succeeding.

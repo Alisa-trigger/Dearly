@@ -1,6 +1,6 @@
 # Database schema
 
-**Implementation state: design only. No migrations exist yet.**
+**Implementation state: `profiles` and `user_preferences` are applied. `diaries` and `diary_entries` have a migration awaiting application. Other tables are design only. The first diary version has no rich-text `body`, pin, favourite or draft columns yet; they come in later migrations.**
 
 ## Conventions
 

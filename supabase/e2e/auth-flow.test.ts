@@ -7,43 +7,13 @@ import { randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { config } from "dotenv";
 import { afterAll, describe, expect, it } from "vitest";
+import { createBrowser } from "./browser";
 
 config({ path: ".env.local", quiet: true });
 
-const BASE = "http://localhost:3123";
 const email = `e2e-test-${randomUUID()}@example.com`;
 const password = `${randomUUID()}Aa1!`;
-const jar = new Map<string, string>();
-
-async function request(path: string, init: RequestInit = {}) {
-  const headers = new Headers(init.headers);
-  headers.set("cookie", [...jar].map(([name, value]) => `${name}=${value}`).join("; "));
-  const response = await fetch(`${BASE}${path}`, { ...init, headers, redirect: "manual" });
-  for (const cookie of response.headers.getSetCookie()) {
-    const [pair] = cookie.split(";");
-    const at = pair.indexOf("=");
-    const value = pair.slice(at + 1);
-    if (value) jar.set(pair.slice(0, at), value);
-    else jar.delete(pair.slice(0, at));
-  }
-  return response;
-}
-
-const decode = (value: string) => value.replaceAll("&quot;", '"').replaceAll("&amp;", "&");
-
-/** Posts a page's first form the way a browser without JavaScript would. */
-async function submit(path: string, fields: Record<string, string>) {
-  const html = await (await request(path)).text();
-  const form = html.match(/<form[\s\S]*?<\/form>/)?.[0];
-  if (!form) throw new Error(`No form on ${path}`);
-  const body = new FormData();
-  for (const [input] of form.matchAll(/<input type="hidden"[^>]*>/g)) {
-    const name = input.match(/name="([^"]*)"/)?.[1];
-    if (name) body.set(decode(name), decode(input.match(/value="([^"]*)"/)?.[1] ?? ""));
-  }
-  for (const [name, value] of Object.entries(fields)) body.set(name, value);
-  return request(path, { method: "POST", body, headers: { origin: BASE } });
-}
+const { jar, request, submit } = createBrowser();
 
 afterAll(async () => {
   const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
