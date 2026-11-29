@@ -106,6 +106,8 @@ describe.skipIf(!applied)("Our Diary (live)", () => {
     for (const who of people) await who.client.removeAllChannels();
     if (files.length) await admin.storage.from("book-media").remove(files);
     for (const id of spaces) await admin.from("shared_spaces").delete().eq("id", id);
+    // Only this run's queue rows; the files themselves were removed above.
+    for (const id of spaces) await admin.from("media_deletions").delete().like("path", `${id}/%`);
     for (const p of people) await admin.auth.admin.deleteUser(p.id);
   });
 
@@ -215,6 +217,44 @@ describe.skipIf(!applied)("Our Diary (live)", () => {
     expect(empty[0].status).toBe("draft_unpublished");
   });
 
+  it.runIf(hardened)("a stored file cannot be replaced, moved or copied from a browser, nor recorded", async () => {
+    const path = `${space}/${amnaPage}/photo.jpg`;
+    const bucket = amna.client.storage.from("book-media");
+    const other = new Blob([new Uint8Array([255, 216, 255, 224, 9, 9, 9])], { type: "image/jpeg" });
+    expect((await bucket.upload(path, other, { contentType: "image/jpeg", upsert: true })).error).not.toBeNull();
+    expect((await bucket.update(path, other, { contentType: "image/jpeg" })).error).not.toBeNull();
+    expect((await bucket.move(path, `${space}/${amnaPage}/moved.jpg`)).error).not.toBeNull();
+    expect((await bucket.copy(path, `${space}/${amnaPage}/copied.jpg`)).error).not.toBeNull();
+    const stored = (await admin.storage.from("book-media").list(`${space}/${amnaPage}`)).data!.map((f) => f.name);
+    expect(stored.sort()).toEqual(["photo.jpg", "unseen.jpg"]);
+    // Read with the server key, which no download cache of this person can affect.
+    const bytes = new Uint8Array(await (await admin.storage.from("book-media").download(path)).data!.arrayBuffer());
+    expect(Array.from(bytes)).toEqual([255, 216, 255, 224, 1, 2, 3]);
+    const record = await amna.client.rpc("add_page_note_or_media", {
+      p_page: amnaPage, p_kind: "image", p_path: path, p_caption: null, p_mime: "image/jpeg", p_size: 7,
+    });
+    expect(record.error?.message).toContain("not allowed");
+  });
+
+  it.runIf(hardened)("resuming with different words keeps the draft; the same words publish", async () => {
+    const page = (await amna.client.from("book_pages").select("version").eq("id", amnaPage).single()).data!;
+    const resume = async (body: string) =>
+      (await rpc(amna, "resume_page", { p_page: amnaPage, p_update: b64(body), p_body: body, p_base_version: page.version }))[0];
+    expect((await resume("different words")).status).toBe("draft_unpublished");
+    expect((await amna.client.from("page_drafts").select("body_text").eq("page_id", amnaPage)).data).toEqual([{ body_text: "keep me" }]);
+    expect((await resume("keep me")).status).toBe("ok");
+  });
+
+  it.runIf(hardened)("a malformed path is refused without an error", async () => {
+    const folder = `${space}/------------------------------------`;
+    const image = new Blob([new Uint8Array([255, 216, 255])], { type: "image/jpeg" });
+    expect((await admin.storage.from("book-media").upload(`${folder}/x.jpg`, image, { contentType: "image/jpeg" })).error).toBeNull();
+    files.push(`${folder}/x.jpg`);
+    const listed = await amna.client.storage.from("book-media").list(folder);
+    expect(listed.error).toBeNull();
+    expect(listed.data).toEqual([]);
+  });
+
   it("a removed member loses access and stops receiving live updates", async () => {
     await rpc(amna, "remove_member", { p_space: space, p_username: sara.name });
     await wait(2000);
@@ -236,4 +276,11 @@ describe.skipIf(!applied)("Our Diary (live)", () => {
     await wait(4000);
     expect(sara.heard).not.toContain("after removal");
   }, 40000);
+
+  // Last, because it deletes the test space.
+  it.runIf(hardened)("deleting a space queues its files, including ones with no record", async () => {
+    expect((await admin.from("shared_spaces").delete().eq("id", space)).error).toBeNull();
+    const queued = (await admin.from("media_deletions").select("path").like("path", `${space}/%`)).data!.map((r) => r.path);
+    expect(queued).toEqual(expect.arrayContaining([`${space}/${amnaPage}/photo.jpg`, `${space}/${amnaPage}/unseen.jpg`]));
+  });
 });

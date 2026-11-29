@@ -11,7 +11,7 @@ import { join } from "node:path";
 import EmbeddedPostgres from "embedded-postgres";
 import { Client } from "pg";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { migrationFiles, migrationSql, SCHEMA } from "../local/schema";
+import { migrationFiles, migrationSql } from "../local/schema";
 import { STAND_IN } from "../local/stand-in";
 
 const id = (n: number) => `00000000-0000-4000-8000-0000000000${String(n).padStart(2, "0")}`;
@@ -207,7 +207,7 @@ describe("simultaneous requests (real Postgres)", () => {
     expect(rows).toEqual([{ n: 20 }]);
   });
 
-  it.runIf(SCHEMA === "proposed")("40 simultaneous direct uploads store nothing", async () => {
+  it("40 simultaneous direct uploads store nothing", async () => {
     const { user, space, page } = await writerWithPage("uploader");
     const clients = await Promise.all(Array.from({ length: 40 }, () => connect(user)));
     const results = await Promise.allSettled(
@@ -216,7 +216,7 @@ describe("simultaneous requests (real Postgres)", () => {
     expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(0);
   });
 
-  it.runIf(SCHEMA === "proposed")("a draft saved on another device while resuming is not lost", async () => {
+  it("a draft saved on another device while resuming is not lost", async () => {
     const { user, setup, page } = await writerWithPage("drafter");
     await call(setup, "public.pause_page($1)", [page]);
     await call(setup, "public.save_draft($1, 'ZA==', 'older draft')", [page]);

@@ -267,3 +267,11 @@ Run locally: `pnpm install`, then `pnpm dev`; `pnpm check` before committing.
 - Restored the removed upload and file-read tests. Local tests now run separately on the applied and proposed schemas (`supabase/applied-migrations.json`; add a file there only after the owner applies it).
 - Local: unit 46; applied 64; proposed 70; concurrency 7 (2 proposed-only skipped) and 9. Live tests not run.
 - Account deletion is unchanged. The choice to delete one's contributions (ACD-01) is still to be built.
+
+### 30. Media hardening applied (2026-11-29)
+
+- Fresh backup verified first (`2026-11-29T18-42-15`). `20261130020000_book_media_hardening.sql` applied by the owner in the SQL Editor.
+- Owner's check: only the `book media: read` policy remains, upload helper removed, delete trigger added, resume fixed.
+- Browser-write tests are now permanent. The old direct-upload tests were removed because those rules no longer exist.
+- Live checks for uploads, upsert, move, copy, records, resume, malformed paths and space deletion are written, NOT run.
+- No server upload, cleanup worker or single-file deletion yet.

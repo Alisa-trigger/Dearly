@@ -1,8 +1,9 @@
-/** What 20261130020000 changes. Runs only when proposed migrations are loaded. */
+/** What 20261130020000 changed: no browser file writes, safer resume, paths and queue. */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import applied from "../applied-migrations.json";
 import { AMNA, b64, bookWorld, SARA, ZAIN, type BookWorld } from "./book-world";
 import { allMigrations, migrationSql } from "./schema";
+
+const HARDENING = "20261130020000_book_media_hardening.sql";
 
 let w: BookWorld;
 beforeAll(async () => {
@@ -102,7 +103,7 @@ describe("resume, paths and the queue", () => {
 
 describe("applying it to a database that already has data", () => {
   it("keeps every row and file, and files stay readable", async () => {
-    const old = await bookWorld(applied);
+    const old = await bookWorld(allMigrations().filter((f) => f < HARDENING));
     try {
       const { amnaPage } = await old.newSpread();
       const file = old.path(amnaPage, "before.jpg");
@@ -114,7 +115,7 @@ describe("applying it to a database that already has data", () => {
                   (select count(*)::int from storage.objects) files, (select count(*)::int from public.media_deletions) queued`,
         )).rows;
       const before = await counts();
-      for (const name of allMigrations().filter((f) => !applied.includes(f))) await old.db.exec(migrationSql(name));
+      await old.db.exec(migrationSql(HARDENING));
       expect(await counts()).toEqual(before);
       expect(await old.canRead(SARA, file)).toBe(true);
       expect(await old.canRead(ZAIN, file)).toBe(false);

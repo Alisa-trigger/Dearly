@@ -3,5 +3,6 @@
   "20261129010000_private_diary.sql",
   "20261129020000_spaces_and_invitations.sql",
   "20261130000000_shared_books.sql",
-  "20261130010000_book_fixes.sql"
+  "20261130010000_book_fixes.sql",
+  "20261130020000_book_media_hardening.sql"
 ]
