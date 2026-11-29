@@ -57,6 +57,10 @@ Start with `npm run autopush`.
 - Stop with `Ctrl+C` or by creating `.git/autopush.stop`. Log: `.git/autopush.log`.
 - Tests: `powershell -ExecutionPolicy Bypass -File scripts	est-autopush.ps1` (temporary repositories only).
 
+## Backups
+
+Run `pnpm backup` before every migration: [BACKUP_AND_RECOVERY.md](BACKUP_AND_RECOVERY.md).
+
 ## Map
 
 | Question | Document |

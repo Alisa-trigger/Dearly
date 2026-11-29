@@ -64,8 +64,10 @@ Then I run `pnpm test:rls` and the app tests. Afterwards your account is asked t
 
 **Evidence:** 59 unit and local-database tests, 4 concurrency tests, type check and lint pass. Live tests have not run; the migration is not applied.
 
-**Status: ready for owner approval**, with the limits listed above and no data backup taken.
+**Status: ready for owner approval**, with the limits listed above.
 
 Minor, unchanged: no indexes on `invitations.inviter_id` or `shared_spaces.owner_id`; functions added later to the private schema are executable by default unless revoked.
+
+**Data backup:** taken and rehearsed 2026-11-29; see [BACKUP_AND_RECOVERY.md](../BACKUP_AND_RECOVERY.md).
 
 **Recovery:** Supabase Free has no automatic backups. The migration is one transaction, and [the undo script](../../supabase/rollback/20261129020000_spaces_and_invitations_undo.sql) is for use only if it causes a problem: it deletes everything created by this migration.

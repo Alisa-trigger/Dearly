@@ -223,3 +223,11 @@ Run locally: `pnpm install`, then `pnpm dev`; `pnpm check` before committing.
 
 - Defaults: 1 second without changes; checks and secret scan unchanged.
 - Verified: 30 of 30 watcher tests on temporary repositories.
+
+### 24. Pre-approval checks (2026-11-29)
+
+- Diary count 1 to 0: owner confirmed an intentional deletion.
+- Files: `scripts/backup*.mjs`, `scripts/verify-backup.mjs`, restore test, `BACKUP_AND_RECOVERY.md`.
+- Backup taken (read-only) and restore rehearsal passed; 60 tests.
+- Companion page checked at 1100 and 390 px against a local stand-in for Supabase: no controls, no AI code, no diary requests.
+- Live database not modified; spaces migration not applied.

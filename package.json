@@ -16,7 +16,9 @@
     "test:rls": "vitest run --config vitest.rls.config.mts",
     "test:auth": "vitest run --config vitest.e2e.config.mts",
     "autopush": "powershell -NoProfile -ExecutionPolicy Bypass -File ./autopush.ps1",
-    "test:concurrency": "vitest run --config vitest.concurrency.config.mts"
+    "test:concurrency": "vitest run --config vitest.concurrency.config.mts",
+    "backup": "node --env-file=.env.local scripts/backup.mjs",
+    "backup:verify": "node scripts/verify-backup.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

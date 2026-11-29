@@ -150,3 +150,7 @@ The two migration gaps and related issues are fixed in the repository and tested
 | 4 Dec | Close sign-up, prepared accounts, rehearse, submit | Whole flow |
 
 **Blockers:** spaces migration fixed and awaiting approval; credits unverified; ADK not tried; no Vercel or Cloud Run deployment access set up; no data backup. Cleared: Gemini and embedding test calls succeed.
+
+## Note: diary entry count (2026-11-29)
+
+A read-only check saw one diary entry and a later one saw none. The owner confirmed deleting it intentionally. No data loss.
