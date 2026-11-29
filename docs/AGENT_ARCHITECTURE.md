@@ -1,6 +1,6 @@
 # Agent architecture: two logical agents
 
-**State: direction approved (decision 27). No agent code exists and no model call has been made.**
+**State: direction approved (decision 27). No agent code exists. Both models answered a test call.**
 
 ## Shape
 
@@ -51,18 +51,17 @@ No tool takes a user or space ID from the model. No tool saves a reminder or dat
 
 Retrieval: search as the user, reload the sources, answer only from them, verify cited IDs, show date, excerpt and link, or say nothing was found. At most four tool calls per question.
 
-AI reads an entry or page only after the author's "Add to memories". Editing removes it from retrieval until the author updates permission; revoking deletes memories and embeddings. Private and shared memories are separate rows.
+**Access:** the Personal agent uses the owner's saved diary entries (not drafts) without an extra step. The Shared Memory Agent uses a shared contribution only after its author's "Add to memories"; editing suspends it, revoking deletes derived data. Private and shared memories are separate rows.
 
-**Date discovery:** a manual "Find dates" action (a one-time permission for that entry) and automatic suggestions for entries already added to memories. Nothing is saved or scheduled without approval. Whether automatic suggestions may also read entries not added to memories is open; until decided, they may not.
+**Date discovery:** automatic suggestions from the owner's saved entries (and consented shared content), plus a manual "Find dates" action. Nothing inferred is saved, and no reminder created, without confirmation.
 
-## Models (from documentation, unconfirmed)
+## Models
 
-| Item | Documented | To confirm |
-|---|---|---|
-| Generation | `gemini-3.8-flash`, `us` multi-region (not listed for `us-central1`) | A test call; billing |
-| Embeddings | `gemini-embedding-001`, `us-central1` | Test call; 768 dimensions |
-| Framework | `@google/adk` | TypeScript multi-agent; structured output with tools |
-| Voice input | `audio/webm` | Browser formats, especially iPhone |
-| Node | 24.13.0+ | Met: 24.22.3 |
+| Item | State |
+|---|---|
+| `gemini-3.8-flash`, location `us` | **Test call succeeded** (2026-11-29) |
+| `gemini-embedding-001`, `us-central1`, 768 dimensions | **Test call succeeded** |
+| `@google/adk` | Not tried: multi-agent and structured output with tools |
+| Audio input | `audio/webm` documented; not tried |
 
-If ADK proves unsuitable, the fallback is `@google/genai` with the same boundaries, raised first.
+Credits and billing coverage are unverified: [GOOGLE_CLOUD_CHECKLIST.md](GOOGLE_CLOUD_CHECKLIST.md). If ADK proves unsuitable, the fallback is `@google/genai` with the same boundaries, raised first.

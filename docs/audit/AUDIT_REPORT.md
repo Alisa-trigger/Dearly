@@ -4,7 +4,7 @@
 
 ## 1. Basis and honest limits
 
-- The inventory has the **original 267 requirements**, wording unchanged, plus **7 approved additions: 274**. It includes process, documentation and testing items, not only product features, and includes later additions.
+- The inventory has the **original 267 requirements**, wording unchanged, plus **25 approved additions: 292**. It includes process, documentation and testing items, not only product features, and includes later additions.
 - The original specification is now in [MASTER_SPEC.md](../MASTER_SPEC.md), verbatim. Every section has requirement IDs (2.2 within PRC-02; section 21, definition of done, is a standing rule, not an ID). **A sentence-by-sentence check has not been done.** Requirement descriptions remain summaries.
 - Checks run for this audit: type check passed; 51 unit and local-database tests passed. Live tests were not rerun, because they write to the project. Last results today: permissions 13/13, app flows 10/10.
 
@@ -17,7 +17,7 @@
 | Usernames, spaces, invitations, removal | Code written; tested only on a local database; **migration not applied** |
 | Redesigned sign-in, home, diary, People | Built; home and diary checked on desktop and phone |
 | Open book | Mock-up and design only |
-| Memory, both companions, any AI | **Nothing built. No Gemini call has ever been made** |
+| Memory, both companions, any AI | **Nothing built.** Only two model test calls have been made |
 | Photos, video, voice, reminders, dates, letters, cards, rituals, notifications, account deletion | Not built |
 | Deployment | Not deployed |
 
@@ -25,10 +25,10 @@
 |---|---|
 | Implemented and verified | 15 |
 | Implemented, unverified | 18 |
-| In progress | 31 |
-| Planned immediately | 141 |
-| Planned later | 63 |
-| Blocked | 6 |
+| In progress | 33 |
+| Planned immediately | 154 |
+| Planned later | 68 |
+| Blocked | 4 |
 | Missing from the roadmap | 0 |
 
 ## 3. Architecture map
@@ -71,15 +71,9 @@ The two agents may share one service and one model. They differ by **which data 
 | Date discovery | Automatic suggestions and manual action, with approval |
 | Public demo | Sign-up closed if deletion is unfinished |
 | Page editing | Own page only |
-| New requirements | 7 added; inventory is now 274 |
+| New requirements | 7 added; inventory is now 292 |
 
-**Open, because two instructions differ**
-
-| # | Conflict | Kept for now |
-|---|---|---|
-| A | "The personal companion may work with the owner's private diary" versus the approved rule that AI reads an entry only after "Add to memories" | The stricter consent rule |
-| B | Understanding Cards: your first specification has user-written cards about themselves (UND-01 to 06); the newer text describes prompts and questions | Both kept; prompts sit with shared questions (RIT) |
-| C | With no export, approved closure would delete a space members cannot save | Proposed: no automatic deletion until export exists |
+**Resolved by decision 28:** (A) the personal companion uses the owner's diary without "Add to memories"; (B) both kinds of Understanding Cards; (C) no automatic deletion while export is unavailable.
 
 ## 5. Missing functionality
 
@@ -103,7 +97,7 @@ The two migration gaps and related issues are fixed in the repository and tested
 | Ownerless spaces have no recovery path | Ownership workflow |
 | README describes features that do not exist | Before submission |
 
-**Still without their own requirement ID** (in your directive; not added): categories separate from tags; suggested tags; locations on entries; complete, edit and delete reminders; no duplicate reminders; reminders requested in conversation; shared reminders; spoken conversation with the companion; shared writing help; shared rediscovery.
+**Requirement IDs:** the previously unlisted details now have IDs (18 added, decision 28). Inventory: 267 original + 7 + 18 = **292**.
 
 ## 6. Revised roadmap
 
@@ -125,7 +119,7 @@ The two migration gaps and related issues are fixed in the repository and tested
 
 **Can run in parallel:** your billing and credit check; Google login; designs for cards and letters; companion appearance; demo script; submission text. Code steps 1 to 4 are sequential.
 
-**Realistic by 4 December:** steps 1 to 4, a simple form of 5 and 6, deployment. Steps 7 and 8 are doubtful. Steps 9 and 10 are unlikely. "Immediate" states priority, not a promise: 141 items cannot all be built and tested in about five days. Anything unfinished will be reported by ID.
+**Realistic by 4 December:** steps 1 to 4, a simple form of 5 and 6, deployment. Steps 7 and 8 are doubtful. Steps 9 and 10 are unlikely. "Immediate" states priority, not a promise: 154 items cannot all be built and tested in about five days. Anything unfinished will be reported by ID.
 
 **Testing at every step:** type check, lint, unit tests, local database tests, live tests with separate accounts, and a browser check on desktop and phone.
 
@@ -155,4 +149,4 @@ The two migration gaps and related issues are fixed in the repository and tested
 | 3 Dec | Simple personal agent and shared agent; basic date finding if time; deploy | Companions |
 | 4 Dec | Close sign-up, prepared accounts, rehearse, submit | Whole flow |
 
-**Blockers:** migration approval; billing and event credits unverified; Google login on this machine untested; no Vercel or Cloud Run access yet.
+**Blockers:** spaces migration not ready (three findings) and not approved; credits unverified; ADK not tried; no Vercel or Cloud Run deployment access set up; no data backup. Cleared: Gemini and embedding test calls succeed.

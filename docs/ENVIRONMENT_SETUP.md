@@ -1,6 +1,6 @@
 # Environment setup
 
-**State: Supabase and Google Cloud are not yet configured. Never paste secrets into chat or commit them.**
+**State: Supabase is configured; Google model test calls succeed; credits unverified (see GOOGLE_CLOUD_CHECKLIST.md). Never paste secrets into chat or commit them.**
 
 ## Variables (`.env.local`, copied from `.env.example`)
 
@@ -14,7 +14,8 @@
 | `NEXT_PUBLIC_PASSWORD_RESET_ENABLED` | Shows password reset | Leave `false` | Later |
 | `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED` | Shows the Google button | `true` after Google setup | Optional |
 | `GOOGLE_CLOUD_PROJECT` | Project ID | `dearly-516209` | Before AI testing |
-| `GOOGLE_CLOUD_LOCATION` | Model region | Chosen after verification | Before AI testing |
+| `GOOGLE_CLOUD_LOCATION` | Model location | `us` | Before AI work |
+| `GOOGLE_CLOUD_EMBEDDING_LOCATION` | Embedding region | `us-central1` | Before AI work |
 | `GOOGLE_GENAI_USE_ENTERPRISE` | Use Vertex AI, per ADK docs | `true` | Before AI testing |
 
 The database password is typed into the terminal when applying migrations and is not stored here.

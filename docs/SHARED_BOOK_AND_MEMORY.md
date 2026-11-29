@@ -22,7 +22,7 @@ Reused from today's repository: Next.js app, Supabase Auth, profiles, private di
 | Spreads | Created manually at any time. The app may suggest "Start today's page"; it never creates empty spreads by itself |
 | Past pages | Editable by their author, marked "edited", with revision history |
 | Pause | A writer can pause live sharing. Their writing is saved privately; both people see the paused state |
-| AI consent | AI reads an entry or page only after "Add to memories"; reversible |
+| AI consent | Shared contributions only after "Add to memories"; reversible. Your own diary is available to your personal companion |
 | Removal | A removed member loses database **and** live access |
 
 Approved details: pause affects only the writer's own page and both see the state; both participants see history and revisions of spreads they may access; editing a remembered page removes it from retrieval until the author updates its memory permission. Still proposed: a page counts as "edited" once it changes after a newer spread exists.
@@ -98,19 +98,19 @@ Design: use **no Broadcast or Presence channels**. Content and presence travel o
 
 Text already seen cannot be recalled.
 
-## 6. Memory consent and retrieval
+## 6. Memory access, consent and retrieval
 
-- Only the author can add their entry or page. Nothing is sent to AI otherwise. Writing help on other text would be a separate, explicit request.
-- Removing consent deletes the derived memories, embeddings and dates and redacts cached answers, in one transaction. Search also requires active consent.
-- Data already processed by Google cannot be recalled by us; retention terms must be checked and shown to users.
-- Each memory belongs to one person **or** one space. A database check requires the source to have the same scope.
-- In a shared book only that space is searchable. A private companion chat may search the user's own memories and their active spaces.
+- **Own diary:** the Personal AI Agent may use the owner's saved entries. No "Add to memories" step. Drafts are not processed; editing re-indexes; deleting removes derived memories.
+- **Shared spaces:** the Shared Memory Agent reads a contribution only after its author's "Add to memories". Editing suspends it until the author updates permission; revoking deletes derived memories and embeddings.
+- Data already processed by Google cannot be recalled; users must be told that their diary is processed by AI.
+- Each memory belongs to one person **or** one space.
+- The private companion never mixes in another person's content; a shared book searches only that space.
 
-Flow: code fixes the allowed scope; Gemini turns the question into dates, people, places and intent; `search_memories()` runs as the user; "first" and "last" use date order; sources are reloaded; Gemini answers only from them with IDs that code verifies; the answer shows date, excerpt and link, or says nothing was found.
+Flow: code fixes the allowed scope; Gemini turns the question into dates, people, places and intent; search runs as the user; "first" and "last" use date order; sources are reloaded; answers cite IDs that code verifies, or say nothing was found.
 
 ## 7. Gemini models and locations
 
-Evidence from Google's model and data residency pages (read 2026-11-29; **no live call made yet**):
+Evidence from Google's model and data residency pages (read 2026-11-29; one test call each made):
 
 | Model | Pay-as-you-go locations listed | Use |
 |---|---|---|
@@ -119,7 +119,7 @@ Evidence from Google's model and data residency pages (read 2026-11-29; **no liv
 
 Google states that `global` requests "may be processed in any Google Cloud location around the world", while a multi-region keeps processing inside that region.
 
-**Proposed configuration:** generation with location **`us`**; embeddings with location **`us-central1`**. Private writing then stays in the US for processing, which `global` would not ensure. It is confirmed only after one small test call per model. Cloud Run can still be in `us-central1`.
+**Proposed configuration:** generation with location **`us`**; embeddings with location **`us-central1`**. Private writing then stays in the US for processing, which `global` would not ensure. Both answered a test call on 2026-11-29. Cloud Run can still be in `us-central1`.
 
 ## 8. Design direction (approved)
 

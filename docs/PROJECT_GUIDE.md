@@ -21,7 +21,7 @@ Foundation stage. Email sign-up, login, logout and profile access rules are test
    - Space ownership never transfers without consent; letters cannot be edited or recalled.
    - Former members can delete their own past contributions, and nothing else. See [DELETION_AND_LETTERS.md](DELETION_AND_LETTERS.md).
 4. Permissions are enforced by the server and database, never by an AI prompt.
-5. AI answers about memories must come from real sources.
+5. AI answers about memories must come from real sources. Your companion may read your own saved diary; shared pages need their author's "Add to memories".
 6. Secrets stay out of Git and out of the browser.
 
 ## Sign-in in this version

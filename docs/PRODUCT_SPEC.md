@@ -12,6 +12,8 @@ Three central experiences:
 
 Design: [SHARED_BOOK_AND_MEMORY.md](SHARED_BOOK_AND_MEMORY.md). It is not a conventional journal with AI added.
 
+Understanding Cards have two parts: cards people write about themselves, and AI-generated questions and prompts.
+
 > More than a diary. A little world between people.
 
 **Core principle:** AI agents are a bridge. Human relationships are the reason Dearly exists.

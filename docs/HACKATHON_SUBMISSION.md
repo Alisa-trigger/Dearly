@@ -20,11 +20,11 @@ Only real persistence, permissions and agent calls count. No staged AI responses
 
 | Item | Status |
 |---|---|
-| Credit redemption | Not done; link not received |
-| Project `dearly-516209` configured | Not verified |
-| Billing linkage | Not verified |
-| APIs enabled | Not verified |
-| Actual eligible usage | None |
+| Credit redemption | Unverified |
+| Project `dearly-516209` configured | Test calls succeeded 2026-11-29 |
+| Billing linkage | Owner reports connected; not read by API |
+| APIs enabled | Vertex AI and Cloud Run enabled |
+| Actual eligible usage | Two test calls; whether credits apply is unverified |
 
 ## Deliverables
 

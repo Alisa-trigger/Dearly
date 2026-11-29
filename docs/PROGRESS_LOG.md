@@ -204,3 +204,10 @@ Run locally: `pnpm install`, then `pnpm dev`; `pnpm check` before committing.
 - Files: new `MASTER_SPEC.md` (verbatim, extracted from the session transcript on this machine), `audit/MIGRATION_REVIEW.md`; two-agent architecture; 7 added requirements; matrix and audit updated; spaces migration and its tests revised; People search handles the new result.
 - Verified: typecheck, lint, build, 56 tests; live profile and diary tests 13/13; no test users left.
 - Not done: migration not applied; its 4 live tests skip; no AI work.
+
+### 21. Final decisions, pre-deployment check, model test (2026-11-29)
+
+- Files: decision 28 across design documents; 18 requirements added (292); `GOOGLE_CLOUD_CHECKLIST.md`; undo script; `.env.example` locations.
+- Pre-check: spaces migration NOT READY (null answer accepts; ownerless space stays active; possible false `ok`). File unchanged and not applied.
+- Google: generation (`us`) and embedding (`us-central1`) test calls HTTP 200. Billing link and credits unverified.
+- Not run: live database tests (they write to the project).

@@ -1,6 +1,6 @@
 # Requirements matrix (audit, 2026-11-29)
 
-Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), which keeps the evidence. **The original 267 IDs with unchanged wording, plus 7 approved additions: 274.** Source is the section of [MASTER_SPEC.md](../MASTER_SPEC.md); `A` marks a later addition.
+Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), which keeps the evidence. **The original 267 IDs with unchanged wording, plus 25 approved additions: 292.** Source is the section of [MASTER_SPEC.md](../MASTER_SPEC.md); `A` marks a later addition.
 
 `*` marks tables that exist today (`auth.users`, `profiles`, `diaries`, `diary_entries`, and `user_preferences`); all others are planned or awaiting migration. Database, UI and AI columns are given by area. Steps are defined in [AUDIT_REPORT.md](AUDIT_REPORT.md).
 
@@ -8,10 +8,10 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 |---|---|
 | 1 Verified | 15 |
 | 2 Unverified | 18 |
-| 3 In progress | 31 |
-| 4 Immediate | 141 |
-| 5 Later | 63 |
-| 6 Blocked | 6 |
+| 3 In progress | 33 |
+| 4 Immediate | 154 |
+| 5 Later | 68 |
+| 6 Blocked | 4 |
 | 7 Missing or omitted | 0 |
 
 ## Delivery process (16)
@@ -66,7 +66,7 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 | AUTH-17 | A | Password reset not presented as functional until delivery is configured and tested | Supabase Auth | 1 Verified | auth.users, profiles* | Auth screens | none | No link; page 404; action refuses | Keep covered by tests |
 | AUTH-18 | A | No custom SMTP or templates now; architecture stays ready for them | Supabase Auth | 2 Unverified | auth.users, profiles* | Auth screens | none | Confirm and callback routes retained | Verify live |
 
-## My Diary (15)
+## My Diary (18)
 
 | ID | Source | Requirement | Agent or system | Status | Database | UI | AI | Acceptance criteria | Next step |
 |---|---|---|---|---|---|---|---|---|---|
@@ -85,6 +85,9 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 | DRY-13 | 4.2 | Private and explicitly shared states, clear before saving or sharing | Web app + database | 3 In progress | diaries*, diary_entries* | /diary | none | Visibility shown at save and share | Finish in step 0: Private label shown; sharing not built |
 | MED-01 | A | Videos in private and shared memories | Storage | 4 Immediate | media tables, storage | Attachments | Optional description | Private upload and playback | Build in step 9 |
 | DRY-14 | A | Link diary entries to people | Web app + database | 5 Later | diaries*, diary_entries* | /diary | none | Add, remove and filter by person; private to the owner | Build after the buildathon |
+| DRY-15 | A | Locations on diary entries | Web app + database | 5 Later | diaries*, diary_entries* | /diary | none | Add, remove and filter; private | Build after the buildathon; depends on DRY-01 |
+| DRY-16 | A | Categories for entries | Web app + database | 5 Later | diaries*, diary_entries* | /diary | none | Assign and filter, separate from tags | Build after the buildathon; depends on DRY-01 |
+| DRY-17 | A | Suggested tags and organisation | Personal agent | 5 Later | diaries*, diary_entries* | /diary | none | Suggestions only, applied on approval | Build after the buildathon; depends on CMP-10 |
 
 ## My Diary and companion (7)
 
@@ -153,7 +156,7 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 | LTR-06 | A | No edit or recall; copy kept after sender leaves | Database + server | 5 Later | letters, sent_letters, provenance | Letters | none | LTR-T13, T14 | Build after the buildathon |
 | LTR-07 | A | Send only to people sharing at least one space | Database + server | 5 Later | letters, sent_letters, provenance | Letters | none | LTR-T7, T14 | Build after the buildathon |
 
-## Understanding Cards (6)
+## Understanding Cards (7)
 
 | ID | Source | Requirement | Agent or system | Status | Database | UI | AI | Acceptance criteria | Next step |
 |---|---|---|---|---|---|---|---|---|---|
@@ -163,6 +166,7 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 | UND-04 | 4.7 | AI summary of explicitly shared information only | Shared Memory agent | 5 Later | understanding_cards, shares | Cards | Summary of shared cards | Private cards excluded | Build after the buildathon |
 | UND-05 | 4.7 | Show source and sharing status | Shared Memory agent | 5 Later | understanding_cards, shares | Cards | Summary of shared cards | Visible on card and answer | Build after the buildathon |
 | UND-06 | 4.7 | No hidden profiling, diagnosis or emotion assumptions | Shared Memory agent | 5 Later | understanding_cards, shares | Cards | Summary of shared cards | Instructions and tests | Build after the buildathon |
+| UND-07 | A | AI-generated questions and prompts that help people understand each other | Shared Memory agent | 5 Later | understanding_cards, shares | Cards | Summary of shared cards | Optional; no profiling; uses no private diary of another person | Build after the buildathon; depends on UND-01 |
 
 ## Memory rediscovery (5)
 
@@ -174,7 +178,7 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 | LAN-04 | 4.8 | Old memory resurfacing | Personal agent | 5 Later | memories, important_dates | Timeline | Related memories | Respects preferences | Build after the buildathon |
 | LAN-05 | 4.8 | Date filtering, related entries, photos and media | Personal agent | 5 Later | memories, important_dates | Timeline | Related memories | Works with permissions | Build after the buildathon |
 
-## Memory system (17)
+## Memory system (18)
 
 | ID | Source | Requirement | Agent or system | Status | Database | UI | AI | Acceptance criteria | Next step |
 |---|---|---|---|---|---|---|---|---|---|
@@ -195,8 +199,9 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 | RET-06 | A | Add to memories is explicit and reversible; removal excludes content from retrieval | Personal and Shared Memory agents | 4 Immediate | memories, sources, consents | Companion | Retrieval | Revoked content never returned | Build in step 4 |
 | RET-07 | A | Retrieval honours history access | Personal and Shared Memory agents | 4 Immediate | memories, sources, consents | Companion | Retrieval | HIS-T6 | Build in step 4 |
 | RET-08 | A | Editing a remembered page requires the author to update memory permission | Personal and Shared Memory agents | 4 Immediate | memories, sources, consents | Companion | Retrieval | Old and new text not retrievable until updated | Build in step 4 |
+| RET-09 | A | Rediscovery of shared memories | Shared Memory agent | 4 Immediate | memories, sources, consents | Companion | Retrieval | Only consented content the member may read | Build in step 6; depends on RET-06 |
 
-## Dates and reminders (11)
+## Dates and reminders (17)
 
 | ID | Source | Requirement | Agent or system | Status | Database | UI | AI | Acceptance criteria | Next step |
 |---|---|---|---|---|---|---|---|---|---|
@@ -211,6 +216,12 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 | REM-04 | A | Manual date-discovery action (Find dates) | Personal and Shared Memory agents | 4 Immediate | reminders, important_dates, entry links | Reminders, Find dates | Date recognition | Runs on request for the chosen entry | Build in step 7 |
 | REM-05 | A | User approval before creating inferred reminders | Personal and Shared Memory agents | 4 Immediate | reminders, important_dates, entry links | Reminders, Find dates | Date recognition | No reminder or date saved without confirmation | Build in step 7 |
 | REM-06 | A | Better event and milestone management | Personal and Shared Memory agents | 4 Immediate | reminders, important_dates, entry links | Reminders, Find dates | Date recognition | Create, edit, delete, list upcoming and past | Build in step 7 |
+| REM-07 | A | Complete reminders | Web app + database | 4 Immediate | reminders, important_dates, entry links | Reminders, Find dates | Date recognition | Completed state persists; no further alerts | Build in step 7; depends on DAT-03 |
+| REM-08 | A | Edit reminders | Web app + database | 4 Immediate | reminders, important_dates, entry links | Reminders, Find dates | Date recognition | Changes apply to later occurrences | Build in step 7; depends on DAT-03 |
+| REM-09 | A | Delete reminders | Web app + database | 4 Immediate | reminders, important_dates, entry links | Reminders, Find dates | Date recognition | Removed, including future repeats | Build in step 7; depends on DAT-03 |
+| REM-10 | A | Prevent duplicate reminders | Database | 4 Immediate | reminders, important_dates, entry links | Reminders, Find dates | Date recognition | Same event cannot be added twice | Build in step 7; depends on DAT-03 |
+| REM-11 | A | Create reminders on request in conversation | Personal agent | 4 Immediate | reminders, important_dates, entry links | Reminders, Find dates | Date recognition | Confirmed before saving | Build in step 7; depends on CMP-05, DAT-03 |
+| REM-12 | A | Shared reminders | Shared Memory agent | 4 Immediate | reminders, important_dates, entry links | Reminders, Find dates | Date recognition | Members of the space only; history rules apply | Build in step 7; depends on SPC-01, DAT-03 |
 
 ## Dates and rediscovery (3)
 
@@ -220,7 +231,7 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 | LIF-02 | 4.11 | Suggest messages, activities, shared prompts | Personal and Shared Memory agents | 4 Immediate | important_dates, memories | Home, companion | Suggestions | Optional and dismissible | Build in step 7 |
 | LIF-03 | 4.11 | No automatic message, invite or external action | Personal and Shared Memory agents | 4 Immediate | important_dates, memories | Home, companion | Suggestions | No such path | Build in step 7 |
 
-## Personal companion (8)
+## Personal companion (10)
 
 | ID | Source | Requirement | Agent or system | Status | Database | UI | AI | Acceptance criteria | Next step |
 |---|---|---|---|---|---|---|---|---|---|
@@ -232,8 +243,10 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 | CMP-06 | 4.12 | Discuss and find memories, summarise, manage dates, suggest actions | Personal agent | 4 Immediate | companion_profiles, agent_conversations, messages | Companion | Gemini chat | Routed to correct agent | Build in step 5 |
 | CMP-07 | 4.12 | Never claims to be human, fosters dependency, guilts, fakes knowledge or leaks others' data | Personal agent | 4 Immediate | companion_profiles, agent_conversations, messages | Companion | Gemini chat | Tests | Build in step 5 |
 | CMP-08 | A | Companion keeps conversation history; visual companion and backend agent are separate | Personal agent | 4 Immediate | companion_profiles, agent_conversations, messages | Companion | Gemini chat | History persists; avatar has no access of its own | Build in step 5 |
+| CMP-09 | A | Spoken conversation with the companion | Personal agent | 4 Immediate | companion_profiles, agent_conversations, messages | Companion | Gemini chat | Voice in and a typed or spoken reply | Build in step 8; depends on VOX-03 |
+| CMP-10 | A | Personal companion uses the user's own saved diary entries without Add to memories | Personal agent | 4 Immediate | companion_profiles, agent_conversations, messages | Companion | Gemini chat | Own entries only; drafts excluded; deleted entries excluded | Build in step 4; depends on DRY-01, MEM-04 |
 
-## Our Diary (19)
+## Our Diary (20)
 
 | ID | Source | Requirement | Agent or system | Status | Database | UI | AI | Acceptance criteria | Next step |
 |---|---|---|---|---|---|---|---|---|---|
@@ -256,6 +269,7 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 | BOOK-13 | A | Pause live sharing; drafts safe; both see paused state | Realtime + database | 4 Immediate | books, spreads, pages, updates, drafts, revisions | Open book | none | Nothing delivered while paused; draft survives reload | Build in step 3 |
 | BOOK-14 | A | Live updates are durably saved; refresh or reconnect loses no saved writing | Realtime + database | 4 Immediate | books, spreads, pages, updates, drafts, revisions | Open book | none | Kill and reload tests | Build in step 3 |
 | BOOK-15 | A | Participants see shared history with authorship and revision records, within their access | Realtime + database | 4 Immediate | books, spreads, pages, updates, drafts, revisions | Open book | none | HIS-T5 | Build in step 3 |
+| BOOK-16 | A | Shared Memory Agent helps with shared diary writing | Shared Memory agent | 4 Immediate | books, spreads, pages, updates, drafts, revisions | Open book | none | Suggests only; never writes a page | Build in step 6; depends on BOOK-02, AGT-04 |
 
 ## Meaningful interactions (3)
 
@@ -278,13 +292,13 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 |---|---|---|---|---|---|---|---|---|---|
 | STK-01 | 5 | Next.js App Router, TypeScript, React, Tailwind, modular components | Platform | 3 In progress | as designed | none | Gemini, ADK | Production build passes | Finish in step 4: Feature components not built |
 | STK-02 | 5 | Supabase PostgreSQL, Auth, Storage, Realtime, RLS, pgvector; no Firebase | Platform | 4 Immediate | as designed | none | Gemini, ADK | In use | Build in step 4 |
-| STK-03 | 5 | Gemini primary; ADK TypeScript preferred; verify packages and models | Platform | 3 In progress | as designed | none | Gemini, ADK | Verified by a real call | Finish in step 4: Node 24.13+, Google Cloud |
+| STK-03 | 5 | Gemini primary; ADK TypeScript preferred; verify packages and models | Platform | 3 In progress | as designed | none | Gemini, ADK | Verified by a real call | Finish in step 4: gemini-3.8-flash (us) and gemini-embedding-001 (us-central1) answered; ADK not tried |
 | STK-04 | 5 | Cloud Run for agent backend if compatible; Vercel for frontend | Platform | 4 Immediate | as designed | none | Gemini, ADK | Deployed or reasoned alternative | Build in step 4 |
 | STK-05 | 5,19 | Modular monolith with separated layers | Platform | 4 Immediate | as designed | none | Gemini, ADK | No business logic in UI | Build in step 4 |
 | STK-06 | 19 | No unnecessary dependencies or silent stack changes | Platform | 3 In progress | as designed | none | Gemini, ADK | Changes logged and approved | Finish in step 4 |
-| GCP-01 | 6 | Use project dearly-516209 consistently | Google Cloud | 6 Blocked | none | none | Vertex AI | CLI and config match | Google Cloud login |
-| GCP-02 | 6 | Check auth, enabled APIs, Vertex AI API; enable only after billing confirmed | Google Cloud | 6 Blocked | none | none | Vertex AI | Recorded | Login, billing |
-| GCP-03 | 6,17 | Redeem credits; verify billing account, linkage, billing path and attribution; keep evidence | Google Cloud | 6 Blocked | none | none | Vertex AI | Evidence recorded | Event credit link |
+| GCP-01 | 6 | Use project dearly-516209 consistently | Google Cloud | 3 In progress | none | none | Vertex AI | CLI and config match | Finish in step 4: Test calls use dearly-516209 |
+| GCP-02 | 6 | Check auth, enabled APIs, Vertex AI API; enable only after billing confirmed | Google Cloud | 3 In progress | none | none | Vertex AI | Recorded | Finish in step 4: Vertex AI and Cloud Run APIs enabled; billing link not readable by API |
+| GCP-03 | 6,17 | Redeem credits; verify billing account, linkage, billing path and attribution; keep evidence | Google Cloud | 6 Blocked | none | none | Vertex AI | Evidence recorded | Owner reports billing connected; credits unverified |
 | GCP-04 | 6,2.4 | No unexpected paid services or cost; never assume credits | Google Cloud | 3 In progress | none | none | Vertex AI | No unapproved spend | Finish in step 4 |
 | DB-01 | 9 | All listed tables or a justified alternative | Database | 3 In progress | all tables | none | none | Migrations cover every entity | Finish in step 1: 4 tables written |
 | DB-02 | 9 | Per table: keys, fields, types, constraints, indexes, ownership, visibility, timestamps, deletion; documented before implementation | Database | 3 In progress | all tables | none | none | DATABASE_SCHEMA complete | Finish in step 1 |
@@ -317,7 +331,7 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 | WFL-03 | 8C | Candidate date, confirm or edit, reminder, resurfacing | Personal and Shared Memory agents | 4 Immediate | several | several | Gemini | End to end | Build in step 7 |
 | WFL-04 | 8D | Letter editing; original recoverable; private until user shares | Personal and Shared Memory agents | 5 Later | several | several | Gemini | End to end | Build after the buildathon |
 
-## Security and privacy (14)
+## Security and privacy (15)
 
 | ID | Source | Requirement | Agent or system | Status | Database | UI | AI | Acceptance criteria | Next step |
 |---|---|---|---|---|---|---|---|---|---|
@@ -335,6 +349,7 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 | SEC-12 | 10 | Input validation and rate limiting | Database + server | 4 Immediate | RLS, audit_logs | Consent and errors | Tool limits | Rejects bad and excess requests | Build in step 1 |
 | SEC-13 | 10 | Secure sessions, env protection, safe errors, least privilege, CORS, common web vulnerabilities | Database + server | 4 Immediate | RLS, audit_logs | Consent and errors | Tool limits | Security review | Build in step 1 |
 | SEC-14 | 10 | Audit logging | Database + server | 4 Immediate | RLS, audit_logs | Consent and errors | Tool limits | Sensitive actions recorded | Build in step 10 |
+| SEC-15 | A | Privacy settings screen | Database + server | 5 Later | RLS, audit_logs | Consent and errors | Tool limits | Shows and changes sharing and AI consent | Build after the buildathon; depends on RET-06 |
 
 ## Design (9)
 
@@ -377,12 +392,13 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 | DOC-01 | 14 | PRODUCT_SPEC, SYSTEM_ARCHITECTURE, DATABASE_SCHEMA, AGENT_ARCHITECTURE, SECURITY_MODEL, API_CONTRACTS, TESTING_STRATEGY, IMPLEMENTATION_ROADMAP, DECISION_LOG, PROGRESS_LOG, ENVIRONMENT_SETUP, DEPLOYMENT_GUIDE, HACKATHON_SUBMISSION | Team process | 2 Unverified | none | none | none | All exist | Verify live |
 | DOC-02 | 14 | Documents describe actual implementation and are updated with changes | Team process | 3 In progress | none | none | none | Planned versus built is marked | Finish in step 11 |
 
-## Deployment (2)
+## Deployment (3)
 
 | ID | Source | Requirement | Agent or system | Status | Database | UI | AI | Acceptance criteria | Next step |
 |---|---|---|---|---|---|---|---|---|---|
 | DEP-01 | 16 | Deploy frontend to Vercel and backend to Cloud Run if required | Vercel, Cloud Run | 4 Immediate | applied migrations | none | Agent service | Live URL works | Build in step 11 |
 | DEP-02 | 16 | Verify env vars, migrations, auth and AI workflows live | Vercel, Cloud Run | 4 Immediate | applied migrations | none | Agent service | Checked on live app | Build in step 11 |
+| DEP-03 | A | Close public sign-up on the demo while account deletion is unavailable | Vercel, Cloud Run | 4 Immediate | applied migrations | none | Agent service | Direct API sign-up refused | Build in step 11; depends on DEP-01 |
 
 ## Submission (3)
 
@@ -408,7 +424,7 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 | CPY-10 | A | Tests that edits, deletions and permission changes cannot expose or modify the other version | Database + server | 5 Later | shared_entries, media, provenance | Share dialog | Separate records | CPY-T1 to T12 pass | Build after the buildathon |
 | CPY-11 | A | PROJECT_GUIDE.md and related documents record the decision | Database + server | 2 Unverified | shared_entries, media, provenance | Share dialog | Separate records | Documents updated | Verify live |
 
-## Account lifecycle (15)
+## Account lifecycle (17)
 
 | ID | Source | Requirement | Agent or system | Status | Database | UI | AI | Acceptance criteria | Next step |
 |---|---|---|---|---|---|---|---|---|---|
@@ -427,3 +443,5 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 | OWN-02 | A | No ownership transfer without consent | Server workflow | 4 Immediate | space_ownership_offers | Space settings | none | OWN-T3 to T5 | Build in step 10 |
 | OWN-03 | A | Safe closure when nobody accepts, preserving export of permitted data | Server workflow | 5 Later | space_ownership_offers | Space settings | none | OWN-T6 to T10 | Export part later; closure rule awaiting confirmation |
 | LFT-04 | A | Removed members keep the narrow deletion right | Server workflow | 4 Immediate | past contributions | My past contributions | Purge derived data | LFT-T8 | Build in step 10 |
+| OWN-04 | A | Shared-space content is preserved, not deleted automatically, until an export and closure process exists | Server workflow | 4 Immediate | space_ownership_offers | Space settings | none | No automatic deletion path | Build in step 10; depends on SEC-09, OWN-01 |
+| OWN-05 | A | Ownership is never transferred silently or left undefined | Server workflow | 4 Immediate | space_ownership_offers | Space settings | none | Ownerless space has a defined read-only state | Build in step 1; depends on SPC-01 |

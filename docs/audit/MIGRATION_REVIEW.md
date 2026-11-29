@@ -49,3 +49,17 @@ Adds `profiles.username` (empty); creates `shared_spaces`, `shared_space_members
 3. Say "spaces migration applied", or paste the error.
 
 Then I run `pnpm test:rls` and the app tests. Afterwards your account is asked to choose a username.
+
+## Final pre-deployment check (2026-11-29): NOT READY
+
+Found by re-reading the SQL; the file has **not** been changed.
+
+| # | Finding | Severity | Evidence | Fix |
+|---|---|---|---|---|
+| 1 | `respond_invitation(id, NULL)` **accepts** the invitation | Medium | Reproduced locally | Refuse anything but true or false |
+| 2 | Deleting the creator's account leaves the space `active` with no owner; behaviour is undefined, against decision 28 | Medium | Reproduced locally | Trigger sets status `closing` (read-only) when the owner becomes empty |
+| 3 | Two simultaneous `set_username` calls: the second can answer `ok` although it changed nothing | Low | Code reading; cannot be reproduced locally | Return `already_set` when no row changes |
+
+Minor, not blocking: no indexes on `invitations.inviter_id` or `shared_spaces.owner_id`; functions added later to the private schema will be executable by default unless revoked.
+
+**Recovery:** Supabase Free has no automatic backups. The migration is one transaction, and [the undo script](../../supabase/rollback/20261129020000_spaces_and_invitations_undo.sql) was tested locally (restores columns and rights, keeps profiles and diary, allows reapplying). No data backup has been taken.

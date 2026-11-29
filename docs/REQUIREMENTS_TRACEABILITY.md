@@ -183,13 +183,13 @@ A feature is done only when its UI and backend work, data persists, permissions 
 |---|---|---|---|---|---|---|---|---|
 | STK-01 | 5 | Next.js App Router, TypeScript, React, Tailwind, modular components | P0 | Production build passes | IN PROGRESS | src/app | pnpm check passed, Operation 6 | Feature components not built |
 | STK-02 | 5 | Supabase PostgreSQL, Auth, Storage, Realtime, RLS, pgvector; no Firebase | P0 | In use | NOT STARTED | | | Supabase project |
-| STK-03 | 5 | Gemini primary; ADK TypeScript preferred; verify packages and models | P0 | Verified by a real call | IN PROGRESS | AGENT_ARCHITECTURE | Docs read only | Node 24.13+, Google Cloud |
+| STK-03 | 5 | Gemini primary; ADK TypeScript preferred; verify packages and models | P0 | Verified by a real call | IN PROGRESS | AGENT_ARCHITECTURE | Live test calls HTTP 200, 2026-11-29 | gemini-3.8-flash (us) and gemini-embedding-001 (us-central1) answered; ADK not tried |
 | STK-04 | 5 | Cloud Run for agent backend if compatible; Vercel for frontend | P1 | Deployed or reasoned alternative | NOT STARTED | | | Accounts |
 | STK-05 | 5,19 | Modular monolith with separated layers | P0 | No business logic in UI | NOT STARTED | | | |
 | STK-06 | 19 | No unnecessary dependencies or silent stack changes | P1 | Changes logged and approved | IN PROGRESS | DECISION_LOG | | |
-| GCP-01 | 6 | Use project dearly-516209 consistently | P0 | CLI and config match | BLOCKED | .env.example | | Google Cloud login |
-| GCP-02 | 6 | Check auth, enabled APIs, Vertex AI API; enable only after billing confirmed | P0 | Recorded | BLOCKED | | | Login, billing |
-| GCP-03 | 6,17 | Redeem credits; verify billing account, linkage, billing path and attribution; keep evidence | P0 | Evidence recorded | BLOCKED | HACKATHON_SUBMISSION | | Event credit link |
+| GCP-01 | 6 | Use project dearly-516209 consistently | P0 | CLI and config match | IN PROGRESS | .env.example | Live test calls HTTP 200, 2026-11-29 | Test calls use dearly-516209 |
+| GCP-02 | 6 | Check auth, enabled APIs, Vertex AI API; enable only after billing confirmed | P0 | Recorded | IN PROGRESS | | Live test calls HTTP 200, 2026-11-29 | Vertex AI and Cloud Run APIs enabled; billing link not readable by API |
+| GCP-03 | 6,17 | Redeem credits; verify billing account, linkage, billing path and attribution; keep evidence | P0 | Evidence recorded | BLOCKED | HACKATHON_SUBMISSION | | Owner reports billing connected; credits unverified |
 | GCP-04 | 6,2.4 | No unexpected paid services or cost; never assume credits | P0 | No unapproved spend | IN PROGRESS | | | |
 
 ## Agents and AI workflows
@@ -208,7 +208,7 @@ A feature is done only when its UI and backend work, data persists, permissions 
 | WFL-02 | 8B | Shared card to permitted question; facts separated from suggestions; private diary never read | P0 | Two-account test | NOT STARTED | | | |
 | WFL-03 | 8C | Candidate date, confirm or edit, reminder, resurfacing | P0 | End to end | NOT STARTED | | | |
 | WFL-04 | 8D | Letter editing; original recoverable; private until user shares | P1 | End to end | NOT STARTED | | | |
-| MEM-01 | 8A | Extract structured information from approved entries only | P0 | Unapproved never processed | NOT STARTED | | | |
+| MEM-01 | 8A | Extract structured information from approved entries only | P0 | Unapproved never processed | NOT STARTED | | | A saved private entry counts as approved for its owner's companion; drafts do not (decision 28) |
 | MEM-02 | 10 | Users edit and correct extracted memories | P1 | Corrections persist | NOT STARTED | | | |
 | MEM-03 | 10 | Delete derived memories, embeddings and caches | P0 | SEC test 9 | NOT STARTED | | | |
 | MEM-04 | 5,8A | Create and store embeddings | P0 | Vector stored with source | NOT STARTED | | | Dimension to confirm |
@@ -338,7 +338,7 @@ Edge cases and test definitions: [DELETION_AND_LETTERS.md](DELETION_AND_LETTERS.
 | ACD-08 | A | Understanding Cards deleted with the owner's account | P0 | ACD-T2 | NOT STARTED | | | |
 | OWN-01 | A | Owner asked to nominate a successor before deletion; otherwise eligible members invited | P0 | OWN-T1, T2 | NOT STARTED | | | |
 | OWN-02 | A | No ownership transfer without consent | P0 | OWN-T3 to T5 | NOT STARTED | | | |
-| OWN-03 | A | Safe closure when nobody accepts, preserving export of permitted data | P0 | OWN-T6 to T10 | NOT STARTED | | | Export part later; see safe closure in DELETION_AND_LETTERS |
+| OWN-03 | A | Safe closure when nobody accepts, preserving export of permitted data | P0 | OWN-T6 to T10 | NOT STARTED | | | No automatic deletion until export exists (decision 28) |
 | LFT-04 | A | Removed members keep the narrow deletion right | P0 | LFT-T8 | NOT STARTED | | | |
 | LTR-05 | A | Received letter copy survives the sender's account deletion in either choice; original deleted | P0 | LTR-T9 to T12, T15 | NOT STARTED | | | |
 | LTR-06 | A | No edit or recall; copy kept after sender leaves | P0 | LTR-T13, T14 | NOT STARTED | | | |
@@ -386,7 +386,7 @@ Design: [SHARED_BOOK_AND_MEMORY.md](SHARED_BOOK_AND_MEMORY.md). Earlier rows rem
 | BOOK-12 | A | Past pages editable, with edited indicator and revision history | P0 | Edited indicator; both participants see revisions | NOT STARTED | | | |
 | BOOK-13 | A | Pause live sharing; drafts safe; both see paused state | P0 | Nothing delivered while paused; draft survives reload | NOT STARTED | | | |
 | BOOK-14 | A | Live updates are durably saved; refresh or reconnect loses no saved writing | P0 | Kill and reload tests | NOT STARTED | | | |
-| RET-06 | A | Add to memories is explicit and reversible; removal excludes content from retrieval | P0 | Revoked content never returned | NOT STARTED | | | |
+| RET-06 | A | Add to memories is explicit and reversible; removal excludes content from retrieval | P0 | Revoked content never returned | NOT STARTED | | | Applies to shared-space contributions; own diary needs no action (decision 28) |
 | UX-07 | A | Keepsake design: ivory paper, muted plum, dusty rose, serif, texture, two-page layout | P0 | Owner approves | IN PROGRESS | src/app | Screens built from the mock-up | Book screen not built |
 
 ## Username invitations and redesign (decision 25)
@@ -416,7 +416,7 @@ Designs: [USERNAME_INVITATIONS.md](USERNAME_INVITATIONS.md), [UI_DIRECTION.md](U
 | PPL-13 | A | Creator explicitly chooses history access before sending; default none; clearly stated | P0 | HIS-T1 to T4 | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests, 2026-11-29 | Migration not applied; no live test |
 | BOOK-15 | A | Participants see shared history with authorship and revision records, within their access | P0 | HIS-T5 | NOT STARTED | | | |
 | RET-07 | A | Retrieval honours history access | P0 | HIS-T6 | NOT STARTED | | | |
-| RET-08 | A | Editing a remembered page requires the author to update memory permission | P0 | Old and new text not retrievable until updated | NOT STARTED | | | |
+| RET-08 | A | Editing a remembered page requires the author to update memory permission | P0 | Old and new text not retrievable until updated | NOT STARTED | | | Applies to shared pages (decision 28) |
 
 Tiers: see [SCOPE.md](SCOPE.md).
 
@@ -433,3 +433,26 @@ Separate new requirements; they replace none of the 267.
 | REM-04 | A | Manual date-discovery action (Find dates) | P1 | Runs on request for the chosen entry | NOT STARTED | | | |
 | REM-05 | A | User approval before creating inferred reminders | P0 | No reminder or date saved without confirmation | NOT STARTED | | | |
 | REM-06 | A | Better event and milestone management | P1 | Create, edit, delete, list upcoming and past | NOT STARTED | | | |
+
+## Additions from the audit and final decisions (decision 28)
+
+| ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
+|---|---|---|---|---|---|---|---|---|
+| REM-07 | A | Complete reminders | P1 | Completed state persists; no further alerts | NOT STARTED | | | DAT-03 |
+| REM-08 | A | Edit reminders | P1 | Changes apply to later occurrences | NOT STARTED | | | DAT-03 |
+| REM-09 | A | Delete reminders | P1 | Removed, including future repeats | NOT STARTED | | | DAT-03 |
+| REM-10 | A | Prevent duplicate reminders | P1 | Same event cannot be added twice | NOT STARTED | | | DAT-03 |
+| REM-11 | A | Create reminders on request in conversation | P1 | Confirmed before saving | NOT STARTED | | | CMP-05, DAT-03 |
+| REM-12 | A | Shared reminders | P1 | Members of the space only; history rules apply | NOT STARTED | | | SPC-01, DAT-03 |
+| DRY-15 | A | Locations on diary entries | P1 | Add, remove and filter; private | NOT STARTED | | | DRY-01 |
+| DRY-16 | A | Categories for entries | P2 | Assign and filter, separate from tags | NOT STARTED | | | DRY-01 |
+| DRY-17 | A | Suggested tags and organisation | P2 | Suggestions only, applied on approval | NOT STARTED | | | CMP-10 |
+| CMP-09 | A | Spoken conversation with the companion | P1 | Voice in and a typed or spoken reply | NOT STARTED | | | VOX-03 |
+| CMP-10 | A | Personal companion uses the user's own saved diary entries without Add to memories | P0 | Own entries only; drafts excluded; deleted entries excluded | NOT STARTED | | | DRY-01, MEM-04 |
+| BOOK-16 | A | Shared Memory Agent helps with shared diary writing | P2 | Suggests only; never writes a page | NOT STARTED | | | BOOK-02, AGT-04 |
+| RET-09 | A | Rediscovery of shared memories | P2 | Only consented content the member may read | NOT STARTED | | | RET-06 |
+| UND-07 | A | AI-generated questions and prompts that help people understand each other | P1 | Optional; no profiling; uses no private diary of another person | NOT STARTED | | | UND-01 |
+| SEC-15 | A | Privacy settings screen | P2 | Shows and changes sharing and AI consent | NOT STARTED | | | RET-06 |
+| OWN-04 | A | Shared-space content is preserved, not deleted automatically, until an export and closure process exists | P0 | No automatic deletion path | NOT STARTED | | | SEC-09, OWN-01 |
+| OWN-05 | A | Ownership is never transferred silently or left undefined | P0 | Ownerless space has a defined read-only state | NOT STARTED | | | SPC-01 |
+| DEP-03 | A | Close public sign-up on the demo while account deletion is unavailable | P0 | Direct API sign-up refused | NOT STARTED | | | DEP-01 |

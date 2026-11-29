@@ -128,16 +128,17 @@ Ownership never moves without the new owner's consent.
 2. With no nomination, or a declined or expired one, active members are invited to accept. The first acceptance wins.
 3. If nobody accepts, or nobody is eligible, the space closes.
 
-**Closure**
+**Closure (decision 28)**
 
-- The space becomes read-only: no new content, edits or invitations. Members may still delete their own contributions.
-- Members are notified with the closing date and can export what they are permitted to read.
-- A member may still accept ownership before the date, which reopens the space *(proposed)*.
-- After the date, the space, its content, files and derived data are deleted. Private diaries and received letters are unaffected.
+- A space with no accepted owner becomes read-only: no new content or invitations. Members keep reading what they could read and may delete their own contributions.
+- **Nothing is deleted automatically** while data export and a full closure process do not exist.
+- A member may still accept ownership, which reopens the space *(proposed)*.
+- A departing owner's private data is still deleted at once and their contributions follow their choice.
+- Ownership never moves without acceptance, and an ownerless space is always in this defined read-only state.
 
-**Pending the product owner's final approval, not confirmed policy:** an offer (acceptance) period of 7 days, then a read-only closure period of 14 days.
+*(Proposed)* Offer period 7 days. A deletion timetable is designed only together with export.
 
-*(Proposed)* The departing owner's private data is deleted and sign-in blocked immediately; they do not wait for an answer. Their contributions follow their deletion choice at once, so exports never include removed content. "Permitted to read" means what that member can see at export time; former members can export only their own contributions.
+**Dependencies:** account deletion needs the contribution choice, ownership offers and this read-only state; closure with deletion additionally needs export (SEC-09, later).
 
 | ID | Criterion and test |
 |---|---|
@@ -146,12 +147,8 @@ Ownership never moves without the new owner's consent.
 | OWN-T3 | Only the invited, active member can accept; nobody can accept for another |
 | OWN-T4 | Simultaneous acceptances produce exactly one owner |
 | OWN-T5 | A nominee who leaves or starts deleting their account cannot accept |
-| OWN-T6 | No acceptance starts closure; the space is read-only and members are notified |
-| OWN-T7 | Members export only permitted data; non-members get nothing |
+| OWN-T6 | No acceptance makes the space read-only and members are told |
+| OWN-T7 | Members read only what they could read before; non-members get nothing |
 | OWN-T8 | Acceptance during closure reopens the space |
-| OWN-T9 | After the date, content, files and derived data are gone; private data elsewhere is intact |
+| OWN-T9 | No scheduled or automatic action deletes the space's content |
 | OWN-T10 | Owner's account deletion completes whether or not anyone accepts |
-
-### Closure while data export is not available (decision 27; proposed rule awaiting confirmation)
-
-Export (SEC-09) is later. Until it exists, **a closing space is never deleted automatically.** It stays read-only: members keep reading what they could already read and may delete their own contributions; no new writing or invitations. The departing owner's private data is still deleted at once and their contributions follow their choice. The 14-day deletion starts only after export is released. This temporarily changes decision 14's timetable and needs the owner's confirmation. Until account deletion itself exists, public sign-up stays closed on any public demo.

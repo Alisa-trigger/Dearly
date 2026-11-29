@@ -54,6 +54,10 @@ Full rules and tests: [DELETION_AND_LETTERS.md](DELETION_AND_LETTERS.md).
 
 Email addresses are not proof of identity while Confirm email is off. Therefore invitations must require the **secret invitation token**, not just a matching email, and nothing may be granted on email match alone.
 
+## AI access (decision 28)
+
+The owner's saved diary entries are sent to Google for their own companion without a per-entry step; the app must say so clearly. Shared contributions need the author's consent. Test calls so far used made-up text only.
+
 ## Secrets
 
 - Browser: only the Supabase URL and publishable key.

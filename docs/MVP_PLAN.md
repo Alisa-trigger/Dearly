@@ -1,6 +1,6 @@
 # MVP plan for approval
 
-2026-11-29. The mock-up is approved for now. **No shared-space, book or AI code exists yet.** Full requirement lists: [SCOPE.md](SCOPE.md). Screens: [mockup-desktop.png](design/mockup-desktop.png), [mockup-phone.png](design/mockup-phone.png).
+2026-11-29, updated for decision 28. The mock-up is approved for now. **No shared-space, book or AI code exists yet.** Full requirement lists: [SCOPE.md](SCOPE.md). Screens: [mockup-desktop.png](design/mockup-desktop.png), [mockup-phone.png](design/mockup-phone.png).
 
 ## 1. Database schema (revised)
 
@@ -19,7 +19,7 @@ Already applied and tested: `profiles`, `user_preferences`, `diaries`, `diary_en
 | `page_revisions` | `page_id`, `author_id?`, `body_text`, `created_at` | **Same (both participants)** |
 | `page_drafts` | `page_id`, `author_id`, `yjs_state` | Author only |
 | `page_presence` | `page_id`, `user_id`, `typing`, `last_seen` | Members with access |
-| `memory_consents` | `user_id`, entry **or** page, `consented_version`, `status` (`active`, `needs_update`, `revoked`) | Own; members see only whether a page is remembered |
+| `memory_consents` | Shared contributions only: `user_id`, page or shared entry, `consented_version`, `status` (`active`, `needs_update`, `revoked`) | Own; members see only whether a page is remembered |
 | `memories` | `owner_id` **or** `space_id`, `summary`, `people`, `places`, `occurred_on` | See section 3 |
 | `memory_sources` | `memory_id`, exactly one entry or page, `excerpt` | Follows memory |
 | `memory_embeddings` | `memory_id`, `embedding`, `model` | Follows memory |
@@ -44,75 +44,58 @@ Already applied and tested: `profiles`, `user_preferences`, `diaries`, `diary_en
 
 **Revision history is visible to both participants.** Sentences someone removed by editing stay visible there, and the editor says so. Deleting a page erases its revisions.
 
-## 3. Memory agent
+## 3. Agents, access and consent
 
-One agent must work end to end in the demo: the **Memory Agent** (ADK and Gemini, run on the server as the signed-in user).
+Two logical agents: [AGENT_ARCHITECTURE.md](AGENT_ARCHITECTURE.md).
 
-**Adding (starts only when the author presses "Add to memories")**
-
-1. Server checks the caller is the author and records consent for the current version.
-2. Gemini (`us`) extracts summary, people, places and date as structured output.
-3. Output is validated; an embedding is made (`us-central1`).
-4. Server code saves memory, source and excerpt. The model has no write tool.
-
-**Asking**
-
-| Tool | Input from the model | Does |
+| | Personal AI Agent | Shared Memory Agent |
 |---|---|---|
-| `search_memories` | query, date range, order (`relevance`, `oldest`, `newest`) | Searches what the caller may read |
-| `open_source` | memory ID | Returns the original text and date, re-checked |
+| Reads | The owner's saved diary entries, no extra step | One space's contributions that their authors added to memories, within history access |
+| Never | Others' diaries | Any private diary |
 
-The model **cannot choose the user or the scope**; the server fixes them from the session and screen. Inside a book: that space only. Private companion: own memories and permitted shared ones. At most four tool calls per question. The agent decides what to search and may search again; code verifies every cited ID, then shows date, excerpt and link. No source means "nothing found". The question itself is also sent to Google.
-
-**Consent enforcement**
-
-| Layer | Rule |
-|---|---|
-| Before any AI call | No active consent, nothing sent |
-| Edit | A page change deletes its memories and sets `needs_update`; only the author's **Update memory permission** adds it again |
-| Revoke | Memories and embeddings deleted in the same transaction; cached answers redacted |
-| Search | RLS: own memory, or every source readable by this member; consent active and version matching |
-| Answer | Cited sources re-read as the user before display |
-| Drafts and paused text | Never indexed |
+Tools take no user or scope from the model. Answers cite real sources or say none was found. Inferred dates and reminders need confirmation. Editing a shared page suspends its consent; revoking deletes derived data. Deleting a diary entry removes its memories.
 
 ## 4. Demo flow
 
-Two browser profiles: **Amna** (creator) and **Sara**; a third account, **Zain**, as outsider. All real accounts and real calls.
+Prepared accounts **Amna** (creator), **Sara**, and **Zain** (outsider).
 
 | # | Action | Shows |
 |---|---|---|
-| 1 | Amna and Sara register with usernames | Accounts |
-| 2 | Amna writes a private entry containing a secret | Private diary |
-| 3 | Amna creates "Me and Sara", searches Sara's username, leaves history off, sends | Invitations |
-| 4 | Sara sees the pending invitation and accepts | Consent to join |
-| 5 | Amna starts a spread; both type at once | Live open book |
-| 6 | Amna pauses; Sara sees "paused"; Amna resumes | Safe drafts |
-| 7 | Sara reloads | Nothing lost |
-| 8 | Each presses Add to memories on their page | Consent |
-| 9 | Sara asks "When did we go to Monal?" | Agent answer with date, excerpt, link |
-| 10 | Sara asks about Amna's secret | Nothing found |
-| 11 | Amna edits her page, asks again, then updates and later removes permission | Consent is enforced and reversible |
-| 12 | Amna removes Sara while Sara's book is open | Live and database access end |
-| 13 | Zain tries the book link | Refused |
+| 1 | Amna and Sara sign in with usernames | Accounts |
+| 2 | Amna writes a private entry, then asks her companion about it | Personal agent uses her own diary, with source |
+| 3 | The companion suggests a date; Amna confirms | Confirmation before saving |
+| 4 | Amna creates "Me and Sara", invites Sara, history off | Invitations |
+| 5 | Sara accepts | Consent to join |
+| 6 | Both write at once; one pauses and resumes; one reloads | Live book, nothing lost |
+| 7 | Each presses "Add to memories" on their page | Shared consent |
+| 8 | Sara asks the shared companion about the evening | Source-backed answer |
+| 9 | Sara asks about Amna's private entry | Nothing found |
+| 10 | Amna revokes; the question is asked again | Revocation |
+| 11 | Amna removes Sara | Database and live access end |
+| 12 | Zain tries the book link | Refused |
 
 ## 5. Gemini
 
-Google's documentation lists `gemini-3.8-flash` in the **`us` multi-region**, and does not list it for the single region `us-central1`. Proposed: generation in `us`, embeddings in `us-central1`. **Both are unconfirmed until a test call succeeds and billing is confirmed.**
+`gemini-3.8-flash` in `us` and `gemini-embedding-001` in `us-central1` (the former is not listed for the single region `us-central1`). Both answered a test call on 2026-11-29. Credits unverified.
 
-## 6. Build order and prerequisites
+## 6. Build order
 
 | Step | Work | Before it starts |
 |---|---|---|
-| 0 | Foundation | **Done:** permissions 13/13, app flows 10/10 |
-| 1 | Redesign shell, usernames, spaces, invitations | Your approval. I write the migration, test it locally and show it; you apply it |
-| 2 | Live delivery trial and removal gate test | One migration and one Realtime setting, explained first |
-| 3 | Open book | Step 2 passes |
-| 4 | Memory agent | Billing confirmed; Google login checked; test call approved |
-| 5 | Photos | Storage migration |
-| 6 | Simple companion | |
-| 7 | Account deletion, ownership and former-member workflows | |
-| 8 | Deploy and rehearse | Vercel and Cloud Run access |
+| 0 | Foundation | Done |
+| 1 | Spaces and invitations; fix the pre-check findings; apply migration; verify | Owner approval |
+| 2 | Live delivery trial and removal gate | Step 1 |
+| 3 | Open book | Step 2 |
+| 4 | Memory, consent, retrieval | Model test done; credits checked |
+| 5 | Personal agent and companion | Step 4 |
+| 6 | Shared Memory Agent | Steps 3 and 4 |
+| 7 | Dates and reminders | Step 4, scheduler |
+| 8 | Voice | Storage |
+| 9 | Photo and video attachments | Storage |
+| 10 | Account deletion, ownership, former members | Content exists |
+| 11 | Deploy with sign-up closed, rehearse, submit | Vercel, Cloud Run |
+| 12 | After the buildathon | |
 
 ## 7. Schedule risk
 
-The deadline is 4 December. Keeping account deletion essential adds ownership consent, closure and former-member deletion: about 30 test cases on top of the demo. If time runs short, steps 1 to 4 come first and unfinished privacy workflows will be reported as unfinished. The app should not be opened to real users before step 7 is done.
+Deadline 4 December. Steps 1 to 4, simple versions of 5 and 6, and deployment are the realistic target. Unfinished requirements are reported by ID. No unrestricted public registration without account deletion.

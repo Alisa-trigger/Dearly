@@ -122,3 +122,7 @@ Search runs through `match_memories()`, a `security invoker` function, so the ca
 ## Storage
 
 Private buckets `diary-media`, `shared-media`, `letter-media`, `sent-letter-media`, `avatars`. Paths: `{user_id}/{entry_id}/{file}` and `{space_id}/{entry_id}/{file}`. Storage policies check ownership or active membership; reads use short-lived signed URLs. Buckets enforce size and MIME limits.
+
+## Decision 28
+
+`memory_consents` covers shared contributions only. Private entries are indexed for their owner. No job deletes shared content automatically.
