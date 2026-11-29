@@ -24,9 +24,9 @@ export default async function SpacePage({
 
       <div className="mt-6 grid gap-8 md:grid-cols-[1.4fr_1fr]">
         <section className="sheet self-start">
-          <p className="tag">Being built</p>
-          <h2 className="mt-1">Our Diary</h2>
-          <p className="mt-2 text-muted">The open book for this space is not available yet.</p>
+          <h2>Our Diary</h2>
+          <p className="mt-2 mb-4 text-muted">Two pages, side by side, written together.</p>
+          <Link href={`/our-diary/${space.id}`} className="btn">Open the book</Link>
         </section>
         <section>
           <h2>Members</h2>

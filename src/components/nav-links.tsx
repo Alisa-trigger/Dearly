@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 const AREAS = [
   { label: "Home", href: "/dashboard" },
   { label: "My Diary", href: "/diary" },
-  { label: "Our Diary" },
+  { label: "Our Diary", href: "/our-diary" },
   { label: "People", href: "/people", also: "/spaces" },
   { label: "Companion", href: "/companion" },
 ];

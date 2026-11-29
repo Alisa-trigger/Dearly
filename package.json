@@ -19,7 +19,8 @@
     "test:concurrency": "vitest run --config vitest.concurrency.config.mts",
     "backup": "node --env-file=.env.local scripts/backup.mjs",
     "backup:verify": "node scripts/verify-backup.mjs",
-    "test:ai": "vitest run --config vitest.ai.config.mts"
+    "test:ai": "vitest run --config vitest.ai.config.mts",
+    "test:book": "node --env-file=.env.local scripts/two-browser-book-test.mjs"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
@@ -29,6 +30,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "server-only": "^0.0.1",
+    "yjs": "^13.6.33",
     "zod": "^4.6.7"
   },
   "devDependencies": {
