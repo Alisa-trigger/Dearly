@@ -36,6 +36,10 @@ Owner A, member B, non-member C.
 | CPY-T11 | A cannot share B's entry, or share into a space A is not in |
 | CPY-T12 | Agent context for a shared task contains the copy only |
 
+## Deletion and letter tests (to be written with those migrations)
+
+ACD-T1 to T10, LFT-T1 to T8 and LTR-T1 to T8 in [DELETION_AND_LETTERS.md](DELETION_AND_LETTERS.md). Deletion tests use disposable test accounts only.
+
 ## Order
 
 Authentication and RLS tests pass **before** diary and agent features are built on them (AUTH-10).

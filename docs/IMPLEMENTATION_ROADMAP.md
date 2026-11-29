@@ -11,6 +11,8 @@ Start 2026-11-29. Submission closes 2026-12-04 23:59 PKT. Dates are targets, not
 | 3 Dec | Polish, security review, deployment | Live app verified |
 | 4 Dec | Demo video and submission, with buffer | Submitted |
 
+Letter copies are built with letters. Nullable author columns go into the first shared-space migration. Account deletion and former-member deletion are built once the content they remove exists, before deployment. None of them block authentication.
+
 ## Authentication steps
 
 1. Clients, `proxy.ts`, `requireUser()`.

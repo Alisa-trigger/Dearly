@@ -301,7 +301,7 @@ A feature is done only when its UI and backend work, data persists, permissions 
 | CPY-01 | A | Original stays private and owned by its author | P0 | CPY-T5 | NOT STARTED | | | SPC-01, DRY-01 |
 | CPY-02 | A | Share creates a separate entry in the chosen space, never synchronised | P0 | CPY-T1, T2 | NOT STARTED | | | |
 | CPY-03 | A | Editing or deleting either version never changes the other | P0 | CPY-T1 to T4 | NOT STARTED | | | |
-| CPY-04 | A | Owner manages both versions independently | P0 | Separate edit and delete actions work | NOT STARTED | | | Former-member case open |
+| CPY-04 | A | Owner manages both versions independently | P0 | Separate edit and delete actions work | NOT STARTED | | | See LFT rows |
 | CPY-05 | A | Members access only the copy, under space permissions; never the original through it | P0 | CPY-T5, T7, T8, T11 | NOT STARTED | | | |
 | CPY-06 | A | Explicit action and confirmation to share | P0 | CPY-T9 | NOT STARTED | | | |
 | CPY-07 | A | Internal provenance (source ID, sharing metadata), not exposed to members, no access-granting relationship | P0 | CPY-T6 | NOT STARTED | | | |
@@ -309,3 +309,23 @@ A feature is done only when its UI and backend work, data persists, permissions 
 | CPY-09 | A | Agents treat the two as separate records with separate permissions | P0 | CPY-T12 | NOT STARTED | | | AGT-08 |
 | CPY-10 | A | Tests that edits, deletions and permission changes cannot expose or modify the other version | P0 | CPY-T1 to T12 pass | NOT STARTED | | | Supabase project, secret key |
 | CPY-11 | A | PROJECT_GUIDE.md and related documents record the decision | P1 | Documents updated | IMPLEMENTED | docs/ | Operation 7 | |
+
+## Account deletion, former members and letters (approved additions, decisions 10 to 12)
+
+Edge cases and test definitions: [DELETION_AND_LETTERS.md](DELETION_AND_LETTERS.md).
+
+| ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
+|---|---|---|---|---|---|---|---|---|
+| ACD-01 | A | Explicit choice to delete or anonymously retain shared contributions, both explained before confirmation | P0 | ACD-T1 | NOT STARTED | | | |
+| ACD-02 | A | Private diary, companion data and private media deleted | P0 | ACD-T2 | NOT STARTED | | | |
+| ACD-03 | A | Derived memories, embeddings, indexes and caches follow the choice and source permissions | P0 | ACD-T3, T5 | NOT STARTED | | | |
+| ACD-04 | A | Retained contributions expose no private account information | P0 | ACD-T4 | NOT STARTED | | | |
+| ACD-05 | A | Secure, auditable, resumable deletion workflow | P0 | ACD-T7 to T10 | NOT STARTED | | | Secret key |
+| ACD-06 | A | Ownership, sole-member, placeholder, letter and card edge cases | P1 | ACD-T5, T6 | NOT STARTED | | | Proposed defaults unconfirmed |
+| LFT-01 | A | Former member may delete own contributions without regaining access | P0 | LFT-T1, T2, T8 | NOT STARTED | | | |
+| LFT-02 | A | Cannot edit or delete others' contributions; narrow server operation verifying authorship | P0 | LFT-T3, T4, T6 | NOT STARTED | | | |
+| LFT-03 | A | Attachments and derived records handled consistently | P0 | LFT-T5, T7 | NOT STARTED | | | |
+| LTR-01 | A | Sender keeps a private original; sending makes an independent copy | P0 | LTR-T2, T4 | NOT STARTED | | | |
+| LTR-02 | A | Recipient cannot access private drafts or originals | P0 | LTR-T3, T5 | NOT STARTED | | | |
+| LTR-03 | A | Attachments copied independently | P1 | LTR-T6 | NOT STARTED | | | |
+| LTR-04 | A | Explicit confirmation to send | P0 | LTR-T1, T7, T8 | NOT STARTED | | | |

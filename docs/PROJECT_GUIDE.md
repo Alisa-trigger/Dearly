@@ -14,7 +14,9 @@ Foundation stage. The app shows a placeholder page; no diary features work yet. 
 
 1. A private diary is readable only by its owner.
 2. **Sharing makes an independent copy.** Editing or deleting one version never changes the other, and members never get access to the original.
-3. Nothing is shared or sent without the user's explicit action.
+3. Nothing is shared or sent without the user's explicit action. A sent letter is an independent copy.
+   - Deleting an account asks whether to delete shared contributions or keep them anonymously. Private data is always deleted.
+   - Former members can delete their own past contributions, and nothing else. See [DELETION_AND_LETTERS.md](DELETION_AND_LETTERS.md).
 4. Permissions are enforced by the server and database, never by an AI prompt.
 5. AI answers about memories must come from real sources.
 6. Secrets stay out of Git and out of the browser.

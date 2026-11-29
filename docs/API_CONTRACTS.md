@@ -28,6 +28,18 @@ Output: `{ sharedEntryId }`. Errors: `invalid_input` (not confirmed), `not_found
 
 Copies title, body, date and only the listed media. Responses to other members never contain the original entry ID or sharing metadata. Updating or deleting a diary entry and a shared entry are separate operations.
 
+## deleteAccount (planned)
+
+Input: `{ sharedContent: "delete" | "anonymise", confirmed: true }` after recent re-authentication. No default. Output: `{ requestId, status }`. Errors: `invalid_input`, `unauthenticated`, `conflict` (already running).
+
+## Former member operations (planned)
+
+`listMyPastContributions()` returns only the caller's items. `deleteMyPastContribution({ type, id, confirmed: true })`; anything not authored by the caller is `not_found`.
+
+## sendLetter (planned)
+
+Input: `{ letterId, recipientId, mediaIds: [], requestKey, confirmed: true }`. Output: `{ sentLetterId }`. Errors: `invalid_input`, `not_found`, `forbidden` (ineligible recipient). Also: `listReceivedLetters`, `listSentLetters`, `deleteReceivedLetter`. It replaces the earlier `share` letter operation.
+
 ## Operations by module
 
 | Module | Operations |
@@ -41,7 +53,7 @@ Copies title, body, date and only the listed media. Responses to other members n
 | Invitations | create, list, accept, decline, revoke |
 | Shared journaling | shareEntry, createSharedEntry, addContribution, react, comment, listPrompts, answerPrompt |
 | Cards | create, update, delete, share, revoke, listSharedWithMe |
-| Letters | create, update, listVersions, requestRewrite, share |
+| Letters | create, update, listVersions, requestRewrite, send (see sendLetter) |
 | Memory | `POST /api/memory/process` (approved entry), `POST /api/memory/ask`, update, delete |
 | Dates and reminders | listCandidates, confirm, reject, edit, listUpcoming, setPreferences; `POST /api/jobs/reminders` (secret protected) |
 | Notifications | list, markRead, setPreferences |

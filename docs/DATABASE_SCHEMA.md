@@ -61,7 +61,15 @@
 - Each side has its own memories, embeddings and date candidates.
 - Deleting a shared space deletes its copies, never the originals.
 
-**Open:** what happens to a person's shared copies if they delete their account, and whether a former member can still remove copies they shared.
+## Deletion rules (decisions 10 and 11)
+
+See [DELETION_AND_LETTERS.md](DELETION_AND_LETTERS.md). These override the "Cascade" notes where they concern shared content.
+
+- `author_id`, `uploaded_by`, `created_by`, `confirmed_by` and `sent_letters.sender_id` are **nullable, `on delete set null`**. Deleting an auth user never cascades into shared content; the deletion workflow removes it only when chosen.
+- `shared_entries.removed_at?`: a placeholder whose content is erased but whose others' contributions remain.
+- `shared_space_members.space_name_at_exit?`: shown to former members.
+- `deletion_requests`: `id`; `user_id` (no foreign key); `choice` (`delete`, `anonymise`); `status`; `step`; `completed_at?`. Server only.
+- Former members delete through `delete_own_contribution()`, which checks authorship; RLS gives them no read or update access.
 
 ## Cards and letters
 
@@ -69,7 +77,11 @@
 |---|---|---|---|
 | `understanding_cards` | `id`; `owner_id`; `category`; `title`; `body` | Owner; recipients through shares | Cascade |
 | `understanding_card_shares` | `id`; `card_id`; `user_id?` or `space_id?` (exactly one) | Owner creates and revokes; recipient reads. A direct recipient must still share an active space with the owner | Cascade; unique per target |
-| `letters` | `id`; `owner_id`; `title?`; `body`; `status` (`draft`, `final`, `shared`); `recipient_id?`; `shared_at?` | Owner; recipient only when `status = 'shared'`. Sharing is an explicit function, never an agent tool | Cascade |
+| `letters` | `id`; `owner_id`; `title?`; `body`; `status` (`draft`, `final`) | Owner only. The private original | Cascade |
+| `letter_media` | `id`; `letter_id`; `storage_path` unique; `mime_type`; `size_bytes` | Owner only | Cascade |
+| `sent_letters` | `id`; `sender_id?`; `recipient_id`; `title?`; `body`; `sent_at`; `read_at?`; `request_key` unique | Independent copy. Recipient reads and deletes; sender reads. Created only by an explicit send function | Recipient cascade; sender set null |
+| `sent_letter_media` | `id`; `sent_letter_id`; `storage_path` unique; `mime_type`; `size_bytes` | Follows the sent letter | Cascade |
+| `sent_letter_provenance` | `sent_letter_id` PK/FK; `sent_by`; `source_letter_id uuid` (**no foreign key**) | Sender only | Cascade from the sent copy only |
 | `letter_versions` | `id`; `letter_id`; `body`; `origin` (`user`, `ai_suggestion`) | Owner only | Cascade |
 
 ## Memory
@@ -104,4 +116,4 @@ Search runs through `match_memories()`, a `security invoker` function, so the ca
 
 ## Storage
 
-Private buckets `diary-media`, `shared-media`, `avatars`. Paths: `{user_id}/{entry_id}/{file}` and `{space_id}/{entry_id}/{file}`. Storage policies check ownership or active membership; reads use short-lived signed URLs. Buckets enforce size and MIME limits.
+Private buckets `diary-media`, `shared-media`, `letter-media`, `sent-letter-media`, `avatars`. Paths: `{user_id}/{entry_id}/{file}` and `{space_id}/{entry_id}/{file}`. Storage policies check ownership or active membership; reads use short-lived signed URLs. Buckets enforce size and MIME limits.

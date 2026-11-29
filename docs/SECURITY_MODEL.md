@@ -20,7 +20,7 @@ Client-side checks and prompt instructions are never authorisation.
 | Private entries, versions, media, drafts, unshared letters | Owner only |
 | Shared entries, media and space memories | Active members |
 | Understanding Cards | Owner and explicit recipients |
-| Shared letters | Owner and the named recipient |
+| Sent letter copies | Recipient and sender; never grants access to the original |
 | Agent conversations and runs | Owner |
 | Audit logs | No client |
 
@@ -37,6 +37,14 @@ Removing a member sets their membership to `removed`; every policy requires `act
 | Copy RLS | Insert: author is the caller and an active member. Read: active members. Update and delete: author while an active member |
 | Provenance RLS | Insert and read: caller is `shared_by` |
 | Agents | Treat original and copy as separate records; shared-space tasks never read private entries or provenance |
+
+## Deletion and letters (approved, decisions 10 to 12)
+
+Full rules and tests: [DELETION_AND_LETTERS.md](DELETION_AND_LETTERS.md).
+
+- Account deletion: explicit choice, re-authentication, resumable audited server workflow.
+- Former members: one delete-only operation on their own items; no restored access.
+- Letters: independent recipient copy; originals and drafts stay owner-only.
 
 ## Secrets
 

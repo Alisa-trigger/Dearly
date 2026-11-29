@@ -82,3 +82,13 @@ Run locally: `pnpm install`, then `pnpm dev`; `pnpm check` before committing.
 - Environment: `.env.local` is ignored; Supabase URL and publishable key set; secret key empty. Connection not yet tested.
 - Open: account deletion and former-member handling of shared copies.
 - Next: Operation 8, Supabase clients, `proxy.ts`, profiles migration and authentication.
+
+### 8. Approved decisions: account deletion, former members, letters (2026-11-29)
+
+- Objective: record decisions 10 to 12 with edge cases, criteria and tests.
+- Files: new `docs/DELETION_AND_LETTERS.md`; schema, security, API, testing, roadmap, guide, traceability, decision log.
+- Design changes: nullable author columns so account removal cannot cascade into shared content; separate sent-letter tables; deletion request table.
+- Verification: document review only. Nothing built or tested.
+- Note: the instruction ended mid-sentence ("These decisions should not unnecessarily block"); read as "block current work".
+- Open: items marked proposed in DELETION_AND_LETTERS.md.
+- Next: Operation 9, Supabase clients, `proxy.ts`, profiles migration and authentication.
