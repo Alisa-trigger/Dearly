@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/require-user";
 import { peopleMessage } from "./messages";
-import { invitationInput, spaceName, username, uuid } from "./schemas";
+import { invitationAnswer, invitationInput, spaceName, username, uuid } from "./schemas";
 
 export type PeopleState = { error?: string };
 
@@ -50,8 +50,11 @@ export async function sendInvitation(formData: FormData): Promise<void> {
 export async function respondToInvitation(formData: FormData): Promise<void> {
   const { supabase } = await requireUser();
   const id = uuid.safeParse(formData.get("id"));
-  const accept = formData.get("answer") === "accept";
+  const answer = invitationAnswer.safeParse(formData.get("answer"));
   if (!id.success) done("/people", "error", "");
+  // A missing or unknown answer is rejected, never guessed.
+  if (!answer.success) done("/people", "invalid_response", "");
+  const accept = answer.data === "accept";
   const { data, error } = await supabase.rpc("respond_invitation", { p_invitation: id.data, p_accept: accept });
   done("/people", error ? "error" : data, accept ? "accepted" : "declined");
 }

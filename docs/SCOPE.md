@@ -1,8 +1,8 @@
 # Scope
 
-Generated with [the matrix](audit/REQUIREMENTS_MATRIX.md). **292 requirements: the original 267 plus 25 additions. None removed.** "Hackathon" is the intended build order, not a promise; "After" means later, not dropped.
+Generated with [the matrix](audit/REQUIREMENTS_MATRIX.md). **293 requirements: the original 267 plus 26 additions. None removed.** "Hackathon" is the intended build order, not a promise; "After" means later, not dropped.
 
-## Hackathon build (219)
+## Hackathon build (220)
 
 | ID | Requirement | Status |
 |---|---|---|
@@ -225,6 +225,7 @@ Generated with [the matrix](audit/REQUIREMENTS_MATRIX.md). **292 requirements: t
 | OWN-04 | Shared-space content is preserved, not deleted automatically, until an export and closure process exists | 4 Immediate |
 | OWN-05 | Ownership is never transferred silently or left undefined | 4 Immediate |
 | DEP-03 | Close public sign-up on the demo while account deletion is unavailable | 4 Immediate |
+| SEC-16 | Clear privacy notice that the Personal AI Companion can access the private diary, shown before the user enables it; companion off until enabled | 3 In progress |
 
 ## After the buildathon (73)
 

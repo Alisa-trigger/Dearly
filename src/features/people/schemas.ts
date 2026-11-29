@@ -16,4 +16,6 @@ export const invitationInput = z.object({
   history: z.enum(["new", "all"]).default("new"),
 });
 
+export const invitationAnswer = z.enum(["accept", "decline"]);
+
 export const uuid = z.uuid();

@@ -20,7 +20,9 @@ create table public.shared_spaces (
   owner_id uuid references public.profiles (id) on delete set null,
   status text not null default 'active' check (status in ('active', 'closing')),
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  -- A space can never be active without an owner.
+  constraint shared_spaces_ownerless_is_closing check (owner_id is not null or status = 'closing')
 );
 
 create table public.shared_space_members (
@@ -122,6 +124,25 @@ as $$
   select lower(btrim(ltrim(btrim(p_value), '@')));
 $$;
 
+-- When the creator's account is removed, the space becomes read-only. Nobody is
+-- made owner and nothing shared is deleted.
+create function private.close_ownerless_space()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.owner_id is null then
+    new.status := 'closing';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger shared_spaces_close_when_ownerless
+  before insert or update on public.shared_spaces
+  for each row execute function private.close_ownerless_space();
+
 -- 4. Row Level Security ---------------------------------------------------------
 
 alter table public.shared_spaces enable row level security;
@@ -172,6 +193,10 @@ begin
   if not private.within_rate('set_username', 10, interval '1 day') then return 'rate_limited'; end if;
   begin
     update public.profiles set username = wanted where id = auth.uid() and username is null;
+    -- No row changed: a simultaneous request set a name first, or there is no profile.
+    if not found then
+      return 'already_set';
+    end if;
   exception when unique_violation then
     return 'taken';
   end;
@@ -281,6 +306,9 @@ as $$
 declare
   invite public.invitations%rowtype;
 begin
+  -- An empty answer is neither yes nor no. Without this check it would count as yes.
+  if p_accept is null then return 'invalid_response'; end if;
+
   select * into invite from public.invitations i
     where i.id = p_invitation and i.invitee_id = auth.uid()
     for update;
@@ -291,7 +319,7 @@ begin
     return 'expired';
   end if;
 
-  if not p_accept then
+  if p_accept is false then
     update public.invitations i set status = 'declined', responded_at = now() where i.id = invite.id;
     return 'ok';
   end if;

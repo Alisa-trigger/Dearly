@@ -56,6 +56,8 @@ Email addresses are not proof of identity while Confirm email is off. Therefore 
 
 ## AI access (decision 28)
 
+A privacy notice (`/companion`) must precede an explicit enable action; the companion is off until then and no diary text is processed before it (SEC-16).
+
 The owner's saved diary entries are sent to Google for their own companion without a per-entry step; the app must say so clearly. Shared contributions need the author's consent. Test calls so far used made-up text only.
 
 ## Secrets

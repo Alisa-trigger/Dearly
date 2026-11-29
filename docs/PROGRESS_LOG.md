@@ -211,3 +211,10 @@ Run locally: `pnpm install`, then `pnpm dev`; `pnpm check` before committing.
 - Pre-check: spaces migration NOT READY (null answer accepts; ownerless space stays active; possible false `ok`). File unchanged and not applied.
 - Google: generation (`us`) and embedding (`us-central1`) test calls HTTP 200. Billing link and credits unverified.
 - Not run: live database tests (they write to the project).
+
+### 22. Three pre-deployment fixes and privacy notice (2026-11-29)
+
+- Files: spaces migration, undo script, invitation action and tests, concurrency tests, companion notice page, review and related documents.
+- Added dev dependencies: `embedded-postgres`, `pg`, `@types/pg` (its install script stays blocked; not needed on Windows).
+- Verified: 59 tests, 4 concurrency tests (2 fail against the old SQL), typecheck, lint, undo script.
+- Not done: migration not applied; live database not modified; live tests not run; notice page not checked in a browser.

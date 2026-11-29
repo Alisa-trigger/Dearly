@@ -4,7 +4,7 @@
 
 ## 1. Basis and honest limits
 
-- The inventory has the **original 267 requirements**, wording unchanged, plus **25 approved additions: 292**. It includes process, documentation and testing items, not only product features, and includes later additions.
+- The inventory has the **original 267 requirements**, wording unchanged, plus **26 approved additions: 293**. It includes process, documentation and testing items, not only product features, and includes later additions.
 - The original specification is now in [MASTER_SPEC.md](../MASTER_SPEC.md), verbatim. Every section has requirement IDs (2.2 within PRC-02; section 21, definition of done, is a standing rule, not an ID). **A sentence-by-sentence check has not been done.** Requirement descriptions remain summaries.
 - Checks run for this audit: type check passed; 51 unit and local-database tests passed. Live tests were not rerun, because they write to the project. Last results today: permissions 13/13, app flows 10/10.
 
@@ -25,7 +25,7 @@
 |---|---|
 | Implemented and verified | 15 |
 | Implemented, unverified | 18 |
-| In progress | 33 |
+| In progress | 34 |
 | Planned immediately | 154 |
 | Planned later | 68 |
 | Blocked | 4 |
@@ -71,7 +71,7 @@ The two agents may share one service and one model. They differ by **which data 
 | Date discovery | Automatic suggestions and manual action, with approval |
 | Public demo | Sign-up closed if deletion is unfinished |
 | Page editing | Own page only |
-| New requirements | 7 added; inventory is now 292 |
+| New requirements | 7 added; inventory is now 293 |
 
 **Resolved by decision 28:** (A) the personal companion uses the owner's diary without "Add to memories"; (B) both kinds of Understanding Cards; (C) no automatic deletion while export is unavailable.
 
@@ -97,7 +97,7 @@ The two migration gaps and related issues are fixed in the repository and tested
 | Ownerless spaces have no recovery path | Ownership workflow |
 | README describes features that do not exist | Before submission |
 
-**Requirement IDs:** the previously unlisted details now have IDs (18 added, decision 28). Inventory: 267 original + 7 + 18 = **292**.
+**Requirement IDs:** the previously unlisted details now have IDs (18 added, decision 28). Inventory: 267 original + 7 + 18 = **292**, plus SEC-16: **293**.
 
 ## 6. Revised roadmap
 
@@ -149,4 +149,4 @@ The two migration gaps and related issues are fixed in the repository and tested
 | 3 Dec | Simple personal agent and shared agent; basic date finding if time; deploy | Companions |
 | 4 Dec | Close sign-up, prepared accounts, rehearse, submit | Whole flow |
 
-**Blockers:** spaces migration not ready (three findings) and not approved; credits unverified; ADK not tried; no Vercel or Cloud Run deployment access set up; no data backup. Cleared: Gemini and embedding test calls succeed.
+**Blockers:** spaces migration fixed and awaiting approval; credits unverified; ADK not tried; no Vercel or Cloud Run deployment access set up; no data backup. Cleared: Gemini and embedding test calls succeed.

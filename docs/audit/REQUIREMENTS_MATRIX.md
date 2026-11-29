@@ -1,6 +1,6 @@
 # Requirements matrix (audit, 2026-11-29)
 
-Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), which keeps the evidence. **The original 267 IDs with unchanged wording, plus 25 approved additions: 292.** Source is the section of [MASTER_SPEC.md](../MASTER_SPEC.md); `A` marks a later addition.
+Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), which keeps the evidence. **The original 267 IDs with unchanged wording, plus 26 approved additions: 293.** Source is the section of [MASTER_SPEC.md](../MASTER_SPEC.md); `A` marks a later addition.
 
 `*` marks tables that exist today (`auth.users`, `profiles`, `diaries`, `diary_entries`, and `user_preferences`); all others are planned or awaiting migration. Database, UI and AI columns are given by area. Steps are defined in [AUDIT_REPORT.md](AUDIT_REPORT.md).
 
@@ -8,7 +8,7 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 |---|---|
 | 1 Verified | 15 |
 | 2 Unverified | 18 |
-| 3 In progress | 33 |
+| 3 In progress | 34 |
 | 4 Immediate | 154 |
 | 5 Later | 68 |
 | 6 Blocked | 4 |
@@ -331,7 +331,7 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 | WFL-03 | 8C | Candidate date, confirm or edit, reminder, resurfacing | Personal and Shared Memory agents | 4 Immediate | several | several | Gemini | End to end | Build in step 7 |
 | WFL-04 | 8D | Letter editing; original recoverable; private until user shares | Personal and Shared Memory agents | 5 Later | several | several | Gemini | End to end | Build after the buildathon |
 
-## Security and privacy (15)
+## Security and privacy (16)
 
 | ID | Source | Requirement | Agent or system | Status | Database | UI | AI | Acceptance criteria | Next step |
 |---|---|---|---|---|---|---|---|---|---|
@@ -350,6 +350,7 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 | SEC-13 | 10 | Secure sessions, env protection, safe errors, least privilege, CORS, common web vulnerabilities | Database + server | 4 Immediate | RLS, audit_logs | Consent and errors | Tool limits | Security review | Build in step 1 |
 | SEC-14 | 10 | Audit logging | Database + server | 4 Immediate | RLS, audit_logs | Consent and errors | Tool limits | Sensitive actions recorded | Build in step 10 |
 | SEC-15 | A | Privacy settings screen | Database + server | 5 Later | RLS, audit_logs | Consent and errors | Tool limits | Shows and changes sharing and AI consent | Build after the buildathon; depends on RET-06 |
+| SEC-16 | A | Clear privacy notice that the Personal AI Companion can access the private diary, shown before the user enables it; companion off until enabled | Database + server | 3 In progress | RLS, audit_logs | Consent and errors | Tool limits | Notice precedes an explicit enable action; no diary processing before it | Finish in step 5: Enable control and gate not built |
 
 ## Design (9)
 

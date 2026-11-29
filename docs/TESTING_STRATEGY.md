@@ -54,6 +54,10 @@ Email verification and password reset are not tested while they are deferred.
 
 INV-T1 to T12 in [USERNAME_INVITATIONS.md](USERNAME_INVITATIONS.md), written with that migration.
 
+## Simultaneous requests
+
+`pnpm test:concurrency` runs several connections against a temporary real Postgres (`embedded-postgres`, test only). 4/4 passed 2026-11-29.
+
 ## Order
 
 Authentication and RLS tests pass **before** diary and agent features are built on them (AUTH-10).

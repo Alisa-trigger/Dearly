@@ -266,4 +266,49 @@ describe("spaces and invitations", () => {
     expect(await call(SARA, "public.send_invitation($1, 'zain')", [space])).toBe("not_allowed");
     expect((await db.query("select * from private.rate_events where user_id = $1", [AMNA])).rows).toEqual([]);
   });
+
+  it("REG-1: an empty answer is never treated as acceptance", async () => {
+    await db.exec("delete from private.rate_events");
+    await call(SARA, "public.leave_space($1)", [space]);
+    await db.query("insert into auth.users (id) values ($1)", [id("e")]);
+    await db.query("update public.shared_spaces set owner_id = $1, status = 'active' where id = $2", [HIRA, space]);
+    await db.query("update public.profiles set username = 'hira_o' where id = $1", [HIRA]);
+    await db.query(
+      "insert into public.shared_space_members (space_id, user_id, role) values ($1, $2, 'owner') on conflict (space_id, user_id) do update set status = 'active', role = 'owner'",
+      [space, HIRA],
+    );
+    expect(await call(HIRA, "public.send_invitation($1, 'sara_k')", [space])).toBe("ok");
+    const invite = await invitationFor(SARA, space);
+    expect(await call(SARA, "public.respond_invitation($1, null)", [invite])).toBe("invalid_response");
+    await expect(call(SARA, "public.respond_invitation($1, '')", [invite])).rejects.toThrow();
+    const state = await db.query("select status, responded_at from public.invitations where id = $1", [invite]);
+    expect(state.rows).toEqual([{ status: "pending", responded_at: null }]);
+    expect((await as(SARA, "select * from public.shared_spaces")).rows).toEqual([]);
+    expect(await call(SARA, "public.respond_invitation($1, false)", [invite])).toBe("ok");
+  });
+
+  it("REG-2: deleting the creator leaves a read-only space with its members and nobody promoted", async () => {
+    await db.exec("delete from private.rate_events");
+    await call(HIRA, "public.send_invitation($1, 'sara_k')", [space]);
+    await call(SARA, "public.respond_invitation($1, true)", [await invitationFor(SARA, space)]);
+    await call(HIRA, "public.send_invitation($1, 'zain')", [space]);
+    const zainInvite = await invitationFor(ZAIN, space);
+    await db.query("delete from auth.users where id = $1", [HIRA]);
+
+    const after = await db.query("select owner_id, status from public.shared_spaces where id = $1", [space]);
+    expect(after.rows).toEqual([{ owner_id: null, status: "closing" }]);
+    expect((await as(SARA, "select id from public.shared_spaces where id = $1", [space])).rows).toHaveLength(1);
+    const owners = await db.query("select 1 from public.shared_space_members where space_id = $1 and role = 'owner'", [space]);
+    expect(owners.rows).toEqual([]);
+    expect(await call(ZAIN, "public.respond_invitation($1, true)", [zainInvite])).not.toBe("ok");
+    expect(await call(SARA, "public.send_invitation($1, 'zain')", [space])).toBe("not_allowed");
+    // Even an administrator cannot leave it active without an owner.
+    await db.query("update public.shared_spaces set status = 'active' where id = $1", [space]);
+    expect((await db.query("select status from public.shared_spaces where id = $1", [space])).rows).toEqual([{ status: "closing" }]);
+    const active = await db.query("select 1 from public.shared_spaces where owner_id is null and status <> 'closing'");
+    expect(active.rows).toEqual([]);
+    expect(await call(SARA, "public.leave_space($1)", [space])).toBe("ok");
+    expect((await db.query("select 1 from public.shared_spaces where id = $1", [space])).rows).toHaveLength(1);
+  });
 });
+

@@ -15,7 +15,8 @@ drop table if exists private.rate_events;
 
 drop function if exists
   private.is_member(uuid), private.is_owner(uuid),
-  private.within_rate(text, integer, interval), private.normalise_username(text);
+  private.within_rate(text, integer, interval), private.normalise_username(text),
+  private.close_ownerless_space();
 
 alter table public.profiles drop column if exists username;
 

@@ -85,4 +85,30 @@ describe.skipIf(!applied)("spaces and invitations (live)", () => {
     const found = results.filter((r) => r.data?.[0].status === "ok");
     expect(found.length).toBeLessThanOrEqual(10);
   });
+
+  it("an empty answer does not join; simultaneous username requests assign one name", async () => {
+    await owner.client.rpc("send_invitation", { p_space: space, p_username: outsider.name });
+    const [invite] = (await outsider.client.rpc("list_my_invitations")).data;
+    const empty = await outsider.client.rpc("respond_invitation", { p_invitation: invite.id, p_accept: null });
+    expect(empty.data).toBe("invalid_response");
+    expect((await outsider.client.from("shared_spaces").select("*")).data).toEqual([]);
+
+    const email = `rls-test-${randomUUID()}@example.com`;
+    const password = `${randomUUID()}Aa1!`;
+    const created = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+    const client = createClient(url, publishable, options);
+    people.push({ id: created.data.user!.id, name: "", client });
+    await client.auth.signInWithPassword({ email, password });
+    const results = await Promise.all(
+      Array.from({ length: 5 }, (_, i) => client.rpc("set_username", { p_username: `c${i}_${randomUUID().slice(0, 8)}` })),
+    );
+    expect(results.filter((r) => r.data === "ok")).toHaveLength(1);
+  });
+
+  it("deleting the creator leaves the space read-only", async () => {
+    await admin.auth.admin.deleteUser(owner.id);
+    const row = await admin.from("shared_spaces").select("owner_id, status").eq("id", space).single();
+    expect(row.data).toEqual({ owner_id: null, status: "closing" });
+  });
 });
+

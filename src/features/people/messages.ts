@@ -11,6 +11,7 @@ const MESSAGES: Record<string, string> = {
   rate_limited: "Too many attempts. Try again later.",
   not_pending: "That invitation was already answered or withdrawn.",
   expired: "That invitation has expired.",
+  invalid_response: "Choose Accept or Decline.",
 };
 
 export const OK_MESSAGES: Record<string, string> = {

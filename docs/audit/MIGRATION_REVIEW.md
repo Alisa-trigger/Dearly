@@ -27,7 +27,7 @@
 
 ## Evidence
 
-56 local tests pass, including the cases above. On the real project, the existing profile and diary tests pass (13/13). The 4 live tests for this migration, including 30 simultaneous searches that ask for a rollback, **skip until it is applied**. Concurrency cannot be tested locally.
+Local tests pass, including the cases above. On the real project, the existing profile and diary tests pass (13/13). The 4 live tests for this migration, including 30 simultaneous searches that ask for a rollback, **skip until it is applied**. Concurrency cannot be tested locally.
 
 ## Remaining limits
 
@@ -50,16 +50,22 @@ Adds `profiles.username` (empty); creates `shared_spaces`, `shared_space_members
 
 Then I run `pnpm test:rls` and the app tests. Afterwards your account is asked to choose a username.
 
-## Final pre-deployment check (2026-11-29): NOT READY
+## Pre-deployment findings: fixed 2026-11-29
 
-Found by re-reading the SQL; the file has **not** been changed.
-
-| # | Finding | Severity | Evidence | Fix |
+| # | Finding | Change | Regression test | Fails on old SQL? |
 |---|---|---|---|---|
-| 1 | `respond_invitation(id, NULL)` **accepts** the invitation | Medium | Reproduced locally | Refuse anything but true or false |
-| 2 | Deleting the creator's account leaves the space `active` with no owner; behaviour is undefined, against decision 28 | Medium | Reproduced locally | Trigger sets status `closing` (read-only) when the owner becomes empty |
-| 3 | Two simultaneous `set_username` calls: the second can answer `ok` although it changed nothing | Low | Code reading; cannot be reproduced locally | Return `already_set` when no row changes |
+| 1 | An empty invitation answer was accepted | `respond_invitation` returns `invalid_response` for an empty value before reading anything; declining requires explicit `false`. The app rejects any answer other than accept or decline | REG-1, answer validation test, live test | Yes: reproduced earlier |
+| 2 | A space stayed `active` without an owner | Constraint: no owner means `closing`. Trigger sets `closing` when the owner is removed | REG-2, live test | Yes: reproduced earlier |
+| 3 | Simultaneous username requests could report success without assigning | Success only if this call changed the row | 2 concurrency tests on real Postgres | **Yes: 8 of 8 simultaneous requests reported `ok`** |
 
-Minor, not blocking: no indexes on `invitations.inviter_id` or `shared_spaces.owner_id`; functions added later to the private schema will be executable by default unless revoked.
+**Ownerless space behaviour:** read-only (`closing`); members keep reading and may leave; nobody can invite or remove; pending invitations from the creator disappear with their account; nobody is made owner; nothing shared is deleted, also if the last member leaves. Any later writing feature must require `status = 'active'`. Ownership offers (OWN-01, OWN-02) are not built, so such a space cannot be reopened yet. No screen announces the state yet.
 
-**Recovery:** Supabase Free has no automatic backups. The migration is one transaction, and [the undo script](../../supabase/rollback/20261129020000_spaces_and_invitations_undo.sql) was tested locally (restores columns and rights, keeps profiles and diary, allows reapplying). No data backup has been taken.
+**Undo script:** updated to drop the new function (the constraint and trigger go with the table). Tested: columns and function rights return to the previous state, profile kept, migration reapplies.
+
+**Evidence:** 59 unit and local-database tests, 4 concurrency tests, type check and lint pass. Live tests have not run; the migration is not applied.
+
+**Status: ready for owner approval**, with the limits listed above and no data backup taken.
+
+Minor, unchanged: no indexes on `invitations.inviter_id` or `shared_spaces.owner_id`; functions added later to the private schema are executable by default unless revoked.
+
+**Recovery:** Supabase Free has no automatic backups. The migration is one transaction, and [the undo script](../../supabase/rollback/20261129020000_spaces_and_invitations_undo.sql) is for use only if it causes a problem: it deletes everything created by this migration.

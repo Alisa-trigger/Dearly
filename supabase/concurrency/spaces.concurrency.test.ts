@@ -1,0 +1,145 @@
+/**
+ * Simultaneous requests against a real, temporary Postgres on this computer, using
+ * several connections. Nothing outside the temporary folder is touched.
+ * SPACES_SQL can point at another version of the migration to check that these
+ * tests fail against it.
+ */
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { createServer } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import EmbeddedPostgres from "embedded-postgres";
+import { Client } from "pg";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { STAND_IN } from "../local/stand-in";
+
+const id = (n: number) => `00000000-0000-4000-8000-0000000000${String(n).padStart(2, "0")}`;
+const folder = mkdtempSync(join(tmpdir(), "dearly-pg-"));
+let server: EmbeddedPostgres;
+let port: number;
+let admin: Client;
+const open: Client[] = [];
+
+const freePort = () =>
+  new Promise<number>((resolve) => {
+    const probe = createServer().listen(0, () => {
+      const address = probe.address() as { port: number };
+      probe.close(() => resolve(address.port));
+    });
+  });
+
+async function connect(user?: string) {
+  const client = new Client({ host: "127.0.0.1", port, user: "postgres", password: "local-only", database: "postgres" });
+  await client.connect();
+  if (user) {
+    await client.query("select set_config('test.uid', $1, false)", [user]);
+    await client.query("set role authenticated");
+  }
+  open.push(client);
+  return client;
+}
+
+const call = async (client: Client, expression: string, params: unknown[] = []) =>
+  (await client.query(`select ${expression} as result`, params)).rows[0].result;
+
+/** Waits until another connection is blocked behind a lock. */
+async function waitUntilBlocked() {
+  for (let i = 0; i < 100; i++) {
+    const { rows } = await admin.query("select 1 from pg_stat_activity where wait_event_type = 'Lock'");
+    if (rows.length) return;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  throw new Error("The second request never reached the lock.");
+}
+
+beforeAll(async () => {
+  port = await freePort();
+  server = new EmbeddedPostgres({
+    databaseDir: join(folder, "data"),
+    port,
+    user: "postgres",
+    password: "local-only",
+    persistent: false,
+    initdbFlags: ["--encoding=UTF8", "--locale=C"],
+    onLog: () => {},
+  });
+  await server.initialise();
+  await server.start();
+  admin = await connect();
+  await admin.query(STAND_IN);
+  for (const file of readdirSync("supabase/migrations").sort()) {
+    const path = file.includes("spaces") && process.env.SPACES_SQL ? process.env.SPACES_SQL : `supabase/migrations/${file}`;
+    await admin.query(readFileSync(path, "utf8"));
+  }
+}, 180000);
+
+afterAll(async () => {
+  await Promise.allSettled(open.map((client) => client.end()));
+  await server?.stop();
+  rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
+}, 60000);
+
+let next = 0;
+async function newUser() {
+  const user = id(++next);
+  await admin.query("insert into auth.users (id) values ($1)", [user]);
+  return user;
+}
+const usernameOf = async (user: string) =>
+  (await admin.query("select username from public.profiles where id = $1", [user])).rows[0].username;
+
+beforeEach(() => admin.query("delete from private.rate_events"));
+
+describe("simultaneous requests (real Postgres)", () => {
+  it("a second request for the same account cannot report success", async () => {
+    const user = await newUser();
+    const first = await connect(user);
+    const second = await connect(user);
+
+    await first.query("begin");
+    expect(await call(first, "public.set_username('first_name')")).toBe("ok");
+    // Starts while the first is uncommitted, so it still sees no username.
+    const pending = call(second, "public.set_username('second_name')");
+    await waitUntilBlocked();
+    await first.query("commit");
+
+    expect(await pending).toBe("already_set");
+    expect(await usernameOf(user)).toBe("first_name");
+  });
+
+  it("many requests for one account assign exactly one name and report exactly one success", async () => {
+    const user = await newUser();
+    const clients = await Promise.all(Array.from({ length: 8 }, () => connect(user)));
+    const results = await Promise.all(clients.map((client, i) => call(client, "public.set_username($1)", [`burst_${i}`])));
+
+    expect(results.filter((result) => result === "ok")).toHaveLength(1);
+    expect(results.every((result) => ["ok", "already_set", "rate_limited"].includes(result))).toBe(true);
+    expect(await usernameOf(user)).toBe(`burst_${results.indexOf("ok")}`);
+  });
+
+  it("two accounts wanting one name: one gets it, the other is told it is taken", async () => {
+    const [a, b] = [await newUser(), await newUser()];
+    const [first, second] = [await connect(a), await connect(b)];
+
+    await first.query("begin");
+    expect(await call(first, "public.set_username('wanted')")).toBe("ok");
+    const pending = call(second, "public.set_username('wanted')");
+    await waitUntilBlocked();
+    await first.query("commit");
+
+    expect(await pending).toBe("taken");
+    expect(await usernameOf(b)).toBeNull();
+  });
+
+  it("simultaneous searches cannot exceed the limit", async () => {
+    const user = await newUser();
+    const setup = await connect(user);
+    await call(setup, "public.set_username('searcher')");
+    await call(setup, "public.create_space('S')");
+    const clients = await Promise.all(Array.from({ length: 20 }, () => connect(user)));
+    const results = await Promise.all(
+      clients.map(async (client) => (await client.query("select status from public.find_user('nobody')")).rows[0].status),
+    );
+    expect(results.filter((status) => status !== "rate_limited")).toHaveLength(10);
+  });
+});
