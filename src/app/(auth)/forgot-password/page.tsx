@@ -9,7 +9,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold text-plum">Reset your password</h1>
+      <h1 className="text-plum-dark">Reset your password</h1>
       <AuthForm
         action={requestPasswordReset}
         submitLabel="Send reset link"

@@ -6,9 +6,9 @@ import { allowUnconfirmedSignups } from "@/lib/env";
 export default function RegisterPage() {
   return (
     <>
-      <h1 className="text-2xl font-semibold text-plum">Create your Dearly account</h1>
+      <h1 className="text-plum-dark">Create your Dearly account</h1>
       {allowUnconfirmedSignups && (
-        <p className="mt-3 rounded-xl bg-blush px-3 py-2 text-sm">
+        <p className="mt-3 notice text-sm">
           Demo environment: email addresses are not verified, and password reset is not available.
         </p>
       )}
@@ -16,6 +16,7 @@ export default function RegisterPage() {
         action={signUp}
         submitLabel="Create account"
         fields={[
+          { name: "username", label: "Username (people invite you with this)", type: "text", autoComplete: "off" },
           { name: "displayName", label: "Your name", type: "text", autoComplete: "name" },
           { name: "email", label: "Email", type: "email", autoComplete: "email" },
           { name: "password", label: "Password (8 characters or more)", type: "password", autoComplete: "new-password" },

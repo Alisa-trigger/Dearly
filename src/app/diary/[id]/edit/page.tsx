@@ -8,7 +8,7 @@ export default async function EditEntryPage({ params }: { params: Promise<{ id: 
 
   return (
     <>
-      <h1 className="text-3xl font-semibold text-plum">Edit entry</h1>
+      <h1 className="text-plum-dark">Edit entry</h1>
       <EntryForm
         entry={{
           id: entry.id,

@@ -1,26 +1,40 @@
 @import "tailwindcss";
 
-/* Design tokens: first proposal, to be replaced by the owner's designs. */
+/* Tokens from the approved mock-up (docs/design/redesign-mockup.html). */
 @theme {
-  --color-cream: #fdf6f0;
-  --color-paper: #fffdfb;
-  --color-ink: #3b2438;
-  --color-muted: #755e70;
-  --color-plum: #6d2e5b;
-  --color-plum-dark: #54214a;
-  --color-rose: #b4456a;
-  --color-blush: #f8dfe4;
-  --color-line: #ecd9d6;
-  --font-display: Georgia, "Times New Roman", serif;
+  --color-ivory: #f8f2e8;
+  --color-paper: #fffaf1;
+  --color-ink: #3a2a35;
+  --color-muted: #7a6873;
+  --color-plum: #633b58;
+  --color-plum-dark: #4a2a42;
+  --color-rose: #a9637a;
+  --color-rose-ink: #8c4a62;
+  --color-blush: #efd9da;
+  --color-line: #e4d5c6;
+  --color-taupe: #7c6a58;
+  --font-display: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-nunito), system-ui, sans-serif;
 }
 
 @layer base {
   body {
-    @apply min-h-screen bg-cream text-ink antialiased;
+    @apply min-h-screen bg-ivory font-sans text-ink antialiased;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .2 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
   h1,
+  h2,
+  h3 {
+    @apply font-display leading-tight font-semibold text-plum-dark;
+  }
+  h1 {
+    @apply text-4xl;
+  }
   h2 {
-    @apply font-display;
+    @apply text-2xl;
+  }
+  h3 {
+    @apply text-xl;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-rose;
@@ -28,22 +42,42 @@
 }
 
 @layer components {
-  .card {
-    @apply rounded-2xl border border-line bg-paper p-6 shadow-sm;
+  .sheet {
+    @apply border border-line bg-paper p-6;
+    box-shadow: 0 10px 22px -18px #4a2a4266;
+  }
+  .btn,
+  .btn-outline {
+    @apply inline-flex cursor-pointer items-center justify-center rounded-[3px] px-5 py-2 text-sm font-semibold transition-colors disabled:cursor-wait disabled:opacity-60;
   }
   .btn {
-    @apply inline-flex cursor-pointer items-center justify-center rounded-full bg-plum px-5 py-2.5 font-medium text-white transition-colors hover:bg-plum-dark disabled:cursor-wait disabled:opacity-60;
+    @apply bg-plum text-white hover:bg-plum-dark;
   }
   .btn-outline {
-    @apply inline-flex cursor-pointer items-center justify-center rounded-full border border-plum px-5 py-2.5 font-medium text-plum transition-colors hover:bg-blush;
+    @apply border border-plum text-plum hover:bg-blush;
   }
+  /* A line to write on, rather than a box. */
   .input {
-    @apply rounded-xl border border-line bg-white px-3.5 py-2.5 focus:border-rose;
+    @apply w-full border-b border-plum bg-transparent px-0.5 py-2 font-normal focus:border-rose;
+  }
+  textarea.input {
+    @apply border border-line bg-paper p-3;
   }
   .link {
-    @apply font-medium text-rose underline-offset-4 hover:underline;
+    @apply font-semibold text-rose-ink underline-offset-4 hover:underline;
   }
-  .badge {
-    @apply inline-block rounded-full bg-blush px-3 py-1 text-xs font-medium text-plum;
+  .tag {
+    @apply text-xs font-semibold tracking-widest text-rose-ink uppercase;
+  }
+  .notice {
+    @apply border-l-2 border-rose bg-blush px-4 py-2;
+  }
+  .rule-row {
+    @apply flex flex-wrap items-center justify-between gap-3 border-b border-line py-4;
+  }
+  .ruled {
+    background-image: repeating-linear-gradient(transparent 0 31px, #e9dccd 31px 32px);
+    line-height: 32px;
+    padding-bottom: 1px;
   }
 }

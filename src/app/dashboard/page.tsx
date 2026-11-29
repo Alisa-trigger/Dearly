@@ -1,41 +1,60 @@
 import Link from "next/link";
-import { Brand } from "@/components/brand";
-import { FeatureCards } from "@/components/feature-cards";
-import { signOut } from "@/features/auth/actions";
-import { requireUser } from "@/lib/auth/require-user";
+import { getMyProfile, listInvitations, listSpaces } from "@/features/people/data";
+import { ReceivedInvitation } from "@/features/people/invitation-card";
+
+const SPINES = ["bg-rose-ink", "bg-taupe", "bg-plum-dark"];
+
+function Book({ href, title, note, tone }: { href: string; title: string; note: string; tone: string }) {
+  return (
+    <li>
+      <Link
+        href={href}
+        className={`flex h-48 w-36 flex-col justify-between rounded-l-sm rounded-r-lg p-4 text-ivory shadow-[inset_8px_0_0_#0000002a,0_10px_16px_-10px_#0008] transition-transform hover:-translate-y-1 ${tone}`}
+      >
+        <span className="font-display text-xl leading-tight font-semibold break-words">{title}</span>
+        <span className="text-sm opacity-85">{note}</span>
+      </Link>
+    </li>
+  );
+}
 
 export default async function DashboardPage() {
-  const { supabase, userId, email } = await requireUser();
-  const { data: profile, error } = await supabase
-    .from("profiles")
-    .select("display_name")
-    .eq("id", userId)
-    .maybeSingle();
+  const profile = await getMyProfile();
+  const [spaces, invitations] = profile.usernamesReady
+    ? await Promise.all([listSpaces(), listInvitations()])
+    : [[], []];
+  const pending = invitations.filter((item) => item.direction === "received" && item.status === "pending");
+  const today = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Karachi" });
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-6">
-      <header className="flex items-center justify-between gap-4">
-        <Brand />
-        <form action={signOut}>
-          <button className="btn-outline">Sign out</button>
-        </form>
-      </header>
-      <main>
-        <section className="my-8 rounded-3xl bg-gradient-to-br from-blush to-cream px-6 py-10">
-          <h1 className="text-3xl font-semibold text-plum">
-            Welcome{profile ? `, ${profile.display_name}` : ""}
-          </h1>
-          <p className="mt-2 break-words text-muted">Signed in as {email}</p>
-          {(error || !profile) && (
-            <p role="alert" className="mt-2 text-red-700">Your profile could not be loaded.</p>
-          )}
+    <>
+      <p className="tag">{today.format(new Date())}</p>
+      <h1>Welcome{profile.displayName ? `, ${profile.displayName}` : ""}</h1>
+      <div className="mt-6 grid gap-8 md:grid-cols-[1.4fr_1fr]">
+        <section>
+          <h2>Your books</h2>
+          <ul className="mt-4 flex flex-wrap gap-5">
+            <Book href="/diary" title="My Diary" note="Only you" tone="bg-plum" />
+            {spaces.map((space, index) => (
+              <Book
+                key={space.id}
+                href={`/spaces/${space.id}`}
+                title={space.name}
+                note={space.mine ? "Created by you" : "Shared with you"}
+                tone={SPINES[index % SPINES.length]}
+              />
+            ))}
+          </ul>
+          <p className="mt-4"><Link href="/people" className="link">Create a space or invite someone</Link></p>
         </section>
-        <Link href="/diary" className="card mb-4 block transition-colors hover:border-rose">
-          <h2 className="text-xl font-semibold text-plum">Open My Diary</h2>
-          <p className="mt-1 text-sm text-muted">Write something only you can see.</p>
-        </Link>
-        <FeatureCards omit="My Diary" />
-      </main>
-    </div>
+        <section>
+          <h2>Invitations</h2>
+          {pending.length === 0 && <p className="mt-2 text-muted">Nothing waiting for you.</p>}
+          {pending.map((invitation) => (
+            <ReceivedInvitation key={invitation.id} invitation={invitation} />
+          ))}
+        </section>
+      </div>
+    </>
   );
 }

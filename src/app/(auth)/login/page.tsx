@@ -6,7 +6,7 @@ import { googleAuthEnabled, passwordResetEnabled } from "@/lib/env";
 export default function LoginPage() {
   return (
     <>
-      <h1 className="text-2xl font-semibold text-plum">Sign in to Dearly</h1>
+      <h1 className="text-plum-dark">Welcome back</h1>
       <AuthForm
         action={signIn}
         submitLabel="Sign in"

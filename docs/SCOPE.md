@@ -31,12 +31,12 @@ Notes: ACD-08 (Understanding Cards deleted with the account) is later only becau
 | DRY-04 | Titles, dates, timestamps | TESTED |
 | DRY-07 | Image attachments | NOT STARTED |
 | DRY-13 | Private and explicitly shared states, clear before saving or sharing | IN PROGRESS |
-| SPC-01 | Create shared space | NOT STARTED |
-| SPC-02 | Invite, accept, decline | NOT STARTED |
-| SPC-03 | Remove members and manage membership | NOT STARTED |
+| SPC-01 | Create shared space | IMPLEMENTED |
+| SPC-02 | Invite, accept, decline | IMPLEMENTED |
+| SPC-03 | Remove members and manage membership | IMPLEMENTED |
 | SPC-04 | Shared timeline and entries | NOT STARTED |
 | SPC-05 | Shared images and attachments | NOT STARTED |
-| SPC-10 | Membership permissions; membership never exposes a private diary | NOT STARTED |
+| SPC-10 | Membership permissions; membership never exposes a private diary | IN PROGRESS |
 | BTW-01 | Collaborative journaling with individual contributions | NOT STARTED |
 | FND-01 | Natural-language questions over authorised scope | NOT STARTED |
 | FND-02 | Semantic search with metadata filtering | NOT STARTED |
@@ -139,8 +139,8 @@ Notes: ACD-08 (Understanding Cards deleted with the account) is later only becau
 | BOOK-07 | Saved book history that can be revisited | NOT STARTED |
 | BOOK-09 | Optimised for two people; more participants possible later | NOT STARTED |
 | BOOK-10 | Removed members stop receiving live writing | NOT STARTED |
-| PPL-01 | Add or invite friends and family | NOT STARTED |
-| PPL-02 | Several shared spaces and diaries, each with own members, content, memory index and permissions | NOT STARTED |
+| PPL-01 | Add or invite friends and family | IMPLEMENTED |
+| PPL-02 | Several shared spaces and diaries, each with own members, content, memory index and permissions | IN PROGRESS |
 | RET-01 | Distinguish personal memories, shared memories and explicit copies | NOT STARTED |
 | RET-02 | Evidence from entries, book pages, photos and descriptions, dates, transcripts, people and places | NOT STARTED |
 | RET-03 | Time and order questions: last year, first, last birthday, a given month | NOT STARTED |
@@ -153,18 +153,18 @@ Notes: ACD-08 (Understanding Cards deleted with the account) is later only becau
 | BOOK-14 | Live updates are durably saved; refresh or reconnect loses no saved writing | NOT STARTED |
 | RET-06 | Add to memories is explicit and reversible; removal excludes content from retrieval | NOT STARTED |
 | UX-07 | Keepsake design: ivory paper, muted plum, dusty rose, serif, texture, two-page layout | IN PROGRESS |
-| PPL-03 | Every user has a unique, validated username | NOT STARTED |
-| PPL-04 | Search by username shows only appropriate profile information; no private data | NOT STARTED |
-| PPL-05 | Send a shared-space invitation; only authorised members | NOT STARTED |
-| PPL-06 | Recipient sees pending invitations in Dearly and can accept or decline | NOT STARTED |
-| PPL-07 | Membership only after server-validated acceptance; then book access by permission | NOT STARTED |
-| PPL-08 | View pending, accepted and declined invitations | NOT STARTED |
-| PPL-09 | No duplicate or self invitations | NOT STARTED |
-| PPL-10 | Expired, revoked and accepted invitations handled; RLS and tests | NOT STARTED |
+| PPL-03 | Every user has a unique, validated username | IMPLEMENTED |
+| PPL-04 | Search by username shows only appropriate profile information; no private data | IMPLEMENTED |
+| PPL-05 | Send a shared-space invitation; only authorised members | IMPLEMENTED |
+| PPL-06 | Recipient sees pending invitations in Dearly and can accept or decline | IMPLEMENTED |
+| PPL-07 | Membership only after server-validated acceptance; then book access by permission | IMPLEMENTED |
+| PPL-08 | View pending, accepted and declined invitations | IMPLEMENTED |
+| PPL-09 | No duplicate or self invitations | IMPLEMENTED |
+| PPL-10 | Expired, revoked and accepted invitations handled; RLS and tests | IMPLEMENTED |
 | UX-08 | Proper redesign across authentication, home, My Diary, Our Diary, People and companion, per UI_DIRECTION | IN PROGRESS |
 | UX-09 | Avoid template dashboards, excess rounded cards, random gradients, needless decoration, inconsistency and dead buttons | NOT STARTED |
-| PPL-11 | Only the space creator invites in the MVP | NOT STARTED |
-| PPL-13 | Creator explicitly chooses history access before sending; default none; clearly stated | NOT STARTED |
+| PPL-11 | Only the space creator invites in the MVP | IMPLEMENTED |
+| PPL-13 | Creator explicitly chooses history access before sending; default none; clearly stated | IMPLEMENTED |
 | BOOK-15 | Participants see shared history with authorship and revision records, within their access | NOT STARTED |
 | RET-07 | Retrieval honours history access | NOT STARTED |
 | RET-08 | Editing a remembered page requires the author to update memory permission | NOT STARTED |

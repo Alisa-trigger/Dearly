@@ -8,11 +8,12 @@ describe("auth input validation", () => {
   });
 
   it("rejects bad registration input", () => {
-    const good = { displayName: "Ada", email: "ada@example.com", password: "long-enough" };
+    const good = { username: "ada_l", displayName: "Ada", email: "ada@example.com", password: "long-enough" };
     expect(registerSchema.safeParse(good).success).toBe(true);
     expect(registerSchema.safeParse({ ...good, displayName: "  " }).success).toBe(false);
     expect(registerSchema.safeParse({ ...good, email: "nope" }).success).toBe(false);
     expect(registerSchema.safeParse({ ...good, password: "short" }).success).toBe(false);
+    expect(registerSchema.safeParse({ ...good, username: "a b" }).success).toBe(false);
   });
 
   it("requires matching passwords", () => {

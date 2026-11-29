@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { username } from "@/features/people/schemas";
 
 const email = z.string().trim().toLowerCase().pipe(z.email("Enter a valid email address."));
 const newPassword = z
@@ -12,6 +13,7 @@ export const loginSchema = z.object({
 });
 
 export const registerSchema = z.object({
+  username,
   displayName: z.string().trim().min(1, "Enter your name.").max(80, "Name is too long."),
   email,
   password: newPassword,

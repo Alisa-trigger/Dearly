@@ -21,9 +21,9 @@ export function createBrowser() {
   const decode = (value: string) => value.replaceAll("&quot;", '"').replaceAll("&amp;", "&");
 
   /** Posts a page's first form the way a browser without JavaScript would. */
-  async function submit(path: string, fields: Record<string, string>) {
+  async function submit(path: string, fields: Record<string, string>, marker = "") {
     const html = await (await request(path)).text();
-    const form = html.match(/<form[\s\S]*?<\/form>/)?.[0];
+    const form = html.match(/<form[\s\S]*?<\/form>/g)?.find((candidate) => candidate.includes(marker));
     if (!form) throw new Error(`No form on ${path}`);
     const body = new FormData();
     for (const [input] of form.matchAll(/<input type="hidden"[^>]*>/g)) {

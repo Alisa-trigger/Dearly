@@ -47,7 +47,11 @@ export async function signUp(_state: AuthState, formData: FormData): Promise<Aut
   });
   if (error) return { error: authErrorMessage(error.code) };
   // A session here means email confirmation is switched off (demo setting).
-  if (data.session) redirect("/dashboard");
+  if (data.session) {
+    // If the name is taken, the app asks for another one on the next page.
+    await supabase.rpc("set_username", { p_username: input.data.username });
+    redirect("/dashboard");
+  }
 
   // With confirmation on, Supabase does not reveal whether the address is registered.
   return { message: "Check your email for a link to confirm your account." };

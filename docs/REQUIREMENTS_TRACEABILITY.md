@@ -96,16 +96,16 @@ A feature is done only when its UI and backend work, data persists, permissions 
 
 | ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
 |---|---|---|---|---|---|---|---|---|
-| SPC-01 | 4.4 | Create shared space | P0 | Creator is owner | NOT STARTED | | | AUTH-10 |
-| SPC-02 | 4.4 | Invite, accept, decline | P0 | Only invitee can accept | NOT STARTED | | | |
-| SPC-03 | 4.4 | Remove members and manage membership | P0 | Removed member loses access | NOT STARTED | | | |
+| SPC-01 | 4.4 | Create shared space | P0 | Creator is owner | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests, 2026-11-29 | Migration not applied; no live test |
+| SPC-02 | 4.4 | Invite, accept, decline | P0 | Only invitee can accept | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests, 2026-11-29 | Migration not applied; no live test |
+| SPC-03 | 4.4 | Remove members and manage membership | P0 | Removed member loses access | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests, 2026-11-29 | Migration not applied; no live test |
 | SPC-04 | 4.4 | Shared timeline and entries | P0 | Members only | NOT STARTED | | | |
 | SPC-05 | 4.4 | Shared images and attachments | P1 | Members only | NOT STARTED | | | SEC-06 |
 | SPC-06 | 4.4 | Comments or reactions | P2 | Members only | NOT STARTED | | | |
 | SPC-07 | 4.4 | Shared prompts and activities | P2 | Visible to members | NOT STARTED | | | RIT-01 |
 | SPC-08 | 4.4 | Shared memory search | P1 | Scoped to space | NOT STARTED | | | FND-01 |
 | SPC-09 | 4.4 | Space settings | P1 | Permissioned changes | NOT STARTED | | | |
-| SPC-10 | 4.4 | Membership permissions; membership never exposes a private diary | P0 | RLS tests pass | NOT STARTED | migrations | | |
+| SPC-10 | 4.4 | Membership permissions; membership never exposes a private diary | P0 | RLS tests pass | IN PROGRESS | supabase/migrations/20261129020000, src/features/people | Local Postgres tests, 2026-11-29 | Membership only so far |
 
 ## Between Us and Unsaid Things
 
@@ -249,7 +249,7 @@ A feature is done only when its UI and backend work, data persists, permissions 
 | API-02 | 11 | Server-side privileged operations; validated schemas; consistent errors and status codes; documented contracts | P0 | Contracts match code | IN PROGRESS | API_CONTRACTS | | |
 | UX-01 | 12 | Implement owner's designs faithfully; no independent redesign or new identity | P1 | Owner approves | IN PROGRESS | src/app/globals.css | | Interim palette proposed at owner's request; owner designs still to come |
 | UX-02 | 12 | Responsive and mobile layouts | P1 | Phone and desktop checked | IN PROGRESS | src/app/diary | | Phone width not visually checked |
-| UX-03 | 12 | Reusable components, design tokens, clear navigation | P1 | Review | IN PROGRESS | src/components | Screenshots of home and register | More screens to build |
+| UX-03 | 12 | Reusable components, design tokens, clear navigation | P1 | Review | IN PROGRESS | src/components | Shared navigation and tokens | |
 | UX-04 | 12 | Loading, empty, error, success states and form validation | P1 | Each screen | IN PROGRESS | src/app/diary | App flow | Redesign pending |
 | UX-05 | 12 | Accessibility, sensible animation, performance | P1 | Keyboard and contrast checks | NOT STARTED | | | |
 | UX-06 | 12 | No dead buttons or mock data posing as real; label incomplete features | P0 | Audit | NOT STARTED | | | |
@@ -369,8 +369,8 @@ Design: [SHARED_BOOK_AND_MEMORY.md](SHARED_BOOK_AND_MEMORY.md). Earlier rows rem
 | BOOK-09 | A | Optimised for two people; more participants possible later | P1 | Schema has no two-person limit | NOT STARTED | | | |
 | BOOK-10 | A | Removed members stop receiving live writing | P0 | Removal during a live session | NOT STARTED | | | |
 | MED-01 | A | Videos in private and shared memories | P2 | Private upload and playback | NOT STARTED | | | Storage limits |
-| PPL-01 | A | Add or invite friends and family | P0 | Invitation by username accepted by the intended person; link invites later | NOT STARTED | | | SPC-02 |
-| PPL-02 | A | Several shared spaces and diaries, each with own members, content, memory index and permissions | P0 | No cross-space access | NOT STARTED | | | |
+| PPL-01 | A | Add or invite friends and family | P0 | Invitation by username accepted by the intended person; link invites later | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests, 2026-11-29 | Migration not applied; no live test |
+| PPL-02 | A | Several shared spaces and diaries, each with own members, content, memory index and permissions | P0 | No cross-space access | IN PROGRESS | supabase/migrations/20261129020000, src/features/people | Local Postgres tests, 2026-11-29 | Spaces and members; books and memory not built |
 | RET-01 | A | Distinguish personal memories, shared memories and explicit copies | P0 | Separate scope and source | NOT STARTED | | | |
 | RET-02 | A | Evidence from entries, book pages, photos and descriptions, dates, transcripts, people and places | P0 | Each source type retrievable | NOT STARTED | | | |
 | RET-03 | A | Time and order questions: last year, first, last birthday, a given month | P0 | Example questions pass | NOT STARTED | | | |
@@ -387,7 +387,7 @@ Design: [SHARED_BOOK_AND_MEMORY.md](SHARED_BOOK_AND_MEMORY.md). Earlier rows rem
 | BOOK-13 | A | Pause live sharing; drafts safe; both see paused state | P0 | Nothing delivered while paused; draft survives reload | NOT STARTED | | | |
 | BOOK-14 | A | Live updates are durably saved; refresh or reconnect loses no saved writing | P0 | Kill and reload tests | NOT STARTED | | | |
 | RET-06 | A | Add to memories is explicit and reversible; removal excludes content from retrieval | P0 | Revoked content never returned | NOT STARTED | | | |
-| UX-07 | A | Keepsake design: ivory paper, muted plum, dusty rose, serif, texture, two-page layout | P0 | Owner approves | IN PROGRESS | docs/design | Owner: likes the mock-up for now, 2026-11-29 | Not implemented in the app |
+| UX-07 | A | Keepsake design: ivory paper, muted plum, dusty rose, serif, texture, two-page layout | P0 | Owner approves | IN PROGRESS | src/app | Screens built from the mock-up | Book screen not built |
 
 ## Username invitations and redesign (decision 25)
 
@@ -395,15 +395,15 @@ Designs: [USERNAME_INVITATIONS.md](USERNAME_INVITATIONS.md), [UI_DIRECTION.md](U
 
 | ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
 |---|---|---|---|---|---|---|---|---|
-| PPL-03 | A | Every user has a unique, validated username | P0 | INV-T1 | NOT STARTED | | | Design approval |
-| PPL-04 | A | Search by username shows only appropriate profile information; no private data | P0 | INV-T2, T3 | NOT STARTED | | | Design approval |
-| PPL-05 | A | Send a shared-space invitation; only authorised members | P0 | INV-T5 | NOT STARTED | | | Design approval |
-| PPL-06 | A | Recipient sees pending invitations in Dearly and can accept or decline | P0 | INV-T7 | NOT STARTED | | | Design approval |
-| PPL-07 | A | Membership only after server-validated acceptance; then book access by permission | P0 | INV-T6, T8 | NOT STARTED | | | Design approval |
-| PPL-08 | A | View pending, accepted and declined invitations | P0 | Lists match database | NOT STARTED | | | Design approval |
-| PPL-09 | A | No duplicate or self invitations | P0 | INV-T4 | NOT STARTED | | | Design approval |
-| PPL-10 | A | Expired, revoked and accepted invitations handled; RLS and tests | P0 | INV-T9 to T12 | NOT STARTED | | | Design approval |
-| UX-08 | A | Proper redesign across authentication, home, My Diary, Our Diary, People and companion, per UI_DIRECTION | P0 | Owner approves; responsive | IN PROGRESS | docs/design | Mock-up approved for now | Not implemented in the app |
+| PPL-03 | A | Every user has a unique, validated username | P0 | INV-T1 | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests, 2026-11-29 | Migration not applied; no live test |
+| PPL-04 | A | Search by username shows only appropriate profile information; no private data | P0 | INV-T2, T3 | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests, 2026-11-29 | Migration not applied; no live test |
+| PPL-05 | A | Send a shared-space invitation; only authorised members | P0 | INV-T5 | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests, 2026-11-29 | Migration not applied; no live test |
+| PPL-06 | A | Recipient sees pending invitations in Dearly and can accept or decline | P0 | INV-T7 | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests, 2026-11-29 | Migration not applied; no live test |
+| PPL-07 | A | Membership only after server-validated acceptance; then book access by permission | P0 | INV-T6, T8 | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests, 2026-11-29 | Migration not applied; no live test |
+| PPL-08 | A | View pending, accepted and declined invitations | P0 | Lists match database | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests, 2026-11-29 | Migration not applied; no live test |
+| PPL-09 | A | No duplicate or self invitations | P0 | INV-T4 | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests, 2026-11-29 | Migration not applied; no live test |
+| PPL-10 | A | Expired, revoked and accepted invitations handled; RLS and tests | P0 | INV-T9 to T12 | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests, 2026-11-29 | Migration not applied; no live test |
+| UX-08 | A | Proper redesign across authentication, home, My Diary, Our Diary, People and companion, per UI_DIRECTION | P0 | Owner approves; responsive | IN PROGRESS | src/app | Auth, home, diary, People, space pages | Our Diary and companion not built |
 | UX-09 | A | Avoid template dashboards, excess rounded cards, random gradients, needless decoration, inconsistency and dead buttons | P0 | Design review | NOT STARTED | | | Design approval |
 
 
@@ -411,9 +411,9 @@ Designs: [USERNAME_INVITATIONS.md](USERNAME_INVITATIONS.md), [UI_DIRECTION.md](U
 
 | ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
 |---|---|---|---|---|---|---|---|---|
-| PPL-11 | A | Only the space creator invites in the MVP | P0 | INV-T5 | NOT STARTED | | | |
+| PPL-11 | A | Only the space creator invites in the MVP | P0 | INV-T5 | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests, 2026-11-29 | Migration not applied; no live test |
 | PPL-12 | A | Configurable member invitation permissions | P2 | Creator can allow members | NOT STARTED | | | |
-| PPL-13 | A | Creator explicitly chooses history access before sending; default none; clearly stated | P0 | HIS-T1 to T4 | NOT STARTED | | | |
+| PPL-13 | A | Creator explicitly chooses history access before sending; default none; clearly stated | P0 | HIS-T1 to T4 | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests, 2026-11-29 | Migration not applied; no live test |
 | BOOK-15 | A | Participants see shared history with authorship and revision records, within their access | P0 | HIS-T5 | NOT STARTED | | | |
 | RET-07 | A | Retrieval honours history access | P0 | HIS-T6 | NOT STARTED | | | |
 | RET-08 | A | Editing a remembered page requires the author to update memory permission | P0 | Old and new text not retrievable until updated | NOT STARTED | | | |

@@ -21,7 +21,7 @@ export function EntryForm({ entry }: EntryFormProps) {
   }, []);
 
   return (
-    <form action={formAction} className="card mt-4 flex flex-col gap-4">
+    <form action={formAction} className="sheet mt-4 flex flex-col gap-4">
       {entry && <input type="hidden" name="id" value={entry.id} />}
       <label className="flex flex-col gap-1">
         <span className="text-sm font-medium">Title (optional)</span>
@@ -54,7 +54,7 @@ export function EntryForm({ entry }: EntryFormProps) {
       <div className="flex flex-wrap items-center gap-4">
         <button className="btn" disabled={pending}>{pending ? "Saving..." : "Save privately"}</button>
         <Link href={entry ? `/diary/${entry.id}` : "/diary"} className="link">Cancel</Link>
-        <span className="badge">Private: only you can see this</span>
+        <span className="tag">Private: only you can see this</span>
       </div>
     </form>
   );

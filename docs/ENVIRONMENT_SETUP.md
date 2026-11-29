@@ -23,6 +23,10 @@ The database password is typed into the terminal when applying migrations and is
 
 In Supabase, open SQL Editor, paste the whole of `supabase/migrations/20261129000000_profiles.sql`, and run it once. Then run `pnpm test:rls`. The test creates two disposable users in the project and deletes them.
 
+## Spaces and invitations migration
+
+After the diary migration, run `supabase/migrations/20261129020000_spaces_and_invitations.sql` once in the SQL Editor, then `pnpm test:rls`.
+
 ## Authentication for the hackathon (Supabase Free plan)
 
 Email and password only. No custom SMTP and no custom email templates.

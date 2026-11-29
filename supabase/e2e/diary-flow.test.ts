@@ -21,6 +21,12 @@ async function signIn(browser: ReturnType<typeof createBrowser>) {
   const created = await admin.auth.admin.createUser({ email, password, email_confirm: true });
   if (created.error) throw created.error;
   ids.push(created.data.user.id);
+  // Give the account a username, when the database supports it, so no prompt appears.
+  const client = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  await client.auth.signInWithPassword({ email, password });
+  await client.rpc("set_username", { p_username: `e2e_${randomUUID().slice(0, 8)}` });
   await browser.submit("/login", { email, password });
 }
 
@@ -38,7 +44,7 @@ const fields = { title: "Monal evening", body_text: "It was raining.", entry_dat
 describe("diary through the app", () => {
   it("shows an empty state, then saves an entry", async () => {
     expect(await (await alice.request("/diary")).text()).toContain("Your first page is waiting");
-    const saved = await alice.submit("/diary/new", fields);
+    const saved = await alice.submit("/diary/new", fields, "Save privately");
     const location = saved.headers.get("location") ?? "";
     expect(location).toMatch(/\/diary\/[0-9a-f-]{36}\?saved=1/);
     path = new URL(location, "http://localhost").pathname;
@@ -48,7 +54,7 @@ describe("diary through the app", () => {
   });
 
   it("edits the entry", async () => {
-    await alice.submit(`${path}/edit`, { ...fields, title: "Edited title" });
+    await alice.submit(`${path}/edit`, { ...fields, title: "Edited title" }, "Save privately");
     expect(await (await alice.request("/diary")).text()).toContain("Edited title");
   });
 
@@ -62,7 +68,7 @@ describe("diary through the app", () => {
   });
 
   it("deletes the entry", async () => {
-    const response = await alice.submit(path, {});
+    const response = await alice.submit(path, {}, "Yes, delete it");
     expect(response.headers.get("location")).toContain("/diary?deleted=1");
     expect(await (await alice.request("/diary")).text()).not.toContain("Edited title");
   });

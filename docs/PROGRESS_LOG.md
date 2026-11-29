@@ -184,3 +184,10 @@ Run locally: `pnpm install`, then `pnpm dev`; `pnpm check` before committing.
 - Files: `MVP_PLAN.md`, `SCOPE.md`, mock-up and screenshots, invitation and book designs, traceability, decision log.
 - Owner: likes the mock-up for now.
 - Not done: no app screens changed; no migrations or infrastructure changes.
+
+### 18. Step 1: redesign, usernames, spaces, invitations (2026-11-29)
+
+- Files: design tokens, navigation and screens; `src/features/people/`; `/people`, `/spaces/[id]`, `/welcome/username`; migration `20261129020000`; local and flow tests.
+- Verified: typecheck, lint, 51 tests (13 on local Postgres for the new migration), build; `test:auth` 10/10 against the project.
+- Not verified: the new migration on the project; invitation screens end to end; simultaneous requests.
+- Migration not applied. The live book is not started.

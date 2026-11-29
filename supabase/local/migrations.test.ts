@@ -5,22 +5,12 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { STAND_IN } from "./stand-in";
 
 const A = "00000000-0000-4000-8000-00000000000a";
 const B = "00000000-0000-4000-8000-00000000000b";
 const db = new PGlite();
 
-const STAND_IN = `
-  create role anon; create role authenticated; create role service_role bypassrls;
-  create schema auth;
-  create table auth.users (id uuid primary key, raw_user_meta_data jsonb default '{}');
-  create function auth.uid() returns uuid language sql stable
-    as $f$ select nullif(current_setting('test.uid', true), '')::uuid $f$;
-  grant usage on schema auth, public to anon, authenticated, service_role;
-  grant execute on function auth.uid() to anon, authenticated, service_role;
-  -- Supabase grants broad table rights by default; the migrations must revoke them.
-  alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-`;
 
 async function as(user: string | null, sql: string) {
   await db.exec(`reset role; select set_config('test.uid', '${user ?? ""}', false); set role ${user ? "authenticated" : "anon"};`);

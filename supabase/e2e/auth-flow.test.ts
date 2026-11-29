@@ -32,7 +32,7 @@ describe("authentication through the app", () => {
   });
 
   it("registers and opens a session with a profile", async () => {
-    const response = await submit("/register", { displayName: "E2E Person", email, password });
+    const response = await submit("/register", { username: `e2e_${randomUUID().slice(0, 8)}`, displayName: "E2E Person", email, password });
     expect(response.headers.get("location")).toContain("/dashboard");
     const dashboard = await request("/dashboard");
     expect(dashboard.status).toBe(200);
@@ -45,7 +45,7 @@ describe("authentication through the app", () => {
   });
 
   it("logs out and blocks the dashboard", async () => {
-    await submit("/dashboard", {});
+    await submit("/dashboard", {}, "Sign out");
     expect((await request("/dashboard")).status).toBe(307);
   });
 

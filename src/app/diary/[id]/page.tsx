@@ -17,19 +17,19 @@ export default async function EntryPage({
 
   return (
     <>
-      {saved && <p role="status" className="mb-4 rounded-xl bg-blush px-3 py-2">Saved.</p>}
+      {saved && <p role="status" className="mb-4 notice">Saved.</p>}
       {failed && <p role="alert" className="mb-4 text-red-700">The entry could not be deleted. Try again.</p>}
-      <article className="card">
+      <article className="sheet">
         <p className="text-sm text-muted">
           {formatEntryDate(entry.entry_date)}
           {entry.mood && ` · ${entry.mood}`}
         </p>
         <h1 className="mt-1 text-3xl font-semibold break-words text-plum">{entry.title ?? "Untitled"}</h1>
-        <p className="mt-4 break-words whitespace-pre-wrap">{entry.body_text}</p>
+        <p className="ruled mt-4 font-display text-xl break-words whitespace-pre-wrap">{entry.body_text}</p>
         {entry.tags.length > 0 && (
           <p className="mt-4 flex flex-wrap gap-2">
             {entry.tags.map((tag) => (
-              <span key={tag} className="badge">{tag}</span>
+              <span key={tag} className="tag">{tag}</span>
             ))}
           </p>
         )}
@@ -38,7 +38,7 @@ export default async function EntryPage({
         <Link href={`/diary/${entry.id}/edit`} className="btn">Edit</Link>
         <details>
           <summary className="btn-outline list-none">Delete</summary>
-          <form action={deleteEntry} className="card mt-3">
+          <form action={deleteEntry} className="sheet mt-3">
             <input type="hidden" name="id" value={entry.id} />
             <p className="mb-3">Delete this entry for good? This cannot be undone.</p>
             <button className="btn">Yes, delete it</button>

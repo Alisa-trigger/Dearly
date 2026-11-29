@@ -1,27 +1,37 @@
 import Link from "next/link";
 import { Brand } from "@/components/brand";
-import { FeatureCards } from "@/components/feature-cards";
+
+const AREAS = [
+  { title: "My Diary", text: "A private journal that only you can read.", state: "Available" },
+  { title: "Our Diary", text: "An open book where two people write side by side.", state: "Being built" },
+  { title: "Our Memories", text: "Ask about a moment and see where it was written.", state: "Being built" },
+];
 
 export default function HomePage() {
   return (
-    <div className="mx-auto max-w-4xl px-4 py-6">
+    <div className="mx-auto max-w-[1040px] px-4 py-6">
       <header className="flex items-center justify-between">
         <Brand />
         <Link href="/login" className="link">Sign in</Link>
       </header>
-      <main>
-        <section className="my-10 rounded-3xl bg-gradient-to-br from-blush to-cream px-6 py-14 text-center">
-          <h1 className="text-4xl font-semibold text-plum sm:text-5xl">More than a diary.</h1>
-          <p className="mt-3 font-display text-xl text-rose">A little world between people.</p>
-          <p className="mx-auto mt-4 max-w-md text-muted">
-            Write, remember and stay close to the people who matter.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/register" className="btn">Create an account</Link>
-            <Link href="/login" className="btn-outline">I have an account</Link>
+      <main className="mt-10 grid gap-10 md:grid-cols-[1fr_1fr]">
+        <section className="bg-plum px-8 py-14 text-ivory shadow-[inset_14px_0_0_#0002]">
+          <h1 className="text-5xl text-ivory">More than a diary.</h1>
+          <p className="mt-3 font-display text-2xl text-blush italic">A little world between people.</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/register" className="btn bg-paper text-plum hover:bg-blush">Create an account</Link>
+            <Link href="/login" className="btn border border-blush bg-transparent">I have an account</Link>
           </div>
         </section>
-        <FeatureCards />
+        <ul>
+          {AREAS.map((area) => (
+            <li key={area.title} className="border-b border-line py-5">
+              <p className="tag">{area.state}</p>
+              <h2 className="mt-1">{area.title}</h2>
+              <p className="text-muted">{area.text}</p>
+            </li>
+          ))}
+        </ul>
       </main>
     </div>
   );

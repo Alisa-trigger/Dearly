@@ -4,7 +4,9 @@ import { isGuestOnlyPath, isProtectedPath } from "./paths";
 describe("route rules", () => {
   it("protects dashboard and account pages", () => {
     expect(isProtectedPath("/dashboard")).toBe(true);
-    expect(isProtectedPath("/diary/new")).toBe(true);
+    for (const path of ["/diary/new", "/people", "/spaces/x", "/welcome/username"]) {
+      expect(isProtectedPath(path)).toBe(true);
+    }
     expect(isProtectedPath("/account/update-password")).toBe(true);
   });
 
