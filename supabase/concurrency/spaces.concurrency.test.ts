@@ -59,7 +59,8 @@ beforeAll(async () => {
     port,
     user: "postgres",
     password: "local-only",
-    persistent: false,
+    // The folder is removed below; the library's own removal fails on locked files.
+    persistent: true,
     initdbFlags: ["--encoding=UTF8", "--locale=C"],
     onLog: () => {},
   });
@@ -76,7 +77,11 @@ beforeAll(async () => {
 afterAll(async () => {
   await Promise.allSettled(open.map((client) => client.end()));
   await server?.stop();
-  rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
+  try {
+    rmSync(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });
+  } catch {
+    // Windows may keep the files locked briefly; a leftover temporary folder is harmless.
+  }
 }, 60000);
 
 let next = 0;
@@ -173,6 +178,20 @@ describe("simultaneous requests (real Postgres)", () => {
     await Promise.all(clients.map((client) => call(client, "public.create_spread($1, '2026-11-29')", [space])));
     const { rows } = await admin.query("select position from public.book_spreads where space_id = $1 order by position", [space]);
     expect(rows.map((r) => r.position)).toEqual([1, 2, 3, 4, 5, 6]);
+  });
+
+  it("40 simultaneous upload reservations give exactly 20", async () => {
+    const user = await newUser();
+    const setup = await connect(user);
+    await call(setup, "public.set_username('uploader')");
+    const space = await call(setup, "public.create_space('Files')");
+    const spread = await call(setup, "public.create_spread($1, '2026-11-29')", [space]);
+    const page = await call(setup, "public.open_page($1)", [spread]);
+    const clients = await Promise.all(Array.from({ length: 40 }, () => connect(user)));
+    const results = await Promise.allSettled(clients.map((c) => call(c, "public.reserve_page_upload($1, 'image/jpeg', 10)", [page])));
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(20);
+    const { rows } = await admin.query("select count(*)::int n from public.page_media where page_id = $1", [page]);
+    expect(rows).toEqual([{ n: 20 }]);
   });
 });
 

@@ -15,6 +15,8 @@ const publishable = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
 const admin = createClient(url, process.env.SUPABASE_SECRET_KEY!, options);
 const applied = !(await admin.from("books").select("id").limit(1)).error;
 const fixed = !(await admin.from("media_deletions").select("path").limit(1)).error;
+// True once 20261130020000 is applied: browsers can no longer upload directly.
+const hardened = (await admin.rpc("queue_orphan_media", { p_older_than: "100 years" })).error === null;
 
 type Person = { id: string; name: string; client: SupabaseClient; email: string; password: string; heard: string[] };
 const people: Person[] = [];
@@ -167,7 +169,7 @@ describe.skipIf(!applied)("Our Diary (live)", () => {
     expect(await memories(zain)).toEqual([]);
   });
 
-  it("files: only the author uploads to their folder; members read; outsiders get nothing", async () => {
+  it.skipIf(hardened)("files: only the author uploads to their folder; members read; outsiders get nothing", async () => {
     const path = `${space}/${amnaPage}/photo.jpg`;
     const image = new Blob([new Uint8Array([255, 216, 255, 224, 1, 2, 3])], { type: "image/jpeg" });
     const upload = (who: Person, name: string) => who.client.storage.from("book-media").upload(name, image, { contentType: "image/jpeg" });

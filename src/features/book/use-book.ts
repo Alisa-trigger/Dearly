@@ -299,6 +299,12 @@ export function useBook(input: { spaceId: string; userId: string; me: string; in
     clearTimeout(saveTimer.current);
     const sync = syncFor(pageId);
     for (let attempt = 0; attempt < 3; attempt++) {
+      // Merge whatever draft is stored (perhaps from another device) before publishing.
+      const draft = await supabase.from("page_drafts").select("yjs_state").eq("page_id", pageId).maybeSingle();
+      if (draft.error) break;
+      if (draft.data?.yjs_state) sync.recover(fromHex(draft.data.yjs_state as string));
+      const kept = await supabase.rpc("save_draft", { p_page: pageId, p_state: toBase64(sync.snapshot()), p_body: sync.value });
+      if (kept.error || kept.data !== "ok") break;
       const sent = sync.pending();
       // Content is always sent, so a draft is never dropped without being published.
       const { data, error } = await supabase.rpc("resume_page", { p_page: pageId, p_update: toBase64(sent.update), p_body: sent.body, p_base_version: sync.version });
@@ -312,6 +318,7 @@ export function useBook(input: { spaceId: string; userId: string; me: string; in
         setPages((current) => current.map((p) => (p.mine ? { ...p, paused: false } : p)));
         return;
       }
+      if (result.status === "draft_unpublished") continue;
       if (result.status !== "stale") break;
       sync.receive(await fetchRemote(pageId, sync.version));
     }

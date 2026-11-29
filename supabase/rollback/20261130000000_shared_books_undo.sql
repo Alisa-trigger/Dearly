@@ -31,6 +31,11 @@ drop trigger if exists book_pages_queue_files on public.book_pages;
 drop function if exists private.queue_media_deletion(), private.queue_page_files(), private.media_upload_allowed(text);
 drop table if exists public.media_deletions;
 
+-- Objects added by 20261130020000_book_media_hardening.sql, if applied.
+drop trigger if exists book_pages_queue_on_delete on public.book_pages;
+drop function if exists private.queue_deleted_page_files(), public.reserve_page_upload(uuid, text, bigint, text),
+  public.queue_orphan_media(interval);
+
 -- Functions that use the page type go before the table.
 drop function if exists private.writable_page(uuid), private.keep_revision(public.book_pages);
 

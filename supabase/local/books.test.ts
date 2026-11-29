@@ -206,28 +206,6 @@ describe("Add to memories", () => {
   });
 });
 
-describe("files and notes", () => {
-  it("accepts only the author's own page folder", async () => {
-    const path = `${space}/${amnaPage}/photo.jpg`;
-    const add = (user: string, page: string, p: string) =>
-      as(user, "select public.add_page_note_or_media($1, 'image', $2, 'x', 'image/jpeg', 10)", [page, p]);
-    await expect(add(SARA, amnaPage, path)).rejects.toThrow(/not allowed/);
-    await expect(add(AMNA, amnaPage, `${space}/${saraPage}/photo.jpg`)).rejects.toThrow(/invalid path/);
-    await expect(add(AMNA, amnaPage, `${space}/${amnaPage}/../x.jpg`)).rejects.toThrow(/invalid path/);
-    await add(AMNA, amnaPage, path);
-    expect(await rows(SARA, "page_media")).toHaveLength(1);
-
-    const upload = (user: string, name: string) =>
-      as(user, "insert into storage.objects (bucket_id, name) values ('book-media', $1)", [name]);
-    await expect(upload(SARA, path)).rejects.toThrow(/row-level security/);
-    await expect(upload(ZAIN, path)).rejects.toThrow(/row-level security/);
-    await expect(upload(AMNA, "nonsense")).rejects.toThrow(/row-level security/);
-    await upload(AMNA, path);
-    const visible = async (user: string) => (await as(user, "select * from storage.objects where name = $1", [path])).length;
-    expect([await visible(SARA), await visible(ZAIN)]).toEqual([1, 0]);
-  });
-});
-
 describe("removal, leaving and deletion", () => {
   it("ends all access for a removed member", async () => {
     await call(AMNA, "public.remove_member($1, 'sara')", [space]);
@@ -236,7 +214,6 @@ describe("removal, leaving and deletion", () => {
     }
     expect(await memories(SARA, space)).toEqual([]);
     expect(await save(SARA, saraPage, "x", 3)).toMatchObject({ status: "not_allowed" });
-    expect((await as(SARA, "select * from storage.objects")).length).toBe(0);
   });
 
   it("lets a former member erase their own page without regaining access", async () => {

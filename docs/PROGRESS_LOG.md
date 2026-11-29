@@ -252,3 +252,10 @@ Run locally: `pnpm install`, then `pnpm dev`; `pnpm check` before committing.
 - Verified live: two-browser book test 28/28; permissions 35 (1 skipped until the fix); app flows 15/15; real Gemini 15/15.
 - Found: Supabase's cache can re-serve a file a removed member had already downloaded; never-fetched files are refused. Media screens must serve files through the app server.
 - Not built: media upload screens, past-contribution removal screen, embeddings, reminders, voice.
+
+### 28. Corrective migration verified (2026-11-29)
+
+- `20261130010000_book_fixes.sql` applied by the owner. Live: draft kept on empty resume, rollback and version checks, paused uploads/upsert/signed link/move/copy refused, removal queues files.
+- Live defects: resume with different text discards the draft; 40 simultaneous uploads stored 22; malformed path raises an error; no worker deletes queued files; space deletion misses unrecorded files.
+- Proposed `20261130020000_book_media_hardening.sql` (NOT applied); client now merges a stored draft before resuming.
+- Not built: cleanup worker, upload through the server, book tables in the backup script.
