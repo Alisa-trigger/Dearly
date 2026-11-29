@@ -40,6 +40,16 @@ Owner A, member B, non-member C.
 
 ACD-T1 to T10, LFT-T1 to T8, LTR-T1 to T15 and OWN-T1 to T10 in [DELETION_AND_LETTERS.md](DELETION_AND_LETTERS.md). Deletion tests use disposable test accounts only.
 
+## Authentication tests
+
+| Command | Covers | State |
+|---|---|---|
+| `pnpm test` | Input validation, redirects, route rules, sign-up policy | Run |
+| `pnpm test:rls` | Profile trigger and RLS with two users | Written, not yet run |
+| `pnpm test:auth` | Register, session, logout, login, reset hidden, through the app's forms | Written, not yet run |
+
+Email verification and password reset are not tested while they are deferred.
+
 ## Order
 
 Authentication and RLS tests pass **before** diary and agent features are built on them (AUTH-10).

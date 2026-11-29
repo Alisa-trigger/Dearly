@@ -6,6 +6,8 @@ const MESSAGES: Record<string, string> = {
   over_email_send_rate_limit: "Too many emails were requested. Try again later.",
   over_request_rate_limit: "Too many attempts. Wait a moment and try again.",
   signup_disabled: "New accounts are currently disabled.",
+  user_already_exists: "Could not create the account. If you already have one, sign in.",
+  email_address_not_authorized: "Email cannot be sent to this address.",
 };
 
 /** Never show provider error text to users. */

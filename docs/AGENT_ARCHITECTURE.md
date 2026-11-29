@@ -36,7 +36,7 @@ Embed the question, call `match_memories()` as the user with filters, answer onl
 |---|---|---|
 | `@google/adk` 2.5.0 | `LlmAgent`, `FunctionTool` | TypeScript multi-agent API; Cloud Run deploy command |
 | Structured output | `outputSchema`; docs say an agent using it has no tools | So tool use and final structuring may be separate steps |
-| Node | Quickstart asks 24.13.0+ and npm 11.8+ | Upgrade this machine (24.3.0, 11.4.2) |
+| Node | Quickstart asks 24.13.0+ and npm 11.8+ | Met: 24.22.3 and 11.19.1 |
 | Model | `gemini-3.8-flash` | A real call through Vertex AI; region |
 | Embeddings | `gemini-embedding-001` | Output dimension (768 assumed) |
 | Transcription | Gemini audio input | Supported formats from browser recording |

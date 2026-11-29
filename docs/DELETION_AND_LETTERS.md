@@ -135,7 +135,9 @@ Ownership never moves without the new owner's consent.
 - A member may still accept ownership before the date, which reopens the space *(proposed)*.
 - After the date, the space, its content, files and derived data are deleted. Private diaries and received letters are unaffected.
 
-*(Proposed)* Offer period 7 days, then closure period 14 days. The departing owner's private data is deleted and sign-in blocked immediately; they do not wait for an answer. Their contributions follow their deletion choice at once, so exports never include removed content. "Permitted to read" means what that member can see at export time; former members can export only their own contributions.
+**Pending the product owner's final approval, not confirmed policy:** an offer (acceptance) period of 7 days, then a read-only closure period of 14 days.
+
+*(Proposed)* The departing owner's private data is deleted and sign-in blocked immediately; they do not wait for an answer. Their contributions follow their deletion choice at once, so exports never include removed content. "Permitted to read" means what that member can see at export time; former members can export only their own contributions.
 
 | ID | Criterion and test |
 |---|---|

@@ -40,7 +40,7 @@
 |---|---|---|---|
 | `shared_spaces` | `id`; `name`; `kind?`; `created_by`; `settings jsonb` | Active members read; owner updates and deletes | |
 | `shared_space_members` | PK (`space_id`, `user_id`); `role` (`owner`, `member`); `status` (`active`, `removed`, `left`) | Members read their space's list; only owner removes; anyone may leave; rows added only by the accept function | Cascade; index `user_id` |
-| `invitations` | `id`; `space_id`; `invited_by`; `email`; `token_hash`; `status` (`pending`, `accepted`, `declined`, `revoked`); `expires_at` | Owner and the invited email; accept through a function that checks the verified email | Cascade; unique pending per space and email |
+| `invitations` | `id`; `space_id`; `invited_by`; `email`; `token_hash`; `status` (`pending`, `accepted`, `declined`, `revoked`); `expires_at` | Owner and the invited email; accept through a function that requires the secret token (email match alone is never enough) | Cascade; unique pending per space and email |
 | `shared_entries` | `id`; `space_id`; `author_id`; `title?`; `body jsonb`; `body_text`; `entry_date`; `kind` (`memory`, `collaborative`). No column refers to a private entry | Active members read; an active-member author edits and deletes | Space cascade; index `(space_id, entry_date desc)` |
 | `shared_entry_media` | `id`; `shared_entry_id` FK; `uploaded_by`; `kind`; `storage_path` unique; `mime_type`; `size_bytes`; `transcript?` | Same as the shared entry | Cascade; its own storage object |
 | `shared_entry_provenance` | `shared_entry_id` PK/FK; `shared_by`; `source_entry_id uuid` (**no foreign key**); `shared_at`; `copied_fields text[]` | Only `shared_by`. Never other members or agents. Grants nothing | Cascade from the shared entry only |

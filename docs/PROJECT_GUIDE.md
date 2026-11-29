@@ -22,6 +22,10 @@ Foundation stage. Sign-in screens and the first migration are written but not ye
 5. AI answers about memories must come from real sources.
 6. Secrets stay out of Git and out of the browser.
 
+## Sign-in in this version
+
+Email and password through Supabase Auth. For development and the demo, email addresses are **not verified**; password reset and Google sign-in are off. See [ENVIRONMENT_SETUP.md](ENVIRONMENT_SETUP.md).
+
 ## Run it
 
 ```bash
@@ -29,6 +33,7 @@ pnpm install
 pnpm dev      # http://localhost:3000
 pnpm check    # type check, lint, unit tests, build (before committing)
 pnpm test:rls # permission tests against the Supabase project
+pnpm test:auth # real sign-up, login, logout (after pnpm build)
 ```
 
 Setup of keys and services: [ENVIRONMENT_SETUP.md](ENVIRONMENT_SETUP.md).

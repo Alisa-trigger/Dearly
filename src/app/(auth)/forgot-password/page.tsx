@@ -1,8 +1,12 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { requestPasswordReset } from "@/features/auth/actions";
 import { AuthForm } from "@/features/auth/auth-form";
+import { passwordResetEnabled } from "@/lib/env";
 
 export default function ForgotPasswordPage() {
+  if (!passwordResetEnabled) notFound();
+
   return (
     <>
       <h1 className="text-2xl font-semibold">Reset your password</h1>

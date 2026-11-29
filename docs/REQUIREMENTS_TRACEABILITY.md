@@ -48,10 +48,10 @@ A feature is done only when its UI and backend work, data persists, permissions 
 |---|---|---|---|---|---|---|---|---|
 | AUTH-01 | 4.1,A | Supabase Auth only, with the official Next.js App Router SSR integration | P0 | No other auth provider; @supabase/ssr used | IMPLEMENTED | src/lib/supabase | pnpm check, Operation 9 | |
 | AUTH-02 | 4.1,A | Email and password registration and login | P0 | Works against real project | IMPLEMENTED | src/features/auth | Unit tests only | Live sign-up test |
-| AUTH-03 | A | Email verification | P0 | Unverified user cannot enter; link confirms | IMPLEMENTED | src/app/auth/confirm | Bad link redirects | Email template, live test |
-| AUTH-04 | 4.1,A | Password recovery and reset | P0 | Reset link sets new password | IMPLEMENTED | src/features/auth | Unit tests only | Email template, live test |
+| AUTH-03 | A | Email verification | P0 | Unverified user cannot enter; link confirms | DEFERRED | src/app/auth/confirm | | Free plan email cannot reach arbitrary users; needs custom SMTP. Route kept |
+| AUTH-04 | 4.1,A | Password recovery and reset | P0 | Reset link sets new password | DEFERRED | src/features/auth | | Same reason; disabled in UI and action |
 | AUTH-05 | 4.1,A | Logout and secure session management; expired sessions handled | P0 | Session cleared; refresh works | IMPLEMENTED | src/proxy.ts | Build | Live session test |
-| AUTH-06 | A | Google OAuth architecture and configuration | P1 | Callback route and setup guide; sign-in works once credentials exist | IMPLEMENTED | src/app/auth/callback | Bad code redirects | Google OAuth client |
+| AUTH-06 | A | Google OAuth architecture and configuration | P1 | Callback route and setup guide; sign-in works once credentials exist | DEFERRED | src/app/auth/callback | | Owner decision until credentials exist; hidden |
 | AUTH-07 | 4.1,A | Protected routes and authenticated server operations; client checks never the only layer | P0 | Signed-out requests rejected server side | IMPLEMENTED | src/lib/auth | Signed-out redirect check, path tests | Signed-in live test |
 | AUTH-08 | A | Profile created automatically, linked to auth user ID | P0 | Trigger creates row on signup | IN PROGRESS | supabase/migrations | | Migration not applied |
 | AUTH-09 | A | Correct sessions across server and client components | P0 | Both read the same user | IMPLEMENTED | src/lib/supabase | Build | Live test |
@@ -338,8 +338,17 @@ Edge cases and test definitions: [DELETION_AND_LETTERS.md](DELETION_AND_LETTERS.
 | ACD-08 | A | Understanding Cards deleted with the owner's account | P0 | ACD-T2 | NOT STARTED | | | |
 | OWN-01 | A | Owner asked to nominate a successor before deletion; otherwise eligible members invited | P0 | OWN-T1, T2 | NOT STARTED | | | |
 | OWN-02 | A | No ownership transfer without consent | P0 | OWN-T3 to T5 | NOT STARTED | | | |
-| OWN-03 | A | Safe closure when nobody accepts, preserving export of permitted data | P0 | OWN-T6 to T10 | NOT STARTED | | | Periods proposed, unconfirmed |
+| OWN-03 | A | Safe closure when nobody accepts, preserving export of permitted data | P0 | OWN-T6 to T10 | NOT STARTED | | | 7-day and 14-day periods pending owner approval |
 | LFT-04 | A | Removed members keep the narrow deletion right | P0 | LFT-T8 | NOT STARTED | | | |
 | LTR-05 | A | Received letter copy survives the sender's account deletion in either choice; original deleted | P0 | LTR-T9 to T12, T15 | NOT STARTED | | | |
 | LTR-06 | A | No edit or recall; copy kept after sender leaves | P0 | LTR-T13, T14 | NOT STARTED | | | |
 | LTR-07 | A | Send only to people sharing at least one space | P0 | LTR-T7, T14 | NOT STARTED | | | |
+
+## Simplified authentication (approved addition, decision 20)
+
+| ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
+|---|---|---|---|---|---|---|---|---|
+| AUTH-16 | A | Email confirmation off only for development and demo, explicitly; never silently in production | P0 | Sign-up refused without the flag; page states it | IMPLEMENTED | src/lib/auth/signup-policy.ts | Unit tests | Dashboard setting |
+| AUTH-17 | A | Password reset not presented as functional until delivery is configured and tested | P0 | No link; page 404; action refuses | IMPLEMENTED | src/features/auth | Build | test:auth not run |
+| AUTH-18 | A | No custom SMTP or templates now; architecture stays ready for them | P1 | Confirm and callback routes retained | IMPLEMENTED | src/app/auth | Build | |
+

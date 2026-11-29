@@ -3,7 +3,8 @@
 import { redirect } from "next/navigation";
 import type { z } from "zod";
 import { requireUser } from "@/lib/auth/require-user";
-import { googleAuthEnabled, siteUrl } from "@/lib/env";
+import { isEmailConfirmationDisabled, isSignupAllowed } from "@/lib/auth/signup-policy";
+import { allowUnconfirmedSignups, googleAuthEnabled, passwordResetEnabled, siteUrl } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import { authErrorMessage } from "./errors";
 import { loginSchema, registerSchema, resetRequestSchema, updatePasswordSchema } from "./schemas";
@@ -31,6 +32,10 @@ export async function signUp(_state: AuthState, formData: FormData): Promise<Aut
   const input = parse(registerSchema, formData);
   if (!input.data) return { error: input.error };
 
+  if (!isSignupAllowed(await isEmailConfirmationDisabled(), allowUnconfirmedSignups)) {
+    return { error: "Sign-up is not available right now." };
+  }
+
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email: input.data.email,
@@ -41,14 +46,15 @@ export async function signUp(_state: AuthState, formData: FormData): Promise<Aut
     },
   });
   if (error) return { error: authErrorMessage(error.code) };
-  // A session here means email confirmation is switched off in the project.
+  // A session here means email confirmation is switched off (demo setting).
   if (data.session) redirect("/dashboard");
 
-  // Same message whether or not the address is already registered.
+  // With confirmation on, Supabase does not reveal whether the address is registered.
   return { message: "Check your email for a link to confirm your account." };
 }
 
 export async function requestPasswordReset(_state: AuthState, formData: FormData): Promise<AuthState> {
+  if (!passwordResetEnabled) return { error: "Password reset is not available yet." };
   const input = parse(resetRequestSchema, formData);
   if (!input.data) return { error: input.error };
 

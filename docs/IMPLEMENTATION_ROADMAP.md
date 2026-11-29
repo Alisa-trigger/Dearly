@@ -18,8 +18,8 @@ Letter copies are built with letters. Nullable author columns go into the first 
 1. Clients, `proxy.ts`, `requireUser()`.
 2. Profiles migration, signup trigger, RLS.
 3. Register, verify, login, logout.
-4. Password reset.
-5. Google callback and button, hidden until configured.
+4. Password reset: code kept, disabled until email delivery exists.
+5. Google callback and button, hidden until configured (deferred).
 6. Permission tests.
 
 ## Risks

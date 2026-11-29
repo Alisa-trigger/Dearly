@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { signIn, signInWithGoogle } from "@/features/auth/actions";
 import { AuthForm } from "@/features/auth/auth-form";
-import { googleAuthEnabled } from "@/lib/env";
+import { googleAuthEnabled, passwordResetEnabled } from "@/lib/env";
 
 export default function LoginPage() {
   return (
@@ -22,7 +22,7 @@ export default function LoginPage() {
       )}
       <p className="mt-4 flex justify-between text-sm underline">
         <Link href="/register">Create an account</Link>
-        <Link href="/forgot-password">Forgot password?</Link>
+        {passwordResetEnabled && <Link href="/forgot-password">Forgot password?</Link>}
       </p>
     </>
   );

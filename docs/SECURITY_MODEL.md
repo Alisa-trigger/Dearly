@@ -48,6 +48,10 @@ Full rules and tests: [DELETION_AND_LETTERS.md](DELETION_AND_LETTERS.md).
 - Removed contributions show "This contribution was removed"; the deleted content is erased, not hidden.
 - Space ownership changes only on the new owner's acceptance. Unclaimed spaces close, read-only, with member export first.
 
+## Unverified email (development and demo only)
+
+Email addresses are not proof of identity while Confirm email is off. Therefore invitations must require the **secret invitation token**, not just a matching email, and nothing may be granted on email match alone.
+
 ## Secrets
 
 - Browser: only the Supabase URL and publishable key.

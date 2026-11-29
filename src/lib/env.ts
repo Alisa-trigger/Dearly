@@ -19,3 +19,9 @@ export function siteUrl(): string {
 }
 
 export const googleAuthEnabled = process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true";
+
+// Off until reset email delivery is configured and tested.
+export const passwordResetEnabled = process.env.NEXT_PUBLIC_PASSWORD_RESET_ENABLED === "true";
+
+// Development and demo only: permits sign-up while Supabase "Confirm email" is off.
+export const allowUnconfirmedSignups = process.env.ALLOW_UNCONFIRMED_SIGNUPS === "true";

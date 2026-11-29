@@ -112,3 +112,12 @@ Run locally: `pnpm install`, then `pnpm dev`; `pnpm check` before committing.
 - Git: committed locally, not pushed until verified.
 - Next: owner applies the migration; run RLS tests and a live sign-up.
 
+### 9b. Authentication simplified (2026-11-29)
+
+- Objective: align with decision 20.
+- Files: auth actions and pages, `src/lib/auth/signup-policy.ts` and test, `supabase/e2e/`, `vitest.e2e.config.mts`, `package.json`, `.env.example`, documents.
+- Fixed: `test:rls` pointed at a renamed config file and had failed before running.
+- Environment: Node 24.22.3, npm 11.19.1. Migration appears applied (profiles table refuses anonymous reads). Confirm email still on.
+- Not run: `test:rls`, `test:auth`.
+- Git: local only; `64a3cea` held at the owner's request.
+
