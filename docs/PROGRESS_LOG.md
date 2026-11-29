@@ -1,0 +1,32 @@
+# Progress log
+
+Times are Pakistan time (UTC+5).
+
+## Status
+
+| State | Items |
+|---|---|
+| Completed and verified | Phase 0 inspection |
+| In progress | Phase 1: foundation |
+| Blocked | Supabase integration testing (no project or keys yet); AI testing (no Google Cloud login) |
+| Not started | Application features, agents, deployment |
+| Not yet verified | Google Cloud APIs, billing and event credits |
+
+## Operations
+
+### 0. Read-only inspection (2026-11-29)
+
+- Objective: understand the existing project and tools.
+- Result: repository held `README.md`, `LICENSE` and `autopush.ps1`; no application code or env files.
+- Tools: Node 24.3.0, npm 11.4.2, pnpm 11.5.0, bun 1.3.12, git 2.50.1.
+- Google Cloud CLI 594.0.1 runs from Git Bash only; no account or project set.
+- Not found: Supabase CLI, Vercel CLI, Docker, GitHub CLI.
+- Constraint: 3.9 GB RAM.
+- Note: the `autopush.ps1` watcher pushed commit `d99fea3`; it has since been stopped.
+
+### 1. Repository safety and records (2026-11-29 15:44)
+
+- Objective: ignore secrets before any exist, and start the development record.
+- Files: `.gitignore`, `.env.example`, `docs/PROGRESS_LOG.md`, `docs/DECISION_LOG.md`.
+- Verification: watcher not running; `main` matched `origin/main`; ignore rules checked with `git check-ignore`.
+- Next: check current official documentation for Supabase Auth, Next.js, ADK and Gemini.
