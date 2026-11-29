@@ -5,8 +5,8 @@ import { requireUser } from "@/lib/auth/require-user";
 export default async function UpdatePasswordPage() {
   await requireUser();
   return (
-    <main className="mx-auto max-w-sm p-4">
-      <h1 className="text-2xl font-semibold">Choose a new password</h1>
+    <main className="card mx-auto mt-16 max-w-md">
+      <h1 className="text-2xl font-semibold text-plum">Choose a new password</h1>
       <AuthForm
         action={updatePassword}
         submitLabel="Save password"

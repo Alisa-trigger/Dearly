@@ -247,9 +247,9 @@ A feature is done only when its UI and backend work, data persists, permissions 
 |---|---|---|---|---|---|---|---|---|
 | API-01 | 11 | Modules for auth, profiles, companion, diary, entries, media, voice, spaces, invitations, shared journaling, cards, letters, extraction, retrieval, dates, reminders, notifications, orchestration | P0 | Each exists | NOT STARTED | | | |
 | API-02 | 11 | Server-side privileged operations; validated schemas; consistent errors and status codes; documented contracts | P0 | Contracts match code | IN PROGRESS | API_CONTRACTS | | |
-| UX-01 | 12 | Implement owner's designs faithfully; no independent redesign or new identity | P1 | Owner approves | BLOCKED | | | Designs not yet provided |
+| UX-01 | 12 | Implement owner's designs faithfully; no independent redesign or new identity | P1 | Owner approves | IN PROGRESS | src/app/globals.css | | Interim palette proposed at owner's request; owner designs still to come |
 | UX-02 | 12 | Responsive and mobile layouts | P1 | Phone and desktop checked | NOT STARTED | | | |
-| UX-03 | 12 | Reusable components, design tokens, clear navigation | P1 | Review | NOT STARTED | | | |
+| UX-03 | 12 | Reusable components, design tokens, clear navigation | P1 | Review | IN PROGRESS | src/components | Screenshots of home and register | More screens to build |
 | UX-04 | 12 | Loading, empty, error, success states and form validation | P1 | Each screen | NOT STARTED | | | |
 | UX-05 | 12 | Accessibility, sensible animation, performance | P1 | Keyboard and contrast checks | NOT STARTED | | | |
 | UX-06 | 12 | No dead buttons or mock data posing as real; label incomplete features | P0 | Audit | NOT STARTED | | | |

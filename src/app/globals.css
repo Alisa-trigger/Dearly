@@ -1,1 +1,49 @@
 @import "tailwindcss";
+
+/* Design tokens: first proposal, to be replaced by the owner's designs. */
+@theme {
+  --color-cream: #fdf6f0;
+  --color-paper: #fffdfb;
+  --color-ink: #3b2438;
+  --color-muted: #755e70;
+  --color-plum: #6d2e5b;
+  --color-plum-dark: #54214a;
+  --color-rose: #b4456a;
+  --color-blush: #f8dfe4;
+  --color-line: #ecd9d6;
+  --font-display: Georgia, "Times New Roman", serif;
+}
+
+@layer base {
+  body {
+    @apply min-h-screen bg-cream text-ink antialiased;
+  }
+  h1,
+  h2 {
+    @apply font-display;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-rose;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-line bg-paper p-6 shadow-sm;
+  }
+  .btn {
+    @apply inline-flex cursor-pointer items-center justify-center rounded-full bg-plum px-5 py-2.5 font-medium text-white transition-colors hover:bg-plum-dark disabled:cursor-wait disabled:opacity-60;
+  }
+  .btn-outline {
+    @apply inline-flex cursor-pointer items-center justify-center rounded-full border border-plum px-5 py-2.5 font-medium text-plum transition-colors hover:bg-blush;
+  }
+  .input {
+    @apply rounded-xl border border-line bg-white px-3.5 py-2.5 focus:border-rose;
+  }
+  .link {
+    @apply font-medium text-rose underline-offset-4 hover:underline;
+  }
+  .badge {
+    @apply inline-block rounded-full bg-blush px-3 py-1 text-xs font-medium text-plum;
+  }
+}

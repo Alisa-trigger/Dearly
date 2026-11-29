@@ -23,3 +23,4 @@
 | 19 | 2026-11-29 | **Approved:** Initially letters only to people sharing at least one space | Any registered user | Product owner decision |
 | 20 | 2026-11-29 | **Approved:** hackathon sign-in is Supabase email and password; Confirm email off for development and demo only; reset and Google deferred; no custom SMTP or templates | Custom SMTP now | Supabase Free plan email delivers only to team members |
 | 21 | 2026-11-29 | **Approved:** autopush with 3-minute quiet period, checks for code, none for documentation, no history rewriting; must be tested and separately approved before starting. Replaces the watcher-off part of decision 2 once started | Controlled commits only | Owner wants regular GitHub activity |
+| 22 | 2026-11-29 | Owner asked for basic colours and to run autopush. Interim design: cream, plum and rose with serif headings | Wait for owner designs | Owner can replace the tokens in globals.css |

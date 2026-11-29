@@ -1,3 +1,5 @@
+import { Brand } from "@/components/brand";
+import { FeatureCards } from "@/components/feature-cards";
 import { signOut } from "@/features/auth/actions";
 import { requireUser } from "@/lib/auth/require-user";
 
@@ -10,16 +12,25 @@ export default async function DashboardPage() {
     .maybeSingle();
 
   return (
-    <main className="mx-auto max-w-xl p-4">
-      <h1 className="text-2xl font-semibold">Welcome{profile ? `, ${profile.display_name}` : ""}</h1>
-      <p className="mt-2">Signed in as {email}.</p>
-      {(error || !profile) && (
-        <p role="alert" className="mt-2 text-red-700">Your profile could not be loaded.</p>
-      )}
-      <p className="mt-4 text-sm">The diary is not built yet.</p>
-      <form action={signOut}>
-        <button className="mt-4 rounded border px-3 py-2">Sign out</button>
-      </form>
-    </main>
+    <div className="mx-auto max-w-4xl px-4 py-6">
+      <header className="flex items-center justify-between gap-4">
+        <Brand />
+        <form action={signOut}>
+          <button className="btn-outline">Sign out</button>
+        </form>
+      </header>
+      <main>
+        <section className="my-8 rounded-3xl bg-gradient-to-br from-blush to-cream px-6 py-10">
+          <h1 className="text-3xl font-semibold text-plum">
+            Welcome{profile ? `, ${profile.display_name}` : ""}
+          </h1>
+          <p className="mt-2 break-words text-muted">Signed in as {email}</p>
+          {(error || !profile) && (
+            <p role="alert" className="mt-2 text-red-700">Your profile could not be loaded.</p>
+          )}
+        </section>
+        <FeatureCards />
+      </main>
+    </div>
   );
 }

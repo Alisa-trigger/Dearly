@@ -6,7 +6,7 @@ import { googleAuthEnabled, passwordResetEnabled } from "@/lib/env";
 export default function LoginPage() {
   return (
     <>
-      <h1 className="text-2xl font-semibold">Sign in to Dearly</h1>
+      <h1 className="text-2xl font-semibold text-plum">Sign in to Dearly</h1>
       <AuthForm
         action={signIn}
         submitLabel="Sign in"
@@ -17,12 +17,12 @@ export default function LoginPage() {
       />
       {googleAuthEnabled && (
         <form action={signInWithGoogle}>
-          <button className="w-full rounded border px-3 py-2">Continue with Google</button>
+          <button className="btn-outline mt-3 w-full">Continue with Google</button>
         </form>
       )}
-      <p className="mt-4 flex justify-between text-sm underline">
-        <Link href="/register">Create an account</Link>
-        {passwordResetEnabled && <Link href="/forgot-password">Forgot password?</Link>}
+      <p className="mt-4 flex justify-between text-sm">
+        <Link href="/register" className="link">Create an account</Link>
+        {passwordResetEnabled && <Link href="/forgot-password" className="link">Forgot password?</Link>}
       </p>
     </>
   );
