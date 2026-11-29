@@ -51,6 +51,9 @@ const backup = {
     user_preferences: await table("user_preferences", "user_id"),
     diaries: await table("diaries", "id"),
     diary_entries: await table("diary_entries", "id"),
+    shared_spaces: await table("shared_spaces", "id"),
+    shared_space_members: await table("shared_space_members", "space_id,user_id"),
+    invitations: await table("invitations", "id"),
   },
 };
 

@@ -25,8 +25,9 @@ const overwrite = (key, row) =>
     .join(", ")}`;
 
 /**
- * Restores profile and preference values, and re-adds diary entries that are missing.
- * Entries that still exist are never overwritten. Accounts (auth.users) must exist.
+ * Restores profile and preference values, and re-adds diary entries, spaces, memberships
+ * and invitations that are missing. Existing ones are never overwritten.
+ * Accounts (auth.users) must exist.
  * The database assigns each entry to its owner's diary, so diary IDs are not restored.
  */
 export function restoreSql(backup) {
@@ -45,6 +46,11 @@ export function restoreSql(backup) {
     );
   }
   for (const row of backup.tables.diary_entries) lines.push(insert("diary_entries", row, "on conflict (id) do nothing"));
+  // Shared records are only re-added when missing, so a restore never changes
+  // who currently has access. Older backups do not contain these tables.
+  for (const table of ["shared_spaces", "shared_space_members", "invitations"]) {
+    for (const row of backup.tables[table] ?? []) lines.push(insert(table, row, "on conflict do nothing"));
+  }
   lines.push("commit;", "");
   return lines.join("\n");
 }
