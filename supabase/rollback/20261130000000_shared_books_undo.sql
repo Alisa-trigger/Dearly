@@ -25,6 +25,12 @@ drop function if exists
   public.add_page_note_or_media(uuid, text, text, text, text, bigint), public.add_to_memories(uuid),
   public.remove_from_memories(uuid), public.list_shared_memories(uuid, date, date);
 
+-- Objects added by 20261130010000_book_fixes.sql, if applied.
+drop trigger if exists page_media_queue_deletion on public.page_media;
+drop trigger if exists book_pages_queue_files on public.book_pages;
+drop function if exists private.queue_media_deletion(), private.queue_page_files(), private.media_upload_allowed(text);
+drop table if exists public.media_deletions;
+
 -- Functions that use the page type go before the table.
 drop function if exists private.writable_page(uuid), private.keep_revision(public.book_pages);
 
