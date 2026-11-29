@@ -1,6 +1,6 @@
 # Product specification
 
-**Implementation state: sign-up and login work; the private diary awaits its migration; the shared book, memory and companion are not built.** Detailed requirements and status are in [REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md).
+**Implementation state: sign-up and login work; the private diary works; the shared book, memory and companion are not built.** Detailed requirements and status are in [REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md).
 
 Dearly is a **personal and shared memory platform** with customisable animated AI companions. People write or talk, preserve experiences, revisit memories, understand the people they care about and build shared histories.
 

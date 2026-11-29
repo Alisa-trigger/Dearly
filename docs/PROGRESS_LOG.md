@@ -176,3 +176,11 @@ Run locally: `pnpm install`, then `pnpm dev`; `pnpm check` before committing.
 - Failure: a documentation script stopped on an ID pattern that skipped `DB-` and `UX-`, then a follow-on check hung and was stopped. Nothing was lost.
 - Correction: earlier requirement counts omitted `DB-` and `UX-` rows (245, not 235, before this change).
 - Not done: no app code, migrations or infrastructure changes.
+
+### 17. Foundation verified; MVP review pack (2026-11-29)
+
+- Found the diary migration already applied (read-only check).
+- Verified on the real project: `test:rls` 13/13, `test:auth` 10/10, `pnpm test` 36/36; no test users left. One earlier local-test run reported a failed file with no tests; it passed on rerun, cause unknown.
+- Files: `MVP_PLAN.md`, `SCOPE.md`, mock-up and screenshots, invitation and book designs, traceability, decision log.
+- Owner: likes the mock-up for now.
+- Not done: no app screens changed; no migrations or infrastructure changes.

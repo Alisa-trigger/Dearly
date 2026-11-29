@@ -1,6 +1,6 @@
 # Username invitations
 
-**Status: requested by the product owner on 2026-11-29; design awaiting approval. Nothing is built.**
+**Status: rules approved 2026-11-29 (decision 26). Nothing is built.**
 
 ## Fit with shared spaces
 
@@ -31,7 +31,7 @@ Profiles stay readable only by their owner. Everything else goes through narrow 
 |---|---|---|
 | `set_username(name)` | Caller, format, uniqueness | Success or "taken" |
 | `find_user(username)` | Signed in, **exact match only**, rate limited | Username, display name, avatar. Never email, ID of anything private, or activity |
-| `send_invitation(space, username)` | Caller may invite; space active; not self; not already a member; no pending duplicate | Invitation ID |
+| `send_invitation(space, username, include_history)` | Caller is the creator; space active; not self; not already a member; no pending duplicate | Invitation ID |
 | `respond_invitation(id, accept)` | Caller is the invitee; pending; not expired; space active. Membership and status change in one transaction | New status |
 | `revoke_invitation(id)` | Caller may invite for that space; pending | New status |
 | `list_my_invitations()` | Caller | Sent and received, with space name and the other person's username |
@@ -44,13 +44,14 @@ Actions: `chooseUsername`, `findUser`, `sendInvitation`, `respondToInvitation`, 
 
 Screens: username step in registration; People (search, send, sent list with status, received list); pending invitation on Home. See screens 2 and 5 of [the mock-up](design/redesign-mockup.html).
 
-## Decisions needed
+## Approved decisions (decision 26)
 
-1. **Who may invite?** Proposed: only the space owner. Anyone added can read the space, including what others already wrote.
-2. Should a new member see pages written before they joined? Proposed: no, only spreads created after joining.
-3. Search by exact username only? Proposed: yes, so accounts cannot be browsed.
-4. Invitation lifetime: proposed 7 days.
-5. Can usernames be changed? Proposed: not in this version.
+- Only the space creator invites in this version; member invitation settings come later.
+- The creator chooses, before sending, whether the invitee may read earlier pages. **Default: no.** Stored as `invitations.include_history`, applied to the membership on acceptance (`history_from`).
+- Exact-username search, seven-day expiry, unique usernames, no username changes.
+- Acceptance is a separate act from sending.
+
+History rule: [MVP_PLAN.md](MVP_PLAN.md) section 2.
 
 ## Tests
 
@@ -68,3 +69,14 @@ Screens: username step in registration; People (search, send, sent list with sta
 | INV-T10 | Third parties cannot read an invitation |
 | INV-T11 | Direct table writes are refused |
 | INV-T12 | Removed members need a new invitation |
+
+## History access tests
+
+| ID | Check |
+|---|---|
+| HIS-T1 | History defaults to off |
+| HIS-T2 | Without it, the member cannot read earlier spreads, pages, revisions, updates or files, even by ID |
+| HIS-T3 | With it, they can |
+| HIS-T4 | Only the creator sets it; the invitee cannot change it |
+| HIS-T5 | Both participants see revisions of spreads they can access |
+| HIS-T6 | Memory search never returns anything from a page the member cannot read |

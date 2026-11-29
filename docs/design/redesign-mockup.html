@@ -56,6 +56,10 @@ nav li.on{color:var(--plum-deep);font-weight:600;border-color:var(--rose)}
 .phone .page{min-height:340px;padding:22px;box-shadow:inset 14px 0 18px -16px #4a2a4255;background-color:var(--paper);border:0}
 .switch{display:grid;grid-template-columns:1fr 1fr;text-align:center;background:var(--paper);border-bottom:1px solid var(--rule);font-size:.85rem}
 .switch span{padding:10px}.switch .on{border-bottom:2px solid var(--rose);font-weight:600}
+.state{margin-top:18px;padding-top:10px;border-top:1px solid #d8c6b4;font-size:.82rem;color:var(--soft)}
+.choice{display:flex;gap:10px;margin-top:8px;font-size:.92rem;font-weight:400}
+.dot{flex:none;width:15px;height:15px;margin-top:5px;border-radius:50%;border:1px solid var(--plum)}
+.dot.on{background:var(--plum);box-shadow:inset 0 0 0 3px var(--paper)}
 .avatar{width:120px;height:120px;border-radius:50%;background:var(--blush);display:grid;place-items:center;font:600 3rem "Cormorant Garamond",serif;color:var(--plum)}
 @media(max-width:760px){.cols,.signin,.openbook{grid-template-columns:1fr}.signin{margin:16px}.signin .sheet{border-left:1px solid var(--rule)}.body{padding:18px}nav{padding:12px 18px}nav ul{gap:14px}.page:first-child{border-right:0;border-bottom:1px solid #d8c6b4}}
 </style>
@@ -137,15 +141,32 @@ nav li.on{color:var(--plum-deep);font-weight:600;border-color:var(--rose)}
         <div class="who"><span class="tag">Your page</span><span class="quiet">Saved · Sara can see you typing</span></div>
         <h3 style="margin-top:10px">Amna</h3>
         <p>Today we went to Monal for your birthday. You pretended you had not guessed.<span class="caret"></span></p>
-        <div class="photo"><div></div>Add to memories: off</div>
+        <div class="photo"><div></div>Monal, 29 November</div>
+        <div class="state">Not in memories · <strong style="color:var(--rose)">Add to memories</strong></div>
       </article>
       <article class="page">
         <div class="who"><span class="tag">Sara's page</span><span class="quiet">Writing now…</span></div>
         <h3 style="margin-top:10px">Sara</h3>
         <p>I had guessed by Tuesday. But the rain was a surprise to both of us, and I<span class="caret" style="background:var(--plum)"></span></p>
+        <div class="state">Sara decides whether the AI may remember Sara's page.</div>
       </article>
     </div>
-    <p class="quiet" style="margin-top:22px">Paused state, shown to both: <em>“Amna paused live writing. Her draft is safe and private until she resumes.”</em></p>
+    <div class="cols" style="margin-top:26px">
+      <div class="sheet" style="padding:20px">
+        <span class="tag">When you pause (only your page)</span>
+        <p style="margin-top:8px"><strong>You see:</strong> “Paused. Your draft is saved and only you can see it.” <span class="btn ghost">Resume</span></p>
+        <p style="margin-top:8px"><strong>Sara sees:</strong> “Amna paused live writing.” Sara keeps writing as usual.</p>
+        <span class="tag" style="display:block;margin-top:18px">After editing a remembered page</span>
+        <p style="margin-top:8px">“You changed this page, so it is no longer in memories.” <span class="btn ghost">Update memory permission</span></p>
+      </div>
+      <div class="sheet" style="padding:20px">
+        <h3>Page history</h3>
+        <p class="quiet">Both of you can see this.</p>
+        <div class="row"><span><strong>Amna</strong> edited her page</span><span class="quiet">2 Dec, 21:10</span></div>
+        <div class="row"><span><strong>Sara</strong> wrote her page</span><span class="quiet">29 Nov, 20:48</span></div>
+        <div class="row"><span><strong>Amna</strong> wrote her page</span><span class="quiet">29 Nov, 20:41</span></div>
+      </div>
+    </div>
     <p class="label" style="margin-top:28px">On a phone: one page at a time</p>
     <div class="phone">
       <div class="switch"><span>Your page</span><span class="on">Sara · writing</span></div>
@@ -166,7 +187,12 @@ nav li.on{color:var(--plum-deep);font-weight:600;border-color:var(--rose)}
           <h3>Invite someone</h3>
           <span class="field">Their exact username<span class="input">@sara_k</span></span>
           <span class="field">Invite to<span class="input">Me and Sara</span></span>
-          <div class="row" style="margin-top:12px"><span><strong>@sara_k</strong><br><span class="quiet">Sara K.</span></span><span class="btn">Send invitation</span></div>
+          <div class="row" style="margin-top:12px"><span><strong>@sara_k</strong><br><span class="quiet">Sara K.</span></span></div>
+          <span class="field">Can @sara_k read pages written before joining?</span>
+          <div class="choice"><span class="dot on"></span><span><strong>No, only new pages</strong> (default)</span></div>
+          <div class="choice"><span class="dot"></span><span><strong>Yes, the whole book</strong>, including what others already wrote</span></div>
+          <p style="margin-top:16px"><span class="btn">Send invitation</span></p>
+          <p class="quiet" style="margin-top:8px">Only you, as the creator of this space, can invite.</p>
         </div>
         <h3 style="margin-top:24px">Sent</h3>
         <div class="row"><span>@hamza · Our Family</span><span class="tag">Pending · 6 days left</span></div>
@@ -177,7 +203,7 @@ nav li.on{color:var(--plum-deep);font-weight:600;border-color:var(--rose)}
         <h3>Received</h3>
         <div class="sheet" style="padding:18px;margin-top:10px">
           <p><strong>@hira</strong> invited you to “University days”.</p>
-          <p class="quiet">Accepting lets you read and write in this space.</p>
+          <p class="quiet">Accepting lets you write in this space and read pages from the day you join. Earlier pages are not included.</p>
           <p style="margin-top:12px;display:flex;gap:10px"><span class="btn">Accept</span><span class="btn ghost">Decline</span></p>
         </div>
       </div>
@@ -195,6 +221,7 @@ nav li.on{color:var(--plum-deep);font-weight:600;border-color:var(--rose)}
       <p class="tag" style="margin-top:16px">Noor found one memory</p>
       <p>You wrote about Murree on <strong>14 June 2026</strong>: “The road was all fog until the last turn.”</p>
       <p style="color:var(--rose);font-weight:600">Open that page →</p>
+      <p class="quiet" style="margin-top:8px">Searched: your remembered pages and the shared pages you are allowed to read. If there is nothing, Noor says so.</p>
       <span class="field">Your question<span class="input">Ask about something you saved…</span></span>
     </div>
     <div style="display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center">

@@ -10,7 +10,7 @@ The centre of the product is the **shared open book** and permission-aware memor
 
 ## Where things stand
 
-Foundation stage. Email sign-up, login, logout and profile access rules are tested against the development project; the private diary is written and awaits its database migration. See [PROGRESS_LOG.md](PROGRESS_LOG.md) and [REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md).
+Foundation stage. Email sign-up, login, logout and profile access rules are tested against the development project; the private diary works and its permissions are tested. See [PROGRESS_LOG.md](PROGRESS_LOG.md) and [REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md).
 
 ## Rules that must not be broken
 
@@ -27,6 +27,8 @@ Foundation stage. Email sign-up, login, logout and profile access rules are test
 ## Sign-in in this version
 
 Email and password through Supabase Auth. For development and the demo, email addresses are **not verified**; password reset and Google sign-in are off. See [ENVIRONMENT_SETUP.md](ENVIRONMENT_SETUP.md).
+
+Current plan: [MVP_PLAN.md](MVP_PLAN.md) and [SCOPE.md](SCOPE.md).
 
 Design and invitations: [UI_DIRECTION.md](UI_DIRECTION.md), [USERNAME_INVITATIONS.md](USERNAME_INVITATIONS.md).
 

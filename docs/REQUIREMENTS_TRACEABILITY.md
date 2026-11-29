@@ -66,12 +66,12 @@ A feature is done only when its UI and backend work, data persists, permissions 
 
 | ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
 |---|---|---|---|---|---|---|---|---|
-| DRY-01 | 4.2 | Create, edit, delete private entries | P0 | Persisted, owner only | IMPLEMENTED | src/features/diary | Local Postgres RLS 9/9 | Migration not applied |
+| DRY-01 | 4.2 | Create, edit, delete private entries | P0 | Persisted, owner only | TESTED | src/features/diary | test:rls 13/13, test:auth 10/10, 2026-11-29 | |
 | DRY-02 | 4.2 | Autosave drafts | P1 | Draft survives reload | NOT STARTED | | | |
 | DRY-03 | 4.2 | Rich or structured text | P1 | Formatting persists; rendered safely | NOT STARTED | | | |
-| DRY-04 | 4.2 | Titles, dates, timestamps | P0 | Stored and shown | IMPLEMENTED | src/features/diary | Unit tests | Migration not applied |
+| DRY-04 | 4.2 | Titles, dates, timestamps | P0 | Stored and shown | TESTED | src/features/diary | test:rls 13/13, test:auth 10/10, 2026-11-29 | |
 | DRY-05 | 4.2 | Tags | P1 | Add, remove, filter | IN PROGRESS | src/features/diary | Unit tests | Add and remove; filtering not built |
-| DRY-06 | 4.2 | Voluntary mood labels | P1 | Optional; never inferred | IMPLEMENTED | src/features/diary | Unit tests | Migration not applied |
+| DRY-06 | 4.2 | Voluntary mood labels | P1 | Optional; never inferred | IMPLEMENTED | src/features/diary | Unit tests; saved in app flow | |
 | DRY-07 | 4.2 | Image attachments | P1 | Private upload and view | NOT STARTED | | | SEC-06 |
 | DRY-08 | 4.2 | Voice recordings and transcriptions on entries | P1 | Attached and viewable | NOT STARTED | | | VOX-01 |
 | DRY-09 | 4.2 | Search and filtering | P1 | Finds only own entries | NOT STARTED | | | |
@@ -226,9 +226,9 @@ A feature is done only when its UI and backend work, data persists, permissions 
 
 | ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
 |---|---|---|---|---|---|---|---|---|
-| SEC-01 | 10 | Private diary readable only by owner and owner's processing | P0 | Tests 1, 7 | IN PROGRESS | supabase/migrations | Local Postgres RLS 9/9 | Live test pending |
+| SEC-01 | 10 | Private diary readable only by owner and owner's processing | P0 | Tests 1, 7 | IN PROGRESS | supabase/migrations | test:rls 13/13, test:auth 10/10, 2026-11-29 | Agent processing not built |
 | SEC-02 | 10 | Shared data only to authorised members | P0 | Tests 3-6 | NOT STARTED | | | |
-| SEC-03 | 10,A | RLS on every sensitive table, tested with different users | P0 | Policy tests pass | IN PROGRESS | supabase/migrations | Profiles and preferences only: pnpm test:rls 6/6, 2026-11-29 | Other tables not created |
+| SEC-03 | 10,A | RLS on every sensitive table, tested with different users | P0 | Policy tests pass | IN PROGRESS | supabase/migrations | test:rls 13/13, test:auth 10/10, 2026-11-29 | 4 tables so far |
 | SEC-04 | 10 | Permissions enforced server side before retrieval or model call; not frontend or prompts | P0 | Tests | NOT STARTED | | | |
 | SEC-05 | 10,11,A | Secret key server only; independent identity and permission checks when used | P0 | Bundle contains no secret | NOT STARTED | | | |
 | SEC-06 | 10 | Private buckets; validate type, size, MIME, owner, scope; signed URLs | P0 | Test 12 | NOT STARTED | | | |
@@ -250,7 +250,7 @@ A feature is done only when its UI and backend work, data persists, permissions 
 | UX-01 | 12 | Implement owner's designs faithfully; no independent redesign or new identity | P1 | Owner approves | IN PROGRESS | src/app/globals.css | | Interim palette proposed at owner's request; owner designs still to come |
 | UX-02 | 12 | Responsive and mobile layouts | P1 | Phone and desktop checked | IN PROGRESS | src/app/diary | | Phone width not visually checked |
 | UX-03 | 12 | Reusable components, design tokens, clear navigation | P1 | Review | IN PROGRESS | src/components | Screenshots of home and register | More screens to build |
-| UX-04 | 12 | Loading, empty, error, success states and form validation | P1 | Each screen | IN PROGRESS | src/app/diary | Build | Not yet exercised live |
+| UX-04 | 12 | Loading, empty, error, success states and form validation | P1 | Each screen | IN PROGRESS | src/app/diary | App flow | Redesign pending |
 | UX-05 | 12 | Accessibility, sensible animation, performance | P1 | Keyboard and contrast checks | NOT STARTED | | | |
 | UX-06 | 12 | No dead buttons or mock data posing as real; label incomplete features | P0 | Audit | NOT STARTED | | | |
 | ENV-01 | 15 | .env.example with only needed variables and current names | P0 | Matches code | IN PROGRESS | .env.example | | Code needed |
@@ -260,7 +260,7 @@ A feature is done only when its UI and backend work, data persists, permissions 
 
 | ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
 |---|---|---|---|---|---|---|---|---|
-| TST-01 | 13 | User A cannot read B's private diary | P0 | Automated test | IN PROGRESS | supabase/tests/diary.rls.test.ts | Local Postgres only | Migration not applied |
+| TST-01 | 13 | User A cannot read B's private diary | P0 | Automated test | TESTED | supabase/tests/diary.rls.test.ts | test:rls 13/13, test:auth 10/10, 2026-11-29 | |
 | TST-02 | 13 | A cannot read B's private letters | P0 | Automated test | NOT STARTED | | | |
 | TST-03 | 13 | Members read authorised shared entries | P0 | Automated test | NOT STARTED | | | |
 | TST-04 | 13 | Non-members cannot access a space | P0 | Automated test | NOT STARTED | | | |
@@ -383,11 +383,11 @@ Design: [SHARED_BOOK_AND_MEMORY.md](SHARED_BOOK_AND_MEMORY.md). Earlier rows rem
 | ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
 |---|---|---|---|---|---|---|---|---|
 | BOOK-11 | A | Spreads created manually at any time; daily ones only suggested, never created empty | P0 | No row without a user action | NOT STARTED | | | |
-| BOOK-12 | A | Past pages editable, with edited indicator and revision history | P0 | Earlier text retrievable by the permitted reader | NOT STARTED | | | Visibility awaiting approval |
+| BOOK-12 | A | Past pages editable, with edited indicator and revision history | P0 | Edited indicator; both participants see revisions | NOT STARTED | | | |
 | BOOK-13 | A | Pause live sharing; drafts safe; both see paused state | P0 | Nothing delivered while paused; draft survives reload | NOT STARTED | | | |
 | BOOK-14 | A | Live updates are durably saved; refresh or reconnect loses no saved writing | P0 | Kill and reload tests | NOT STARTED | | | |
 | RET-06 | A | Add to memories is explicit and reversible; removal excludes content from retrieval | P0 | Revoked content never returned | NOT STARTED | | | |
-| UX-07 | A | Keepsake design: ivory paper, muted plum, dusty rose, serif, texture, two-page layout | P0 | Owner approves | NOT STARTED | | | |
+| UX-07 | A | Keepsake design: ivory paper, muted plum, dusty rose, serif, texture, two-page layout | P0 | Owner approves | IN PROGRESS | docs/design | Owner: likes the mock-up for now, 2026-11-29 | Not implemented in the app |
 
 ## Username invitations and redesign (decision 25)
 
@@ -403,40 +403,19 @@ Designs: [USERNAME_INVITATIONS.md](USERNAME_INVITATIONS.md), [UI_DIRECTION.md](U
 | PPL-08 | A | View pending, accepted and declined invitations | P0 | Lists match database | NOT STARTED | | | Design approval |
 | PPL-09 | A | No duplicate or self invitations | P0 | INV-T4 | NOT STARTED | | | Design approval |
 | PPL-10 | A | Expired, revoked and accepted invitations handled; RLS and tests | P0 | INV-T9 to T12 | NOT STARTED | | | Design approval |
-| UX-08 | A | Proper redesign across authentication, home, My Diary, Our Diary, People and companion, per UI_DIRECTION | P0 | Owner approves; responsive | NOT STARTED | | | Design approval |
+| UX-08 | A | Proper redesign across authentication, home, My Diary, Our Diary, People and companion, per UI_DIRECTION | P0 | Owner approves; responsive | IN PROGRESS | docs/design | Mock-up approved for now | Not implemented in the app |
 | UX-09 | A | Avoid template dashboards, excess rounded cards, random gradients, needless decoration, inconsistency and dead buttons | P0 | Design review | NOT STARTED | | | Design approval |
 
-## Delivery tiers (proposed, awaiting approval)
 
-Every requirement above (261) is in exactly one tier. Tiers set order for the hackathon; they remove nothing.
+## Invitation history and consent (decision 26)
 
-**Essential (hackathon): 138**
+| ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
+|---|---|---|---|---|---|---|---|---|
+| PPL-11 | A | Only the space creator invites in the MVP | P0 | INV-T5 | NOT STARTED | | | |
+| PPL-12 | A | Configurable member invitation permissions | P2 | Creator can allow members | NOT STARTED | | | |
+| PPL-13 | A | Creator explicitly chooses history access before sending; default none; clearly stated | P0 | HIS-T1 to T4 | NOT STARTED | | | |
+| BOOK-15 | A | Participants see shared history with authorship and revision records, within their access | P0 | HIS-T5 | NOT STARTED | | | |
+| RET-07 | A | Retrieval honours history access | P0 | HIS-T6 | NOT STARTED | | | |
+| RET-08 | A | Editing a remembered page requires the author to update memory permission | P0 | Old and new text not retrievable until updated | NOT STARTED | | | |
 
-PRC-01, PRC-02, PRC-03, PRC-04, PRC-05, PRC-06, PRC-07, PRC-08, PRC-09, PRC-10, PRD-01, PRD-02
-AUTH-01, AUTH-02, AUTH-05, AUTH-07, AUTH-08, AUTH-09, AUTH-10, AUTH-16, AUTH-17, DRY-01, DRY-04, DRY-07
-DRY-13, SPC-01, SPC-02, SPC-03, SPC-04, SPC-05, SPC-10, BTW-01, PPL-01, PPL-02, PPL-03, PPL-04
-PPL-05, PPL-06, PPL-07, PPL-08, PPL-09, PPL-10, BOOK-01, BOOK-02, BOOK-03, BOOK-04, BOOK-05, BOOK-06
-BOOK-07, BOOK-09, BOOK-10, BOOK-11, BOOK-12, BOOK-13, BOOK-14, LIV-02, LIV-03, LIV-04, MEM-01, MEM-03
-MEM-04, FND-01, FND-02, FND-03, FND-04, RET-01, RET-02, RET-03, RET-04, RET-05, RET-06, CMP-01
-CMP-03, CMP-05, CMP-07, CMP-08, AGT-01, AGT-03, AGT-04, AGT-07, AGT-08, WFL-01, STK-01, STK-02
-STK-03, STK-04, STK-05, STK-06, GCP-01, GCP-02, GCP-03, GCP-04, DB-01, DB-02, DB-03, DB-04
-SEC-01, SEC-02, SEC-03, SEC-04, SEC-05, SEC-06, SEC-07, SEC-08, SEC-11, SEC-12, SEC-13, API-02
-UX-01, UX-02, UX-03, UX-04, UX-06, UX-07, UX-08, UX-09, ENV-01, ENV-02, TST-01, TST-03
-TST-04, TST-05, TST-07, TST-08, TST-09, TST-12, TST-15, DOC-01, DOC-02, PHS-00, PHS-01, PHS-02
-PHS-03, PHS-05, DEP-01, DEP-02, HAK-01, HAK-02
-
-**Later roadmap: 123**
-
-PRD-03, AUTH-03, AUTH-04, AUTH-06, AUTH-11, AUTH-12, AUTH-13, AUTH-14, AUTH-15, DRY-02, DRY-03, DRY-05
-DRY-06, DRY-08, DRY-09, DRY-10, DRY-11, DRY-12, VOX-01, VOX-02, VOX-03, VOX-04, VOX-05, VOX-06
-VOX-07, SPC-06, SPC-07, SPC-08, SPC-09, BTW-02, BTW-03, BTW-04, BTW-05, BTW-06, UNS-01, UNS-02
-UNS-03, UNS-04, UND-01, UND-02, UND-03, UND-04, UND-05, UND-06, LAN-01, LAN-02, LAN-03, LAN-04
-LAN-05, FND-05, DAT-01, DAT-02, DAT-03, DAT-04, DAT-05, LIF-01, LIF-02, LIF-03, CMP-02, CMP-04
-CMP-06, LIV-01, RIT-01, RIT-02, RIT-03, NTF-01, NTF-02, AGT-02, AGT-05, AGT-06, WFL-02, WFL-03
-WFL-04, MEM-02, SEC-09, SEC-10, SEC-14, API-01, UX-05, TST-02, TST-06, TST-10, TST-11, TST-13
-TST-14, PHS-04, HAK-03, CPY-01, CPY-02, CPY-03, CPY-04, CPY-05, CPY-06, CPY-07, CPY-08, CPY-09
-CPY-10, CPY-11, ACD-01, ACD-02, ACD-03, ACD-04, ACD-05, ACD-06, LFT-01, LFT-02, LFT-03, LTR-01
-LTR-02, LTR-03, LTR-04, ACD-07, ACD-08, OWN-01, OWN-02, OWN-03, LFT-04, LTR-05, LTR-06, LTR-07
-AUTH-18, BOOK-08, MED-01
-
-Worth noting in later: the Shared Understanding and Life Events agents (AGT-02, AGT-05, AGT-06), the Understanding Card demo (WFL-02, HAK-03), sharing private copies (CPY), account deletion and ownership workflows (ACD, OWN), voice and video. Their rules still bind the database design.
+Tiers: see [SCOPE.md](SCOPE.md).

@@ -1,6 +1,6 @@
 # Shared open book and memory intelligence
 
-**Status (2026-11-29): direction approved by the product owner with changes; this revision awaits approval. Nothing here is built.**
+**Status (2026-11-29): direction and decision 26 approved. Nothing here is built.** Schema, invitation permissions, agent and demo: [MVP_PLAN.md](MVP_PLAN.md).
 
 Privacy decisions 9 to 19 (independent copies, deletion, ownership, letters) remain unchanged. This document governs shared writing.
 
@@ -25,9 +25,11 @@ Reused from today's repository: Next.js app, Supabase Auth, profiles, private di
 | AI consent | AI reads an entry or page only after "Add to memories"; reversible |
 | Removal | A removed member loses database **and** live access |
 
-Details proposed for these rules, awaiting approval: pause applies to the writer's own page only; revision history is visible to the author only; a page counts as "edited" once it changes after a newer spread exists; edited content is not re-read by AI until the author presses "Update memory".
+Approved details: pause affects only the writer's own page and both see the state; both participants see history and revisions of spreads they may access; editing a remembered page removes it from retrieval until the author updates its memory permission. Still proposed: a page counts as "edited" once it changes after a newer spread exists.
 
 ## 3. Database structure
+
+Where a table says "Active members", history access also applies (MVP_PLAN section 2).
 
 All tables: UUID keys, `created_at`, `updated_at`, RLS on.
 
@@ -41,7 +43,7 @@ All tables: UUID keys, `created_at`, `updated_at`, RLS on.
 | `book_pages` | `spread_id`, `space_id`, `author_id?`, `body_text`, `yjs_state`, `through_seq`, `version`, `paused`, `edited_at?`, `removed_at?`; unique (spread, author) | Active members | Author, through functions |
 | `page_updates` | `page_id`, `space_id`, `author_id`, `seq`, `update bytea` | Active members | Author, `append_page_update()` |
 | `page_drafts` | `page_id`, `author_id`, `yjs_state` | **Author only** | Author |
-| `page_revisions` | `page_id`, `author_id`, `body_text`, `yjs_state` | **Author only** | Function |
+| `page_revisions` | `page_id`, `author_id`, `body_text`, `yjs_state` | Members with access to the spread | Function |
 | `page_presence` | `page_id`, `space_id`, `user_id`, `typing`, `last_seen` | Active members | Own row |
 | `book_page_media` | `page_id`, `uploaded_by?`, `kind`, `storage_path?`, `caption?`, `transcript?` | Active members | Uploader |
 | `memory_consents` | `user_id`, source (entry, page or media), `granted_at`, `revoked_at?` | Own | `add_to_memories()`, `remove_from_memories()` |
