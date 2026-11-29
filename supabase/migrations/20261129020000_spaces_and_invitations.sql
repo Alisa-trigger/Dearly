@@ -9,7 +9,8 @@ alter table public.profiles add column username text;
 alter table public.profiles add constraint profiles_username_format
   check (username ~ '^[a-z][a-z0-9_]{2,19}$');
 create unique index profiles_username_key on public.profiles (username);
--- Clients get no update right on this column; only set_username() writes it.
+-- Only set_username() may write it. Stated explicitly, not left to column grants elsewhere.
+revoke insert (username), update (username) on public.profiles from anon, authenticated;
 
 -- 2. Tables -------------------------------------------------------------------
 
@@ -58,7 +59,8 @@ create trigger shared_spaces_set_updated_at before update on public.shared_space
 
 -- Counts sensitive actions so they cannot be repeated without limit.
 create table private.rate_events (
-  user_id uuid not null,
+  -- Removed with the account, so no trace of its activity remains.
+  user_id uuid not null references auth.users (id) on delete cascade,
   action text not null,
   at timestamptz not null default now()
 );
@@ -99,15 +101,25 @@ security definer
 set search_path = ''
 as $$
 begin
+  perform pg_advisory_xact_lock(hashtextextended(auth.uid()::text || ':' || p_action, 0));
   delete from private.rate_events e
-    where e.user_id = auth.uid() and e.action = p_action and e.at < now() - p_window;
+    where e.user_id = auth.uid() and e.action = p_action and e.at < clock_timestamp() - p_window;
   if (select count(*) from private.rate_events e
       where e.user_id = auth.uid() and e.action = p_action) >= p_max then
     return false;
   end if;
-  insert into private.rate_events (user_id, action) values (auth.uid(), p_action);
+  insert into private.rate_events (user_id, action, at) values (auth.uid(), p_action, clock_timestamp());
   return true;
 end;
+$$;
+
+create function private.normalise_username(p_value text)
+returns text
+language sql
+immutable
+set search_path = ''
+as $$
+  select lower(btrim(ltrim(btrim(p_value), '@')));
 $$;
 
 -- 4. Row Level Security ---------------------------------------------------------
@@ -122,10 +134,10 @@ revoke all on public.shared_spaces, public.shared_space_members, public.invitati
 grant select on public.shared_spaces, public.shared_space_members, public.invitations to authenticated;
 grant all on public.shared_spaces, public.shared_space_members, public.invitations to service_role;
 
--- The policies call helpers in the private schema.
+-- The policies call two helpers in the private schema. Nothing else there is callable,
+-- including functions from earlier migrations (triggers still run).
 grant usage on schema private to authenticated;
-revoke execute on function private.is_member(uuid), private.is_owner(uuid),
-  private.within_rate(text, integer, interval) from public;
+revoke execute on all functions in schema private from public, anon, authenticated;
 grant execute on function private.is_member(uuid), private.is_owner(uuid) to authenticated;
 
 create policy "spaces: members read" on public.shared_spaces
@@ -145,35 +157,55 @@ security definer
 set search_path = ''
 as $$
 declare
-  wanted text := lower(btrim(p_username));
+  wanted text := private.normalise_username(p_username);
 begin
   if auth.uid() is null then return 'not_allowed'; end if;
+  if exists (select 1 from public.profiles p where p.id = auth.uid() and p.username is not null) then
+    return 'already_set';
+  end if;
   if wanted is null or wanted !~ '^[a-z][a-z0-9_]{2,19}$'
      or wanted = any (array['admin','dearly','support','help','root','system','official','moderator','null','everyone']) then
     return 'invalid';
   end if;
-  update public.profiles set username = wanted where id = auth.uid() and username is null;
-  if not found then return 'already_set'; end if;
+  -- "taken" reveals that a name exists, so attempts are limited. Counted outside the
+  -- block below: its exception handler would otherwise undo the count.
+  if not private.within_rate('set_username', 10, interval '1 day') then return 'rate_limited'; end if;
+  begin
+    update public.profiles set username = wanted where id = auth.uid() and username is null;
+  exception when unique_violation then
+    return 'taken';
+  end;
   return 'ok';
-exception when unique_violation then
-  return 'taken';
 end;
 $$;
 
--- Exact match only, and only name and username are ever returned.
+-- Exact match only. Only people who can actually invite may search, within limits,
+-- and only the username and display name are returned.
 create function public.find_user(p_username text)
-returns table (username text, display_name text)
+returns table (status text, username text, display_name text)
 language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  wanted text := private.normalise_username(p_username);
 begin
-  if auth.uid() is null or not private.within_rate('find_user', 30, interval '1 minute') then
+  if auth.uid() is null or not exists (
+    select 1 from public.shared_spaces s where s.owner_id = auth.uid() and s.status = 'active'
+  ) then
+    return query select 'not_allowed'::text, null::text, null::text;
+    return;
+  end if;
+  if not private.within_rate('lookup_minute', 10, interval '1 minute')
+     or not private.within_rate('lookup_day', 50, interval '1 day') then
+    return query select 'rate_limited'::text, null::text, null::text;
     return;
   end if;
   return query
-    select p.username, p.display_name from public.profiles p
-    where p.username = lower(btrim(p_username));
+    select 'ok'::text, p.username, p.display_name from public.profiles p where p.username = wanted;
+  if not found then
+    return query select 'not_found'::text, null::text, null::text;
+  end if;
 end;
 $$;
 
@@ -213,9 +245,13 @@ begin
   if exists (select 1 from public.shared_spaces s where s.id = p_space and s.status <> 'active') then
     return 'space_closed';
   end if;
-  if not private.within_rate('send_invitation', 20, interval '1 hour') then return 'rate_limited'; end if;
+  -- This also reveals whether a name exists, so it shares the daily lookup limit.
+  if not private.within_rate('send_invitation', 20, interval '1 hour')
+     or not private.within_rate('lookup_day', 50, interval '1 day') then
+    return 'rate_limited';
+  end if;
 
-  select p.id into target from public.profiles p where p.username = lower(btrim(p_username));
+  select p.id into target from public.profiles p where p.username = private.normalise_username(p_username);
   if target is null then return 'not_found'; end if;
   if target = auth.uid() then return 'self'; end if;
   if exists (select 1 from public.shared_space_members m
@@ -225,11 +261,13 @@ begin
 
   update public.invitations i set status = 'expired'
     where i.space_id = p_space and i.invitee_id = target and i.status = 'pending' and i.expires_at <= now();
-  insert into public.invitations (space_id, inviter_id, invitee_id, include_history)
-    values (p_space, auth.uid(), target, coalesce(p_include_history, false));
+  begin
+    insert into public.invitations (space_id, inviter_id, invitee_id, include_history)
+      values (p_space, auth.uid(), target, coalesce(p_include_history, false));
+  exception when unique_violation then
+    return 'already_invited';
+  end;
   return 'ok';
-exception when unique_violation then
-  return 'already_invited';
 end;
 $$;
 
@@ -297,7 +335,7 @@ declare
   target uuid;
 begin
   if not private.is_owner(p_space) then return 'not_allowed'; end if;
-  select p.id into target from public.profiles p where p.username = p_username;
+  select p.id into target from public.profiles p where p.username = private.normalise_username(p_username);
   update public.shared_space_members m
     set status = 'removed',
         space_name_at_exit = (select s.name from public.shared_spaces s where s.id = p_space)
@@ -338,6 +376,8 @@ as $$
   order by m.joined_at;
 $$;
 
+-- The space name is shown only to current members, and to an invitee while the
+-- invitation is still open. Declined, revoked, expired and removed people get none.
 create function public.list_my_invitations()
 returns table (
   id uuid, direction text, space_id uuid, space_name text, other_username text, other_name text,
@@ -348,17 +388,28 @@ stable
 security definer
 set search_path = ''
 as $$
-  select i.id,
-         case when i.invitee_id = auth.uid() then 'received' else 'sent' end,
-         i.space_id, s.name, p.username, p.display_name, i.include_history,
-         case when i.status = 'pending' and i.expires_at <= now() then 'expired' else i.status end,
-         i.expires_at, i.created_at
-  from public.invitations i
-  join public.shared_spaces s on s.id = i.space_id
+  with mine as (
+    select i.*,
+           case when i.invitee_id = auth.uid() then 'received' else 'sent' end as direction,
+           case when i.status = 'pending' and i.expires_at <= now() then 'expired' else i.status end as state
+    from public.invitations i
+    where auth.uid() in (i.invitee_id, i.inviter_id)
+  ), shown as (
+    select m.*,
+           private.is_member(m.space_id) as member,
+           m.direction = 'received' and m.state = 'pending' as open_to_me
+    from mine m
+  )
+  select x.id, x.direction, x.space_id,
+         case when x.member or x.open_to_me then s.name end,
+         p.username,
+         case when x.member or x.open_to_me then p.display_name end,
+         x.include_history, x.state, x.expires_at, x.created_at
+  from shown x
+  join public.shared_spaces s on s.id = x.space_id
   join public.profiles p
-    on p.id = case when i.invitee_id = auth.uid() then i.inviter_id else i.invitee_id end
-  where auth.uid() in (i.invitee_id, i.inviter_id)
-  order by i.created_at desc;
+    on p.id = case when x.direction = 'received' then x.inviter_id else x.invitee_id end
+  order by x.created_at desc;
 $$;
 
 -- Signed-in users only. (Supabase grants new functions to anon by default.)

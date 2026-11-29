@@ -37,3 +37,7 @@ The open book is a core feature, so the table above is superseded by the build o
 | 3.9 GB RAM | Close other apps; run checks one at a time |
 | Email rate limit | Configure custom SMTP before demo |
 | Designs not provided | Plain functional UI until they arrive |
+
+## Current roadmap
+
+The tables above are historical. The current order is in [audit/AUDIT_REPORT.md](audit/AUDIT_REPORT.md), section 6.

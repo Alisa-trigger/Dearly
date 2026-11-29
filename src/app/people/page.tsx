@@ -36,22 +36,27 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
         <div>
           <section className="sheet">
             <h2>Invite someone</h2>
-            <form className="mt-3 flex flex-wrap items-end gap-3">
-              <label className="min-w-48 flex-1">
-                <span className="text-sm font-semibold">Their exact username</span>
-                <input className="input" name="q" defaultValue={q} autoCapitalize="none" autoComplete="off" required />
-              </label>
-              <button className="btn-outline">Search</button>
-            </form>
+            {owned.length === 0 ? (
+              <p className="mt-2 text-muted">Create a space first, then search for the person to invite.</p>
+            ) : (
+              <form className="mt-3 flex flex-wrap items-end gap-3">
+                <label className="min-w-48 flex-1">
+                  <span className="text-sm font-semibold">Their exact username</span>
+                  <input className="input" name="q" defaultValue={q} autoCapitalize="none" autoComplete="off" required />
+                </label>
+                <button className="btn-outline">Search</button>
+              </form>
+            )}
 
-            {query && !found && <p role="status" className="mt-4 text-muted">No one has that username.</p>}
-            {found && (
+            {found?.status === "not_found" && <p role="status" className="mt-4 text-muted">No one has that username.</p>}
+            {found?.status === "rate_limited" && (
+              <p role="alert" className="mt-4 text-red-700">Too many searches. Please try again later.</p>
+            )}
+            {found?.status === "ok" && (
               <div className="mt-4 border-t border-line pt-4">
                 <p><strong>@{found.username}</strong> · {found.display_name}</p>
                 {found.username === profile.username ? (
                   <p className="text-muted">That is you.</p>
-                ) : owned.length === 0 ? (
-                  <p className="text-muted">Create a space first, then invite them to it.</p>
                 ) : (
                   <form action={sendInvitation} className="mt-3 flex flex-col gap-3">
                     <input type="hidden" name="username" value={found.username} />
@@ -88,7 +93,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
             {sent.map((item) => (
               <div key={item.id} className="rule-row">
                 <span>
-                  @{item.other_username} · {item.space_name}
+                  @{item.other_username} · {item.space_name ?? "a shared space"}
                   <span className="block text-sm text-muted">{item.include_history ? "Whole book" : "New pages only"}</span>
                 </span>
                 <span className="flex items-center gap-3">
@@ -117,7 +122,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
                 <ReceivedInvitation key={item.id} invitation={item} />
               ) : (
                 <div key={item.id} className="rule-row">
-                  <span>@{item.other_username} · {item.space_name}</span>
+                  <span>@{item.other_username} · {item.space_name ?? "a shared space"}</span>
                   <span className="tag">{item.status}</span>
                 </div>
               ),

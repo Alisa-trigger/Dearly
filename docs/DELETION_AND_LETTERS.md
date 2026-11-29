@@ -151,3 +151,7 @@ Ownership never moves without the new owner's consent.
 | OWN-T8 | Acceptance during closure reopens the space |
 | OWN-T9 | After the date, content, files and derived data are gone; private data elsewhere is intact |
 | OWN-T10 | Owner's account deletion completes whether or not anyone accepts |
+
+### Closure while data export is not available (decision 27; proposed rule awaiting confirmation)
+
+Export (SEC-09) is later. Until it exists, **a closing space is never deleted automatically.** It stays read-only: members keep reading what they could already read and may delete their own contributions; no new writing or invitations. The departing owner's private data is still deleted at once and their contributions follow their choice. The 14-day deletion starts only after export is released. This temporarily changes decision 14's timetable and needs the owner's confirmation. Until account deletion itself exists, public sign-up stays closed on any public demo.

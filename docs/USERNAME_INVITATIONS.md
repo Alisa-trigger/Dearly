@@ -1,6 +1,6 @@
 # Username invitations
 
-**Status: rules approved 2026-11-29 (decision 26). Nothing is built.**
+**Status: rules approved (decision 26); migration revised after security review ([audit/MIGRATION_REVIEW.md](audit/MIGRATION_REVIEW.md)), not applied.**
 
 ## Fit with shared spaces
 
@@ -30,7 +30,7 @@ Profiles stay readable only by their owner. Everything else goes through narrow 
 | Function | Checks | Returns |
 |---|---|---|
 | `set_username(name)` | Caller, format, uniqueness | Success or "taken" |
-| `find_user(username)` | Signed in, **exact match only**, rate limited | Username, display name, avatar. Never email, ID of anything private, or activity |
+| `find_user(username)` | Creator of an active space, **exact match only**, 10 a minute and 50 a day | Username, display name, avatar. Never email, ID of anything private, or activity |
 | `send_invitation(space, username, include_history)` | Caller is the creator; space active; not self; not already a member; no pending duplicate | Invitation ID |
 | `respond_invitation(id, accept)` | Caller is the invitee; pending; not expired; space active. Membership and status change in one transaction | New status |
 | `revoke_invitation(id)` | Caller may invite for that space; pending | New status |

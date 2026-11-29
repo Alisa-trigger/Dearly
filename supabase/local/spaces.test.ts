@@ -54,12 +54,10 @@ describe("usernames", () => {
     await expect(as(AMNA, "update public.profiles set username = 'hacked'")).rejects.toThrow(/permission denied/);
   });
 
-  it("INV-T2: search is exact and returns only username and name", async () => {
-    const found = await as(AMNA, "select * from public.find_user('Sara_K')");
-    expect(found.rows).toEqual([{ username: "sara_k", display_name: "New member" }]);
-    for (const partial of ["sara", "%", "sara_%"]) {
-      expect((await as(AMNA, "select * from public.find_user($1)", [partial])).rows).toEqual([]);
-    }
+  it("INV-T2: only a space creator may search, and nothing else is exposed", async () => {
+    const before = await as(AMNA, "select status, username from public.find_user('sara_k')");
+    expect(before.rows).toEqual([{ status: "not_allowed", username: null }]);
+    await expect(call(HIRA, "public.set_username('x')")).resolves.toBe("invalid");
     expect((await as(AMNA, "select * from public.profiles")).rows).toHaveLength(1);
   });
 
@@ -183,9 +181,89 @@ describe("spaces and invitations", () => {
     expect((await members(space))[2].status).toBe("left");
   });
 
-  it("limits repeated searches", async () => {
-    let last = 1;
-    for (let i = 0; i < 35; i++) last = (await as(SARA, "select * from public.find_user('amna')")).rows.length;
-    expect(last).toBe(0);
+  it("search is exact, normalised and returns only the name", async () => {
+    await db.exec("delete from private.rate_events");
+    expect((await as(AMNA, "select * from public.find_user(' @Sara_K ')")).rows).toEqual([
+      { status: "ok", username: "sara_k", display_name: "New member" },
+    ]);
+    for (const partial of ["sara", "%", "sara_%"]) {
+      expect((await as(AMNA, "select status, username from public.find_user($1)", [partial])).rows).toEqual([
+        { status: "not_found", username: null },
+      ]);
+    }
+  });
+
+  it("limits repeated searches per minute and per day, and says so", async () => {
+    await db.exec("delete from private.rate_events");
+    const search = async () => (await as(AMNA, "select status from public.find_user('sara_k')")).rows[0].status;
+    const first: unknown[] = [];
+    for (let i = 0; i < 12; i++) first.push(await search());
+    expect(first.filter((s) => s === "ok")).toHaveLength(10);
+    expect(first.slice(10)).toEqual(["rate_limited", "rate_limited"]);
+    // A new minute does not reset the daily allowance.
+    for (let round = 0; round < 6; round++) {
+      await db.exec("delete from private.rate_events where action = 'lookup_minute'");
+      for (let i = 0; i < 10; i++) await search();
+    }
+    await db.exec("delete from private.rate_events where action = 'lookup_minute'");
+    expect(await search()).toBe("rate_limited");
+    expect(await call(AMNA, "public.send_invitation($1, 'nobody')", [space])).toBe("rate_limited");
+    await db.exec("delete from private.rate_events");
+  });
+
+  it("counts username attempts even when the name is taken", async () => {
+    await db.query("update public.profiles set username = null where id = $1", [HIRA]);
+    await db.exec("delete from private.rate_events");
+    const attempts: unknown[] = [];
+    for (let i = 0; i < 12; i++) attempts.push(await call(HIRA, "public.set_username('amna')"));
+    expect(attempts.slice(0, 10)).toEqual(Array(10).fill("taken"));
+    expect(attempts.slice(10)).toEqual(["rate_limited", "rate_limited"]);
+    expect(await call(HIRA, "public.set_username('hira')")).toBe("rate_limited");
+  });
+
+  it("hides the space name once someone declines, is revoked, expires, leaves or is removed", async () => {
+    await db.exec("delete from private.rate_events");
+    const names = async () =>
+      (await as(ZAIN, "select status, space_name, other_name from public.list_my_invitations()")).rows;
+    // Zain currently has: pending (open), expired, revoked, declined and accepted-then-left records.
+    const open = (await names()).filter((r) => r.status === "pending");
+    expect(open).toEqual([{ status: "pending", space_name: "Me and Sara", other_name: "New member" }]);
+    await db.query("update public.shared_spaces set name = 'Secret new name' where id = $1", [space]);
+    for (const row of (await names()).filter((r) => r.status !== "pending")) {
+      expect(row).toMatchObject({ space_name: null, other_name: null });
+    }
+    await call(ZAIN, "public.respond_invitation($1, false)", [await invitationFor(ZAIN, space)]);
+    expect((await names()).every((r) => r.space_name === null)).toBe(true);
+    expect((await as(ZAIN, "select * from public.shared_spaces")).rows).toEqual([]);
+    // Members, including the sender, still see it.
+    expect((await as(AMNA, "select distinct space_name from public.list_my_invitations()")).rows).toEqual([
+      { space_name: "Secret new name" },
+    ]);
+    await call(AMNA, "public.remove_member($1, '@Sara_K')", [space]);
+    expect((await as(SARA, "select space_name from public.list_my_invitations()")).rows).toEqual([{ space_name: null }]);
+  });
+
+  it("keeps private helpers and the username column closed to clients", async () => {
+    for (const sql of [
+      "select private.within_rate('x', 1, interval '1 day')",
+      "select private.normalise_username('x')",
+      "select private.handle_new_user()",
+      "update public.profiles set username = 'hacked'",
+      "delete from private.rate_events",
+    ]) {
+      await expect(as(AMNA, sql)).rejects.toThrow(/permission denied|trigger functions/);
+    }
+  });
+
+  it("never hands ownership to anyone when the creator's account is removed", async () => {
+    await call(AMNA, "public.send_invitation($1, 'sara_k')", [space]);
+    await call(SARA, "public.respond_invitation($1, true)", [await invitationFor(SARA, space)]);
+    await db.query("delete from auth.users where id = $1", [AMNA]);
+    const owner = await db.query("select owner_id from public.shared_spaces where id = $1", [space]);
+    expect(owner.rows).toEqual([{ owner_id: null }]);
+    const roles = await db.query("select role from public.shared_space_members where space_id = $1 and user_id = $2", [space, SARA]);
+    expect(roles.rows).toEqual([{ role: "member" }]);
+    expect(await call(SARA, "public.send_invitation($1, 'zain')", [space])).toBe("not_allowed");
+    expect((await db.query("select * from private.rate_events where user_id = $1", [AMNA])).rows).toEqual([]);
   });
 });

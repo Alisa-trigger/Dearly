@@ -1,11 +1,11 @@
 # Project audit and revised architecture
 
-2026-11-29. **For review. No code, database or infrastructure changes were made.** Per-requirement detail: [REQUIREMENTS_MATRIX.md](REQUIREMENTS_MATRIX.md).
+2026-11-29. **Updated after decision 27.** The spaces migration was then revised in the repository ([MIGRATION_REVIEW.md](MIGRATION_REVIEW.md)); it is not applied. Per-requirement detail: [REQUIREMENTS_MATRIX.md](REQUIREMENTS_MATRIX.md).
 
 ## 1. Basis and honest limits
 
-- The inventory has **267 requirements**, all preserved. It includes process, documentation and testing items, not only product features, and includes later additions.
-- **No original PRD file is in the repository.** Descriptions are summaries written from the owner's chat messages. Please save the original as `docs/MASTER_SPEC.md` so it can be checked line by line.
+- The inventory has the **original 267 requirements**, wording unchanged, plus **7 approved additions: 274**. It includes process, documentation and testing items, not only product features, and includes later additions.
+- The original specification is now in [MASTER_SPEC.md](../MASTER_SPEC.md), verbatim. Every section has requirement IDs (2.2 within PRC-02; section 21, definition of done, is a standing rule, not an ID). **A sentence-by-sentence check has not been done.** Requirement descriptions remain summaries.
 - Checks run for this audit: type check passed; 51 unit and local-database tests passed. Live tests were not rerun, because they write to the project. Last results today: permissions 13/13, app flows 10/10.
 
 ## 2. What actually works
@@ -26,7 +26,7 @@
 | Implemented and verified | 15 |
 | Implemented, unverified | 18 |
 | In progress | 31 |
-| Planned immediately | 134 |
+| Planned immediately | 141 |
 | Planned later | 63 |
 | Blocked | 6 |
 | Missing from the roadmap | 0 |
@@ -62,16 +62,24 @@ The two agents may share one service and one model. They differ by **which data 
 
 **Open book:** Yjs (a conflict-safe format) per page, each change saved to the database before delivery. Yjs and Realtime are researched but **not tried**.
 
-## 4. Conflicts that need your decision
+## 4. Decisions and remaining conflicts (updated after decision 27)
 
-| # | Conflict | Recommendation |
+| Topic | Outcome |
+|---|---|
+| Export | Later; not built now |
+| Agents | Two; mapping in [AGENT_ARCHITECTURE.md](../AGENT_ARCHITECTURE.md) |
+| Date discovery | Automatic suggestions and manual action, with approval |
+| Public demo | Sign-up closed if deletion is unfinished |
+| Page editing | Own page only |
+| New requirements | 7 added; inventory is now 274 |
+
+**Open, because two instructions differ**
+
+| # | Conflict | Kept for now |
 |---|---|---|
-| 1 | You say export is not in scope, but requirement SEC-09 (from your first specification) and your approved space-closure rule (OWN-03: members can export) require it | Keep both listed as later. Decide what closing a space offers members meanwhile |
-| 2 | AGT-02 requires four distinct agents; you now describe two | Adopt two. Keep AGT-01 to AGT-06 as separate duties inside them, and reword AGT-02 with your approval |
-| 3 | Diary text should reveal dates and reminders, but AI may read an entry only after "Add to memories" | Detect dates only in added entries, or when you press "Find dates" on an entry |
-| 4 | A public demo link is a public launch, and account deletion will probably be unfinished | Close public sign-up on the demo and use prepared accounts |
-| 5 | "Live collaborative editing" could mean co-editing one page | Unchanged: each person edits only their own page |
-| 6 | Voice was moved to later earlier today; this direction makes it immediate | Follow the newer direction, at step 8 |
+| A | "The personal companion may work with the owner's private diary" versus the approved rule that AI reads an entry only after "Add to memories" | The stricter consent rule |
+| B | Understanding Cards: your first specification has user-written cards about themselves (UND-01 to 06); the newer text describes prompts and questions | Both kept; prompts sit with shared questions (RIT) |
+| C | With no export, approved closure would delete a space members cannot save | Proposed: no automatic deletion until export exists |
 
 ## 5. Missing functionality
 
@@ -83,27 +91,26 @@ The two agents may share one service and one model. They differ by **which data 
 
 **Backend without UI, or UI without backend:** owners cannot rename or delete a space (no function or screen); companion and Our Diary appear in navigation as "soon" only.
 
-**Security and privacy gaps found in the code**
+**Security and privacy gaps**
 
-| Gap | Severity | Fix |
-|---|---|---|
-| `set_username` has no rate limit, so a new account can test unlimited names to learn which exist | Medium | Rate limit it **before the migration is applied** |
-| `list_my_invitations` still shows a space's current name to someone declined or removed | Medium | Return the name only while pending or while a member |
-| A rate-limited search says "No one has that username" | Low | Return a clear "try again later" |
-| Anyone can register any email while confirmation is off | Accepted for demo | Close sign-up on the public demo |
-| No security headers; no app-level limit on sign-in or other forms | Medium | Add before deployment |
-| A signed-in session can change the password without re-entering it | Low | Require the current password |
-| Deleting a user outside the app leaves a space with no owner | Low | Covered by the ownership workflow |
-| README describes features that do not exist | Low | Correct before submission |
+The two migration gaps and related issues are fixed in the repository and tested locally; see [MIGRATION_REVIEW.md](MIGRATION_REVIEW.md). Still open:
 
-**Details in your new direction without their own requirement ID.** They are *candidates, not part of the 267*; approve before I add them: link entries to people and places; categories separate from tags; suggested tags; complete, edit and delete reminders; reminder recurrence and no duplicates; reminders requested in conversation; shared reminders; spoken conversation with the companion; shared writing help; shared rediscovery; a privacy settings screen.
+| Gap | Fix |
+|---|---|
+| Anyone can register any email while confirmation is off | Close sign-up on the public demo |
+| No security headers; no app-level limit on sign-in or other forms | Before deployment |
+| Password change does not ask for the current password | Require it |
+| Ownerless spaces have no recovery path | Ownership workflow |
+| README describes features that do not exist | Before submission |
+
+**Still without their own requirement ID** (in your directive; not added): categories separate from tags; suggested tags; locations on entries; complete, edit and delete reminders; no duplicate reminders; reminders requested in conversation; shared reminders; spoken conversation with the companion; shared writing help; shared rediscovery.
 
 ## 6. Revised roadmap
 
 | Step | Work | Needs first | Test before moving on |
 |---|---|---|---|
 | 0 | Foundation | | Done |
-| 1 | Fix the two gaps; apply spaces migration; verify; deploy a skeleton early | Your approval and apply | Two accounts plus outsider; removal |
+| 1 | Apply the revised spaces migration; verify; deploy a skeleton early | Your approval and apply | Two accounts plus outsider; removal |
 | 2 | Live delivery trial | Step 1 | Removed member receives nothing |
 | 3 | Open book | Step 2 | Both write; disconnect and reload lose nothing |
 | 4 | Gemini test call; consent; memory indexing and retrieval | Billing; Google login | Isolation, revocation, no invented answer |
@@ -118,7 +125,7 @@ The two agents may share one service and one model. They differ by **which data 
 
 **Can run in parallel:** your billing and credit check; Google login; designs for cards and letters; companion appearance; demo script; submission text. Code steps 1 to 4 are sequential.
 
-**Realistic by 4 December:** steps 1 to 4, a simple form of 5 and 6, deployment. Steps 7 and 8 are doubtful. Steps 9 and 10 are unlikely. "Immediate" states priority, not a promise: 134 items cannot all be built and tested in about five days. Anything unfinished will be reported by ID.
+**Realistic by 4 December:** steps 1 to 4, a simple form of 5 and 6, deployment. Steps 7 and 8 are doubtful. Steps 9 and 10 are unlikely. "Immediate" states priority, not a promise: 141 items cannot all be built and tested in about five days. Anything unfinished will be reported by ID.
 
 **Testing at every step:** type check, lint, unit tests, local database tests, live tests with separate accounts, and a browser check on desktop and phone.
 
@@ -138,9 +145,14 @@ The two agents may share one service and one model. They differ by **which data 
 | Deployment and billing | Billing and credits unverified; Vercel needs Cloud Run for Google access; free projects pause after a week idle | Verify now; deploy early; set a budget alert; keep the project active |
 | Time and machine | Five days; 3.9 GB memory | Fixed order; report slips immediately |
 
-## 8. What to review
+## 8. Buildathon plan
 
-1. The architecture in section 3.
-2. The six decisions in section 4.
-3. Whether to add the candidate requirements.
-4. The roadmap order, then approval to start step 1 with the two fixes.
+| Date | Target | Demo steps covered |
+|---|---|---|
+| 29-30 Nov | Step 1; billing check; Gemini test call | Sign in, username, space, invite, accept |
+| 30 Nov-1 Dec | Steps 2 and 3 | Open book, simultaneous writing, saving |
+| 2 Dec | Step 4 | Add to memories, question, source-backed answer, revocation |
+| 3 Dec | Simple personal agent and shared agent; basic date finding if time; deploy | Companions |
+| 4 Dec | Close sign-up, prepared accounts, rehearse, submit | Whole flow |
+
+**Blockers:** migration approval; billing and event credits unverified; Google login on this machine untested; no Vercel or Cloud Run access yet.

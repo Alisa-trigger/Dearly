@@ -96,9 +96,9 @@ A feature is done only when its UI and backend work, data persists, permissions 
 
 | ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
 |---|---|---|---|---|---|---|---|---|
-| SPC-01 | 4.4 | Create shared space | P0 | Creator is owner | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests, 2026-11-29 | Migration not applied; no live test |
-| SPC-02 | 4.4 | Invite, accept, decline | P0 | Only invitee can accept | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests, 2026-11-29 | Migration not applied; no live test |
-| SPC-03 | 4.4 | Remove members and manage membership | P0 | Removed member loses access | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests, 2026-11-29 | Migration not applied; no live test |
+| SPC-01 | 4.4 | Create shared space | P0 | Creator is owner | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests 56/56; migration revised, not applied | Migration not applied; no live test |
+| SPC-02 | 4.4 | Invite, accept, decline | P0 | Only invitee can accept | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests 56/56; migration revised, not applied | Migration not applied; no live test |
+| SPC-03 | 4.4 | Remove members and manage membership | P0 | Removed member loses access | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests 56/56; migration revised, not applied | Migration not applied; no live test |
 | SPC-04 | 4.4 | Shared timeline and entries | P0 | Members only | NOT STARTED | | | |
 | SPC-05 | 4.4 | Shared images and attachments | P1 | Members only | NOT STARTED | | | SEC-06 |
 | SPC-06 | 4.4 | Comments or reactions | P2 | Members only | NOT STARTED | | | |
@@ -197,7 +197,7 @@ A feature is done only when its UI and backend work, data persists, permissions 
 | ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
 |---|---|---|---|---|---|---|---|---|
 | AGT-01 | 7.1 | Orchestrator: routing, authorised context, output validation, failures, coherent response, tracking | P0 | Routing tests | NOT STARTED | | | Google Cloud |
-| AGT-02 | 7 | Four distinct agents, each with own instructions, tools, permissions, schemas, validation, tests | P0 | Per-agent tests | NOT STARTED | | | |
+| AGT-02 | 7 | Four distinct agents, each with own instructions, tools, permissions, schemas, validation, tests | P0 | Per-agent tests | NOT STARTED | | | Wording preserved; delivered as two logical agents (decision 27) |
 | AGT-03 | 7.2 | Companion Agent | P0 | Meets §7.2 | NOT STARTED | | | |
 | AGT-04 | 7.3 | Memory Agent: extract people, places, topics, events, dates; summarise; embed; retrieve; verify; keep source and scope | P0 | Meets §7.3 | NOT STARTED | | | |
 | AGT-05 | 7.4 | Shared Understanding Agent, shared information only after backend check | P0 | Meets §7.4 | NOT STARTED | | | |
@@ -234,7 +234,7 @@ A feature is done only when its UI and backend work, data persists, permissions 
 | SEC-06 | 10 | Private buckets; validate type, size, MIME, owner, scope; signed URLs | P0 | Test 12 | NOT STARTED | | | |
 | SEC-07 | 10 | Prompt-injection defence; entries are data | P0 | Injection tests | NOT STARTED | | | |
 | SEC-08 | 10 | AI cannot change permissions, expose secrets, read unauthorised data, run SQL, send, invent or diagnose | P0 | Tool allow-lists and tests | NOT STARTED | | | |
-| SEC-09 | 10 | Data export | P1 | User downloads own data | NOT STARTED | | | |
+| SEC-09 | 10 | Data export | P1 | User downloads own data | NOT STARTED | | | Later by decision 27; not to be built now |
 | SEC-10 | 10 | Data and account deletion | P1 | Cascades verified | NOT STARTED | | | |
 | SEC-11 | 10 | Revoke shared access | P0 | Immediate | NOT STARTED | | | |
 | SEC-12 | 10 | Input validation and rate limiting | P0 | Rejects bad and excess requests | NOT STARTED | | | |
@@ -338,7 +338,7 @@ Edge cases and test definitions: [DELETION_AND_LETTERS.md](DELETION_AND_LETTERS.
 | ACD-08 | A | Understanding Cards deleted with the owner's account | P0 | ACD-T2 | NOT STARTED | | | |
 | OWN-01 | A | Owner asked to nominate a successor before deletion; otherwise eligible members invited | P0 | OWN-T1, T2 | NOT STARTED | | | |
 | OWN-02 | A | No ownership transfer without consent | P0 | OWN-T3 to T5 | NOT STARTED | | | |
-| OWN-03 | A | Safe closure when nobody accepts, preserving export of permitted data | P0 | OWN-T6 to T10 | NOT STARTED | | | 7-day and 14-day periods pending owner approval |
+| OWN-03 | A | Safe closure when nobody accepts, preserving export of permitted data | P0 | OWN-T6 to T10 | NOT STARTED | | | Export part later; see safe closure in DELETION_AND_LETTERS |
 | LFT-04 | A | Removed members keep the narrow deletion right | P0 | LFT-T8 | NOT STARTED | | | |
 | LTR-05 | A | Received letter copy survives the sender's account deletion in either choice; original deleted | P0 | LTR-T9 to T12, T15 | NOT STARTED | | | |
 | LTR-06 | A | No edit or recall; copy kept after sender leaves | P0 | LTR-T13, T14 | NOT STARTED | | | |
@@ -395,14 +395,14 @@ Designs: [USERNAME_INVITATIONS.md](USERNAME_INVITATIONS.md), [UI_DIRECTION.md](U
 
 | ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
 |---|---|---|---|---|---|---|---|---|
-| PPL-03 | A | Every user has a unique, validated username | P0 | INV-T1 | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests, 2026-11-29 | Migration not applied; no live test |
-| PPL-04 | A | Search by username shows only appropriate profile information; no private data | P0 | INV-T2, T3 | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests, 2026-11-29 | Migration not applied; no live test |
+| PPL-03 | A | Every user has a unique, validated username | P0 | INV-T1 | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests 56/56; migration revised, not applied | Migration not applied; no live test |
+| PPL-04 | A | Search by username shows only appropriate profile information; no private data | P0 | INV-T2, T3 | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests 56/56; migration revised, not applied | Migration not applied; no live test |
 | PPL-05 | A | Send a shared-space invitation; only authorised members | P0 | INV-T5 | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests, 2026-11-29 | Migration not applied; no live test |
 | PPL-06 | A | Recipient sees pending invitations in Dearly and can accept or decline | P0 | INV-T7 | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests, 2026-11-29 | Migration not applied; no live test |
 | PPL-07 | A | Membership only after server-validated acceptance; then book access by permission | P0 | INV-T6, T8 | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests, 2026-11-29 | Migration not applied; no live test |
 | PPL-08 | A | View pending, accepted and declined invitations | P0 | Lists match database | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests, 2026-11-29 | Migration not applied; no live test |
-| PPL-09 | A | No duplicate or self invitations | P0 | INV-T4 | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests, 2026-11-29 | Migration not applied; no live test |
-| PPL-10 | A | Expired, revoked and accepted invitations handled; RLS and tests | P0 | INV-T9 to T12 | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests, 2026-11-29 | Migration not applied; no live test |
+| PPL-09 | A | No duplicate or self invitations | P0 | INV-T4 | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests 56/56; migration revised, not applied | Migration not applied; no live test |
+| PPL-10 | A | Expired, revoked and accepted invitations handled; RLS and tests | P0 | INV-T9 to T12 | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests 56/56; migration revised, not applied | Migration not applied; no live test |
 | UX-08 | A | Proper redesign across authentication, home, My Diary, Our Diary, People and companion, per UI_DIRECTION | P0 | Owner approves; responsive | IN PROGRESS | src/app | Auth, home, diary, People, space pages | Our Diary and companion not built |
 | UX-09 | A | Avoid template dashboards, excess rounded cards, random gradients, needless decoration, inconsistency and dead buttons | P0 | Design review | NOT STARTED | | | Design approval |
 
@@ -419,3 +419,17 @@ Designs: [USERNAME_INVITATIONS.md](USERNAME_INVITATIONS.md), [UI_DIRECTION.md](U
 | RET-08 | A | Editing a remembered page requires the author to update memory permission | P0 | Old and new text not retrievable until updated | NOT STARTED | | | |
 
 Tiers: see [SCOPE.md](SCOPE.md).
+
+## Approved additions (decision 27)
+
+Separate new requirements; they replace none of the 267.
+
+| ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
+|---|---|---|---|---|---|---|---|---|
+| REM-01 | A | Recurring reminders | P1 | Repeats on schedule across time zones; stoppable | NOT STARTED | | | |
+| REM-02 | A | Link reminders to originating diary entries | P1 | Link opens the entry; visible only to those who may read it | NOT STARTED | | | |
+| DRY-14 | A | Link diary entries to people | P1 | Add, remove and filter by person; private to the owner | NOT STARTED | | | |
+| REM-03 | A | Automatic date recognition and reminder suggestions | P1 | Suggestions only; consent rules respected | NOT STARTED | | | |
+| REM-04 | A | Manual date-discovery action (Find dates) | P1 | Runs on request for the chosen entry | NOT STARTED | | | |
+| REM-05 | A | User approval before creating inferred reminders | P0 | No reminder or date saved without confirmation | NOT STARTED | | | |
+| REM-06 | A | Better event and milestone management | P1 | Create, edit, delete, list upcoming and past | NOT STARTED | | | |

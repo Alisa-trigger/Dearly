@@ -198,3 +198,9 @@ Run locally: `pnpm install`, then `pnpm dev`; `pnpm check` before committing.
 - Checks: typecheck passed; 51 tests passed.
 - Found: two privacy gaps in the unapplied spaces migration (unlimited username testing; space name shown after removal). Do not apply it until fixed.
 - Next: owner review.
+
+### 20. Reconciliation and migration review (2026-11-29)
+
+- Files: new `MASTER_SPEC.md` (verbatim, extracted from the session transcript on this machine), `audit/MIGRATION_REVIEW.md`; two-agent architecture; 7 added requirements; matrix and audit updated; spaces migration and its tests revised; People search handles the new result.
+- Verified: typecheck, lint, build, 56 tests; live profile and diary tests 13/13; no test users left.
+- Not done: migration not applied; its 4 live tests skip; no AI work.

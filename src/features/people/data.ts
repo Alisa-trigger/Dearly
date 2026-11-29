@@ -33,7 +33,8 @@ export type Invitation = {
   id: string;
   direction: "sent" | "received";
   space_id: string;
-  space_name: string;
+  /** Null once you can no longer see the space. */
+  space_name: string | null;
   other_username: string;
   other_name: string;
   include_history: boolean;
@@ -61,9 +62,13 @@ export async function getSpace(id: string) {
   return { ...(space.data as Space), mine: space.data.owner_id === userId, members: members.data as Member[] };
 }
 
-export async function findUser(name: string) {
+export type Lookup =
+  | { status: "ok"; username: string; display_name: string }
+  | { status: "not_found" | "rate_limited" | "not_allowed" };
+
+export async function findUser(name: string): Promise<Lookup> {
   const { supabase } = await requireUser();
   const { data, error } = await supabase.rpc("find_user", { p_username: name });
-  if (error) throw new Error("Search is not available right now.");
-  return (data as { username: string; display_name: string }[])[0] ?? null;
+  if (error || !data?.[0]) throw new Error("Search is not available right now.");
+  return data[0] as Lookup;
 }

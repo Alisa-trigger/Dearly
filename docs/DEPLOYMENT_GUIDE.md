@@ -11,3 +11,12 @@
 7. Verify on the live address: sign-up, email, login, reset, diary, sharing, AI journeys, isolation between two accounts.
 
 Note: pushes to `main` may deploy automatically once Vercel is connected, so only verified work is pushed.
+
+## Demo without account deletion (decision 27)
+
+If account deletion is unfinished, before sharing a link:
+
+1. Supabase > Authentication: turn **off** "Allow new users to sign up". This is the real control; the app flag alone does not stop direct API calls.
+2. Set `ALLOW_UNCONFIRMED_SIGNUPS=false` and hide the register links.
+3. Create the prepared demonstration accounts beforehand and share them only with judges.
+4. Label it a demo, not a production service.

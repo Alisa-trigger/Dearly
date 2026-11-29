@@ -6,7 +6,7 @@ export function ReceivedInvitation({ invitation }: { invitation: Invitation }) {
   return (
     <div className="sheet mt-3">
       <p>
-        <strong>@{invitation.other_username}</strong> invited you to “{invitation.space_name}”.
+        <strong>@{invitation.other_username}</strong> invited you to “{invitation.space_name ?? "a shared space"}”.
       </p>
       <p className="mt-1 text-sm text-muted">
         {invitation.include_history

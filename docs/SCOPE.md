@@ -280,3 +280,17 @@ Notes: ACD-08 (Understanding Cards deleted with the account) is later only becau
 | BOOK-08 | Photos, notes and other media on shared pages | NOT STARTED |
 | MED-01 | Videos in private and shared memories | NOT STARTED |
 | PPL-12 | Configurable member invitation permissions | NOT STARTED |
+
+## Approved additions (decision 27)
+
+The lists above are the original 267. These 7 are new.
+
+| ID | Requirement | Status |
+|---|---|---|
+| REM-01 | Recurring reminders | NOT STARTED |
+| REM-02 | Link reminders to originating diary entries | NOT STARTED |
+| DRY-14 | Link diary entries to people | NOT STARTED |
+| REM-03 | Automatic date recognition and reminder suggestions | NOT STARTED |
+| REM-04 | Manual date-discovery action (Find dates) | NOT STARTED |
+| REM-05 | User approval before creating inferred reminders | NOT STARTED |
+| REM-06 | Better event and milestone management | NOT STARTED |
