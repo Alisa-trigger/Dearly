@@ -1,8 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { FindDatesPanel } from "@/features/companion/find-dates-panel";
+import { companionStatus } from "@/features/companion/server/consent";
 import { deleteEntry } from "@/features/diary/actions";
 import { getEntry } from "@/features/diary/data";
 import { formatEntryDate } from "@/features/diary/format";
+
+export const maxDuration = 300;
 
 export default async function EntryPage({
   params,
@@ -14,6 +18,7 @@ export default async function EntryPage({
   const [{ id }, { saved, failed }] = await Promise.all([params, searchParams]);
   const entry = await getEntry(id);
   if (!entry) notFound();
+  const { enabled } = await companionStatus();
 
   return (
     <>
@@ -45,6 +50,13 @@ export default async function EntryPage({
           </form>
         </details>
       </div>
+      {enabled ? (
+        <FindDatesPanel entryId={entry.id} />
+      ) : (
+        <p className="mt-6 text-sm text-muted">
+          Want help spotting dates here? <Link href="/companion" className="link">Meet your companion</Link>.
+        </p>
+      )}
     </>
   );
 }

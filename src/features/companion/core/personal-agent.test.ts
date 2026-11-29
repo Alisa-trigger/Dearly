@@ -1,0 +1,91 @@
+/**
+ * Checks the code around the model (access, citations, limits) with a scripted model.
+ * This is not evidence that the AI works; see supabase/ai for real calls.
+ */
+import { describe, expect, it } from "vitest";
+import type { DiaryEntry, DiaryStore } from "./diary-store";
+import { findDates } from "./find-dates";
+import type { Content, ModelClient } from "./model";
+import { askPersonalAgent, NOT_FOUND } from "./personal-agent";
+import { searchEntries } from "./search";
+
+const entry = (id: string, date: string, title: string, body: string): DiaryEntry =>
+  ({ id, entry_date: date, title, body_text: body, mood: null, tags: [] });
+const entries = [
+  entry("e1", "2026-03-12", "Sister's birthday", "We went to Monal. It was raining."),
+  entry("e2", "2026-04-01", "Exams", "Studied all night."),
+];
+const store: DiaryStore = {
+  list: async () => entries,
+  get: async (id) => entries.find((e) => e.id === id) ?? null,
+};
+
+const call = (name: string, args: Record<string, unknown>) => ({ role: "model", parts: [{ functionCall: { name, args } }] });
+function scripted(...replies: ReturnType<typeof call>[]) {
+  const seen: { contents: Content[]; allowed: string[] }[] = [];
+  let i = 0;
+  const model: ModelClient = {
+    generate: async ({ contents, allowed }) => {
+      seen.push({ contents: [...contents], allowed });
+      return replies[Math.min(i++, replies.length - 1)];
+    },
+    json: async () => ({}),
+  };
+  return { model, seen };
+}
+const ask = (model: ModelClient) => askPersonalAgent({ question: "q", today: "2026-11-29", store, model });
+
+describe("search", () => {
+  it("ranks matches and falls back without pretending to match", () => {
+    expect(searchEntries(entries, ["monal"]).entries.map((e) => e.id)).toEqual(["e1"]);
+    expect(searchEntries(entries, ["zebra"])).toMatchObject({ matched: false });
+    expect(searchEntries(entries, [], "oldest").entries[0].id).toBe("e1");
+  });
+});
+
+describe("personal agent guards", () => {
+  it("returns sources only for entries the tools returned", async () => {
+    const { model } = scripted(
+      call("search_diary", { keywords: ["monal"] }),
+      call("answer", { reply: "You went to Monal.", uses_diary: true, source_ids: ["e1", "someone-elses-id", "e2"] }),
+    );
+    const result = await ask(model);
+    expect(result.sources.map((s) => s.id)).toEqual(["e1"]);
+    expect(result.found).toBe(true);
+  });
+
+  it("hides a diary claim that has no real source", async () => {
+    const { model } = scripted(call("answer", { reply: "You visited Paris.", uses_diary: true, source_ids: ["x"] }));
+    expect(await ask(model)).toMatchObject({ reply: NOT_FOUND, sources: [], found: false });
+  });
+
+  it("gives the model no way to open an entry outside the store", async () => {
+    const { model, seen } = scripted(
+      call("open_entry", { id: "not-mine" }),
+      call("answer", { reply: "Nothing.", uses_diary: false, source_ids: [] }),
+    );
+    await ask(model);
+    expect(JSON.stringify(seen[1].contents.at(-1))).toContain("No such entry");
+  });
+
+  it("stops after a fixed number of tool rounds", async () => {
+    const { model, seen } = scripted(call("search_diary", { keywords: ["a"] }));
+    expect(await ask(model)).toMatchObject({ reply: NOT_FOUND, searches: 4 });
+    expect(seen).toHaveLength(5);
+    expect(seen.at(-1)?.allowed).toEqual(["answer"]);
+  });
+
+  it("keeps only date suggestions that quote the entry", async () => {
+    const model: ModelClient = {
+      generate: async () => call("answer", {}),
+      json: async () => ({
+        items: [
+          { label: "Monal", kind: "event", date: "2026-03-12", quote: "went to  Monal" },
+          { label: "Invented", kind: "birthday", date: "2026-01-01", quote: "my cousin was born" },
+          { label: "Bad", kind: "party", date: null, quote: "raining" },
+        ],
+      }),
+    };
+    expect((await findDates(entries[0], model)).map((s) => s.label)).toEqual(["Monal"]);
+  });
+});

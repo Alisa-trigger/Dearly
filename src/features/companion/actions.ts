@@ -1,0 +1,106 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { requireUser } from "@/lib/auth/require-user";
+import { supabaseDiaryStore } from "./core/diary-store";
+import { findDates, type DateSuggestion } from "./core/find-dates";
+import { geminiModel } from "./core/model";
+import { askPersonalAgent, type Source, type Turn } from "./core/personal-agent";
+import { companionStatus, CONSENT_VERSION } from "./server/consent";
+import { allowCall } from "./server/limits";
+
+export type Message = Turn & { sources?: Source[] };
+export type ChatState = { messages: Message[]; error?: string };
+export type DatesState = { suggestions?: DateSuggestion[]; error?: string };
+
+const LIMITED = "You have asked a lot in a short time. Please wait a little.";
+const OFF = "Your companion is turned off.";
+
+/** Stops the person waiting indefinitely when the network or the model is slow. */
+async function withDeadline<T>(work: Promise<T>, ms = 120_000): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const limit = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error("deadline")), ms);
+  });
+  try {
+    return await Promise.race([work, limit]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function failure(error: unknown): string {
+  const status = (error as { status?: number }).status;
+  console.error("companion error", status ?? "", error instanceof Error ? error.name : "");
+  if (status === 429) return "The AI service is busy. Please try again shortly.";
+  return "Your companion could not answer just now. Your diary is not affected.";
+}
+
+export async function enableCompanion(formData: FormData): Promise<void> {
+  const { supabase } = await requireUser();
+  // Consent is only recorded when the person ticked the box after the notice.
+  if (formData.get("understood") !== "yes") redirect("/companion?problem=confirm");
+  const { error } = await supabase.auth.updateUser({
+    data: { companion_consent: { version: CONSENT_VERSION, at: new Date().toISOString() } },
+  });
+  if (error) redirect("/companion?problem=save");
+  revalidatePath("/companion");
+  redirect("/companion");
+}
+
+export async function disableCompanion(): Promise<void> {
+  const { supabase } = await requireUser();
+  const { error } = await supabase.auth.updateUser({ data: { companion_consent: null } });
+  if (error) redirect("/companion?problem=save");
+  revalidatePath("/companion");
+  redirect("/companion");
+}
+
+const question = z.string().trim().min(1, "Write a question first.").max(1000, "Please shorten your question.");
+
+export async function askCompanion(state: ChatState, formData: FormData): Promise<ChatState> {
+  const { supabase, userId, enabled } = await companionStatus();
+  const messages = (state.messages ?? []).slice(-20);
+  if (!enabled) return { messages, error: OFF };
+  const parsed = question.safeParse(formData.get("question"));
+  if (!parsed.success) return { messages, error: parsed.error.issues[0]?.message };
+  if (!allowCall(userId)) return { messages, error: LIMITED };
+
+  const sent = z.iso.date().safeParse(formData.get("today"));
+  try {
+    const answer = await withDeadline(
+      askPersonalAgent({
+        question: parsed.data,
+        history: messages,
+        today: sent.success ? sent.data : new Date().toISOString().slice(0, 10),
+        store: supabaseDiaryStore(supabase, userId),
+        model: geminiModel(),
+      }),
+    );
+    return {
+      messages: [
+        ...messages,
+        { role: "user", text: parsed.data },
+        { role: "companion", text: answer.reply, sources: answer.sources },
+      ],
+    };
+  } catch (error) {
+    return { messages, error: failure(error) };
+  }
+}
+
+export async function findEntryDates(_state: DatesState, formData: FormData): Promise<DatesState> {
+  const { supabase, userId, enabled } = await companionStatus();
+  if (!enabled) return { error: OFF };
+  const id = z.uuid().safeParse(formData.get("id"));
+  const entry = id.success ? await supabaseDiaryStore(supabase, userId).get(id.data) : null;
+  if (!entry) return { error: "That entry could not be found." };
+  if (!allowCall(userId)) return { error: LIMITED };
+  try {
+    return { suggestions: await withDeadline(findDates(entry, geminiModel())) };
+  } catch (error) {
+    return { error: failure(error) };
+  }
+}

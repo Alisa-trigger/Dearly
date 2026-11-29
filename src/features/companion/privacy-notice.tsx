@@ -13,22 +13,22 @@ export function CompanionPrivacyNotice() {
       </p>
       <ul className="mt-3 list-disc space-y-2 pl-5">
         <li>
-          <strong>Your words leave Dearly.</strong> Text from your diary is sent to Google&apos;s Gemini models to
-          answer you, find memories and notice dates. Google&apos;s terms apply to how it handles that text.
+          <strong>Your words leave Dearly.</strong> When you ask something, or press Find dates, your question and the
+          entries needed are sent to Google&apos;s Gemini models. Google&apos;s terms apply to how it handles that text.
         </li>
         <li>
-          <strong>A searchable index is made</strong> from your entries so that memories can be found.
+          <strong>Chats are not saved</strong> by Dearly yet. They disappear when you leave the page.
         </li>
         <li>
           <strong>Other people do not get your diary.</strong> People you share spaces with, and the companion for
           shared spaces, cannot read it.
         </li>
         <li>
-          <strong>It asks first</strong> before saving a date it noticed or creating a reminder.
+          <strong>It cannot save or send anything.</strong> Dates it notices are only suggestions.
         </li>
         <li>
-          <strong>Deleting an entry</strong> removes it from the index. Text already sent to Google cannot be
-          called back by Dearly.
+          <strong>Deleted entries are no longer read.</strong> Text already sent to Google cannot be called back by
+          Dearly.
         </li>
         <li>
           <strong>It can be wrong.</strong> Check the original entry it shows you. It is an AI, not a person.
