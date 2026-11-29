@@ -23,10 +23,10 @@
 
 | Status | Count |
 |---|---|
-| Implemented and verified | 15 |
-| Implemented, unverified | 18 |
-| In progress | 34 |
-| Planned immediately | 154 |
+| Implemented and verified | 41 |
+| Implemented, unverified | 4 |
+| In progress | 45 |
+| Planned immediately | 131 |
 | Planned later | 68 |
 | Blocked | 4 |
 | Missing from the roadmap | 0 |

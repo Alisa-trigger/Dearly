@@ -96,16 +96,16 @@ A feature is done only when its UI and backend work, data persists, permissions 
 
 | ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
 |---|---|---|---|---|---|---|---|---|
-| SPC-01 | 4.4 | Create shared space | P0 | Creator is owner | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests 56/56; migration revised, not applied | Migration not applied; no live test |
-| SPC-02 | 4.4 | Invite, accept, decline | P0 | Only invitee can accept | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests 56/56; migration revised, not applied | Migration not applied; no live test |
-| SPC-03 | 4.4 | Remove members and manage membership | P0 | Removed member loses access | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests 56/56; migration revised, not applied | Migration not applied; no live test |
+| SPC-01 | 4.4 | Create shared space | P0 | Creator is owner | TESTED | supabase/migrations, src/features/people | pnpm test:rls 26/26, test:auth 15/15, 2026-11-29 | |
+| SPC-02 | 4.4 | Invite, accept, decline | P0 | Only invitee can accept | TESTED | supabase/migrations, src/features/people | pnpm test:rls 26/26, test:auth 15/15, 2026-11-29 | |
+| SPC-03 | 4.4 | Remove members and manage membership | P0 | Removed member loses access | TESTED | supabase/migrations, src/features/people | pnpm test:rls 26/26, test:auth 15/15, 2026-11-29 | |
 | SPC-04 | 4.4 | Shared timeline and entries | P0 | Members only | NOT STARTED | | | |
 | SPC-05 | 4.4 | Shared images and attachments | P1 | Members only | NOT STARTED | | | SEC-06 |
 | SPC-06 | 4.4 | Comments or reactions | P2 | Members only | NOT STARTED | | | |
 | SPC-07 | 4.4 | Shared prompts and activities | P2 | Visible to members | NOT STARTED | | | RIT-01 |
 | SPC-08 | 4.4 | Shared memory search | P1 | Scoped to space | NOT STARTED | | | FND-01 |
 | SPC-09 | 4.4 | Space settings | P1 | Permissioned changes | NOT STARTED | | | |
-| SPC-10 | 4.4 | Membership permissions; membership never exposes a private diary | P0 | RLS tests pass | IN PROGRESS | supabase/migrations/20261129020000, src/features/people | Local Postgres tests, 2026-11-29 | Membership only so far |
+| SPC-10 | 4.4 | Membership permissions; membership never exposes a private diary | P0 | RLS tests pass | TESTED | supabase/migrations, src/features/people | pnpm test:rls 26/26, test:auth 15/15, 2026-11-29 | |
 
 ## Between Us and Unsaid Things
 
@@ -142,12 +142,12 @@ A feature is done only when its UI and backend work, data persists, permissions 
 | LAN-03 | 4.8 | Anniversary and birthday reminders | P1 | From confirmed dates | NOT STARTED | | | DAT-05 |
 | LAN-04 | 4.8 | Old memory resurfacing | P2 | Respects preferences | NOT STARTED | | | |
 | LAN-05 | 4.8 | Date filtering, related entries, photos and media | P2 | Works with permissions | NOT STARTED | | | |
-| FND-01 | 4.9 | Natural-language questions over authorised scope | P0 | Example questions answered | NOT STARTED | | | Google Cloud |
+| FND-01 | 4.9 | Natural-language questions over authorised scope | P0 | Example questions answered | TESTED | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Personal companion |
 | FND-02 | 4.9 | Semantic search with metadata filtering | P0 | pgvector plus filters | NOT STARTED | | | MEM-04 |
-| FND-03 | 4.9 | Grounded answer with source entry, date, excerpt, people, relevance and link | P0 | All six shown | NOT STARTED | | | |
-| FND-04 | 4.9 | Never invent; say when nothing matches | P0 | No-match test passes | NOT STARTED | | | |
+| FND-03 | 4.9 | Grounded answer with source entry, date, excerpt, people, relevance and link | P0 | All six shown | IN PROGRESS | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Source, date, excerpt, link shown; people and relevance not yet |
+| FND-04 | 4.9 | Never invent; say when nothing matches | P0 | No-match test passes | TESTED | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Personal companion |
 | FND-05 | 4.9 | Find pictures from a memory | P2 | Returns source media | NOT STARTED | | | DRY-07 |
-| DAT-01 | 4.10 | Extract birthdays, anniversaries, first meetings, milestones, events as candidates | P0 | Candidates, not facts | NOT STARTED | | | MEM-01 |
+| DAT-01 | 4.10 | Extract birthdays, anniversaries, first meetings, milestones, events as candidates | P0 | Candidates, not facts | IN PROGRESS | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Suggestions only; saving and reminders not built |
 | DAT-02 | 4.10 | Confirm, reject, edit with source shown | P0 | State persists | NOT STARTED | | | |
 | DAT-03 | 4.10 | Schedule reminders | P1 | Fire at due time | NOT STARTED | | | Scheduler |
 | DAT-04 | 4.10 | Reminder preferences | P1 | Honoured | NOT STARTED | | | |
@@ -164,9 +164,9 @@ A feature is done only when its UI and backend work, data persists, permissions 
 | CMP-02 | 4.12 | Customise appearance, colour, expressions, accessories, animation | P1 | Persisted and rendered | NOT STARTED | | | Designs |
 | CMP-03 | 4.12 | Customise name, personality, communication style, interaction preferences | P1 | Changes behaviour | NOT STARTED | | | |
 | CMP-04 | 4.12 | Voice, if supported | P2 | Optional | NOT STARTED | | | |
-| CMP-05 | 4.12 | Writing help, organising, reflection, prompts | P0 | Uses only authorised content | NOT STARTED | | | AGT-03 |
-| CMP-06 | 4.12 | Discuss and find memories, summarise, manage dates, suggest actions | P1 | Routed to correct agent | NOT STARTED | | | AGT-01 |
-| CMP-07 | 4.12 | Never claims to be human, fosters dependency, guilts, fakes knowledge or leaks others' data | P0 | Tests | NOT STARTED | | | |
+| CMP-05 | 4.12 | Writing help, organising, reflection, prompts | P0 | Uses only authorised content | IN PROGRESS | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Chat only; writing help not separately tested |
+| CMP-06 | 4.12 | Discuss and find memories, summarise, manage dates, suggest actions | P1 | Routed to correct agent | IN PROGRESS | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Chat only; writing help not separately tested |
+| CMP-07 | 4.12 | Never claims to be human, fosters dependency, guilts, fakes knowledge or leaks others' data | P0 | Tests | IN PROGRESS | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Chat only; writing help not separately tested |
 | LIV-01 | 4.13 | Online status and last active, configurable | P2 | Can be disabled | NOT STARTED | | | Realtime |
 | LIV-02 | 4.13 | Writing indicator in shared spaces only; never private typing | P2 | No private signal sent | NOT STARTED | | | |
 | LIV-03 | 4.13 | Realtime shared updates and new-entry notice; handles disconnect | P2 | Members only | NOT STARTED | | | |
@@ -183,7 +183,7 @@ A feature is done only when its UI and backend work, data persists, permissions 
 |---|---|---|---|---|---|---|---|---|
 | STK-01 | 5 | Next.js App Router, TypeScript, React, Tailwind, modular components | P0 | Production build passes | IN PROGRESS | src/app | pnpm check passed, Operation 6 | Feature components not built |
 | STK-02 | 5 | Supabase PostgreSQL, Auth, Storage, Realtime, RLS, pgvector; no Firebase | P0 | In use | NOT STARTED | | | Supabase project |
-| STK-03 | 5 | Gemini primary; ADK TypeScript preferred; verify packages and models | P0 | Verified by a real call | IN PROGRESS | AGENT_ARCHITECTURE | Live test calls HTTP 200, 2026-11-29 | gemini-3.8-flash (us) and gemini-embedding-001 (us-central1) answered; ADK not tried |
+| STK-03 | 5 | Gemini primary; ADK TypeScript preferred; verify packages and models | P0 | Verified by a real call | IN PROGRESS | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Google SDK, not ADK; injection not specifically tested |
 | STK-04 | 5 | Cloud Run for agent backend if compatible; Vercel for frontend | P1 | Deployed or reasoned alternative | NOT STARTED | | | Accounts |
 | STK-05 | 5,19 | Modular monolith with separated layers | P0 | No business logic in UI | NOT STARTED | | | |
 | STK-06 | 19 | No unnecessary dependencies or silent stack changes | P1 | Changes logged and approved | IN PROGRESS | DECISION_LOG | | |
@@ -198,12 +198,12 @@ A feature is done only when its UI and backend work, data persists, permissions 
 |---|---|---|---|---|---|---|---|---|
 | AGT-01 | 7.1 | Orchestrator: routing, authorised context, output validation, failures, coherent response, tracking | P0 | Routing tests | NOT STARTED | | | Google Cloud |
 | AGT-02 | 7 | Four distinct agents, each with own instructions, tools, permissions, schemas, validation, tests | P0 | Per-agent tests | NOT STARTED | | | Wording preserved; delivered as two logical agents (decision 27) |
-| AGT-03 | 7.2 | Companion Agent | P0 | Meets §7.2 | NOT STARTED | | | |
-| AGT-04 | 7.3 | Memory Agent: extract people, places, topics, events, dates; summarise; embed; retrieve; verify; keep source and scope | P0 | Meets §7.3 | NOT STARTED | | | |
+| AGT-03 | 7.2 | Companion Agent | P0 | Meets §7.2 | IN PROGRESS | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Chat only; writing help not separately tested |
+| AGT-04 | 7.3 | Memory Agent: extract people, places, topics, events, dates; summarise; embed; retrieve; verify; keep source and scope | P0 | Meets §7.3 | IN PROGRESS | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | No embeddings, extraction or run records yet |
 | AGT-05 | 7.4 | Shared Understanding Agent, shared information only after backend check | P0 | Meets §7.4 | NOT STARTED | | | |
 | AGT-06 | 7.5 | Life Events Agent; drafts only, no sending | P0 | Meets §7.5 | NOT STARTED | | | |
-| AGT-07 | 7.6 | Each run: task id, input validation, context, tools, structured output, errors, status, logging, tests | P0 | agent_runs row per run | NOT STARTED | | | |
-| AGT-08 | 7.6 | Permissions and persistence are deterministic code; model never decides access | P0 | Access resolved before model call | NOT STARTED | | | |
+| AGT-07 | 7.6 | Each run: task id, input validation, context, tools, structured output, errors, status, logging, tests | P0 | agent_runs row per run | IN PROGRESS | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | No embeddings, extraction or run records yet |
+| AGT-08 | 7.6 | Permissions and persistence are deterministic code; model never decides access | P0 | Access resolved before model call | TESTED | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Personal companion |
 | WFL-01 | 8A | Voice or text to approved entry, extraction, embeddings, storage with source and permissions, then grounded recall | P0 | All 13 steps and recall work | NOT STARTED | | | |
 | WFL-02 | 8B | Shared card to permitted question; facts separated from suggestions; private diary never read | P0 | Two-account test | NOT STARTED | | | |
 | WFL-03 | 8C | Candidate date, confirm or edit, reminder, resurfacing | P0 | End to end | NOT STARTED | | | |
@@ -229,11 +229,11 @@ A feature is done only when its UI and backend work, data persists, permissions 
 | SEC-01 | 10 | Private diary readable only by owner and owner's processing | P0 | Tests 1, 7 | IN PROGRESS | supabase/migrations | test:rls 13/13, test:auth 10/10, 2026-11-29 | Agent processing not built |
 | SEC-02 | 10 | Shared data only to authorised members | P0 | Tests 3-6 | NOT STARTED | | | |
 | SEC-03 | 10,A | RLS on every sensitive table, tested with different users | P0 | Policy tests pass | IN PROGRESS | supabase/migrations | test:rls 13/13, test:auth 10/10, 2026-11-29 | 4 tables so far |
-| SEC-04 | 10 | Permissions enforced server side before retrieval or model call; not frontend or prompts | P0 | Tests | NOT STARTED | | | |
+| SEC-04 | 10 | Permissions enforced server side before retrieval or model call; not frontend or prompts | P0 | Tests | IN PROGRESS | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Google SDK, not ADK; injection not specifically tested |
 | SEC-05 | 10,11,A | Secret key server only; independent identity and permission checks when used | P0 | Bundle contains no secret | NOT STARTED | | | |
 | SEC-06 | 10 | Private buckets; validate type, size, MIME, owner, scope; signed URLs | P0 | Test 12 | NOT STARTED | | | |
-| SEC-07 | 10 | Prompt-injection defence; entries are data | P0 | Injection tests | NOT STARTED | | | |
-| SEC-08 | 10 | AI cannot change permissions, expose secrets, read unauthorised data, run SQL, send, invent or diagnose | P0 | Tool allow-lists and tests | NOT STARTED | | | |
+| SEC-07 | 10 | Prompt-injection defence; entries are data | P0 | Injection tests | IN PROGRESS | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Google SDK, not ADK; injection not specifically tested |
+| SEC-08 | 10 | AI cannot change permissions, expose secrets, read unauthorised data, run SQL, send, invent or diagnose | P0 | Tool allow-lists and tests | IN PROGRESS | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Google SDK, not ADK; injection not specifically tested |
 | SEC-09 | 10 | Data export | P1 | User downloads own data | NOT STARTED | | | Later by decision 27; not to be built now |
 | SEC-10 | 10 | Data and account deletion | P1 | Cascades verified | NOT STARTED | | | |
 | SEC-11 | 10 | Revoke shared access | P0 | Immediate | NOT STARTED | | | |
@@ -263,10 +263,10 @@ A feature is done only when its UI and backend work, data persists, permissions 
 | TST-01 | 13 | User A cannot read B's private diary | P0 | Automated test | TESTED | supabase/tests/diary.rls.test.ts | test:rls 13/13, test:auth 10/10, 2026-11-29 | |
 | TST-02 | 13 | A cannot read B's private letters | P0 | Automated test | NOT STARTED | | | |
 | TST-03 | 13 | Members read authorised shared entries | P0 | Automated test | NOT STARTED | | | |
-| TST-04 | 13 | Non-members cannot access a space | P0 | Automated test | NOT STARTED | | | |
-| TST-05 | 13 | Revoked members lose access | P0 | Automated test | NOT STARTED | | | |
+| TST-04 | 13 | Non-members cannot access a space | P0 | Automated test | TESTED | supabase/migrations, src/features/people | pnpm test:rls 26/26, test:auth 15/15, 2026-11-29 | |
+| TST-05 | 13 | Revoked members lose access | P0 | Automated test | TESTED | supabase/migrations, src/features/people | pnpm test:rls 26/26, test:auth 15/15, 2026-11-29 | |
 | TST-06 | 13 | Cards visible only to authorised recipients | P0 | Automated test | NOT STARTED | | | |
-| TST-07 | 13 | Private content never reaches another user's agent | P0 | Automated test | NOT STARTED | | | |
+| TST-07 | 13 | Private content never reaches another user's agent | P0 | Automated test | TESTED | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Personal companion |
 | TST-08 | 13 | Retrieval cannot cross permissions | P0 | Automated test | NOT STARTED | | | |
 | TST-09 | 13 | Deleting a source removes derived embeddings and caches | P0 | Automated test | NOT STARTED | | | |
 | TST-10 | 13 | Unconfirmed dates cannot trigger reminders | P0 | Automated test | NOT STARTED | | | |
@@ -369,13 +369,13 @@ Design: [SHARED_BOOK_AND_MEMORY.md](SHARED_BOOK_AND_MEMORY.md). Earlier rows rem
 | BOOK-09 | A | Optimised for two people; more participants possible later | P1 | Schema has no two-person limit | NOT STARTED | | | |
 | BOOK-10 | A | Removed members stop receiving live writing | P0 | Removal during a live session | NOT STARTED | | | |
 | MED-01 | A | Videos in private and shared memories | P2 | Private upload and playback | NOT STARTED | | | Storage limits |
-| PPL-01 | A | Add or invite friends and family | P0 | Invitation by username accepted by the intended person; link invites later | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests, 2026-11-29 | Migration not applied; no live test |
+| PPL-01 | A | Add or invite friends and family | P0 | Invitation by username accepted by the intended person; link invites later | TESTED | supabase/migrations, src/features/people | pnpm test:rls 26/26, test:auth 15/15, 2026-11-29 | |
 | PPL-02 | A | Several shared spaces and diaries, each with own members, content, memory index and permissions | P0 | No cross-space access | IN PROGRESS | supabase/migrations/20261129020000, src/features/people | Local Postgres tests, 2026-11-29 | Spaces and members; books and memory not built |
 | RET-01 | A | Distinguish personal memories, shared memories and explicit copies | P0 | Separate scope and source | NOT STARTED | | | |
 | RET-02 | A | Evidence from entries, book pages, photos and descriptions, dates, transcripts, people and places | P0 | Each source type retrievable | NOT STARTED | | | |
 | RET-03 | A | Time and order questions: last year, first, last birthday, a given month | P0 | Example questions pass | NOT STARTED | | | |
 | RET-04 | A | Answers include dates, excerpts and links to authorised originals; nothing invented | P0 | Citation check; no-match case | NOT STARTED | | | |
-| RET-05 | A | Never another person's private diary through a shared space | P0 | Two-account test | NOT STARTED | | | |
+| RET-05 | A | Never another person's private diary through a shared space | P0 | Two-account test | TESTED | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Personal companion |
 | CMP-08 | A | Companion keeps conversation history; visual companion and backend agent are separate | P1 | History persists; avatar has no access of its own | NOT STARTED | | | |
 
 ## Open book refinements (decision 24)
@@ -395,14 +395,14 @@ Designs: [USERNAME_INVITATIONS.md](USERNAME_INVITATIONS.md), [UI_DIRECTION.md](U
 
 | ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
 |---|---|---|---|---|---|---|---|---|
-| PPL-03 | A | Every user has a unique, validated username | P0 | INV-T1 | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests 56/56; migration revised, not applied | Migration not applied; no live test |
-| PPL-04 | A | Search by username shows only appropriate profile information; no private data | P0 | INV-T2, T3 | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests 56/56; migration revised, not applied | Migration not applied; no live test |
-| PPL-05 | A | Send a shared-space invitation; only authorised members | P0 | INV-T5 | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests, 2026-11-29 | Migration not applied; no live test |
-| PPL-06 | A | Recipient sees pending invitations in Dearly and can accept or decline | P0 | INV-T7 | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests, 2026-11-29 | Migration not applied; no live test |
-| PPL-07 | A | Membership only after server-validated acceptance; then book access by permission | P0 | INV-T6, T8 | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests, 2026-11-29 | Migration not applied; no live test |
-| PPL-08 | A | View pending, accepted and declined invitations | P0 | Lists match database | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests, 2026-11-29 | Migration not applied; no live test |
-| PPL-09 | A | No duplicate or self invitations | P0 | INV-T4 | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests 56/56; migration revised, not applied | Migration not applied; no live test |
-| PPL-10 | A | Expired, revoked and accepted invitations handled; RLS and tests | P0 | INV-T9 to T12 | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests 56/56; migration revised, not applied | Migration not applied; no live test |
+| PPL-03 | A | Every user has a unique, validated username | P0 | INV-T1 | TESTED | supabase/migrations, src/features/people | pnpm test:rls 26/26, test:auth 15/15, 2026-11-29 | |
+| PPL-04 | A | Search by username shows only appropriate profile information; no private data | P0 | INV-T2, T3 | TESTED | supabase/migrations, src/features/people | pnpm test:rls 26/26, test:auth 15/15, 2026-11-29 | |
+| PPL-05 | A | Send a shared-space invitation; only authorised members | P0 | INV-T5 | TESTED | supabase/migrations, src/features/people | pnpm test:rls 26/26, test:auth 15/15, 2026-11-29 | |
+| PPL-06 | A | Recipient sees pending invitations in Dearly and can accept or decline | P0 | INV-T7 | TESTED | supabase/migrations, src/features/people | pnpm test:rls 26/26, test:auth 15/15, 2026-11-29 | |
+| PPL-07 | A | Membership only after server-validated acceptance; then book access by permission | P0 | INV-T6, T8 | TESTED | supabase/migrations, src/features/people | pnpm test:rls 26/26, test:auth 15/15, 2026-11-29 | |
+| PPL-08 | A | View pending, accepted and declined invitations | P0 | Lists match database | TESTED | supabase/migrations, src/features/people | pnpm test:rls 26/26, test:auth 15/15, 2026-11-29 | |
+| PPL-09 | A | No duplicate or self invitations | P0 | INV-T4 | TESTED | supabase/migrations, src/features/people | pnpm test:rls 26/26, test:auth 15/15, 2026-11-29 | |
+| PPL-10 | A | Expired, revoked and accepted invitations handled; RLS and tests | P0 | INV-T9 to T12 | TESTED | supabase/migrations, src/features/people | pnpm test:rls 26/26, test:auth 15/15, 2026-11-29 | |
 | UX-08 | A | Proper redesign across authentication, home, My Diary, Our Diary, People and companion, per UI_DIRECTION | P0 | Owner approves; responsive | IN PROGRESS | src/app | Auth, home, diary, People, space pages | Our Diary and companion not built |
 | UX-09 | A | Avoid template dashboards, excess rounded cards, random gradients, needless decoration, inconsistency and dead buttons | P0 | Design review | NOT STARTED | | | Design approval |
 
@@ -411,9 +411,9 @@ Designs: [USERNAME_INVITATIONS.md](USERNAME_INVITATIONS.md), [UI_DIRECTION.md](U
 
 | ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
 |---|---|---|---|---|---|---|---|---|
-| PPL-11 | A | Only the space creator invites in the MVP | P0 | INV-T5 | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests, 2026-11-29 | Migration not applied; no live test |
+| PPL-11 | A | Only the space creator invites in the MVP | P0 | INV-T5 | TESTED | supabase/migrations, src/features/people | pnpm test:rls 26/26, test:auth 15/15, 2026-11-29 | |
 | PPL-12 | A | Configurable member invitation permissions | P2 | Creator can allow members | NOT STARTED | | | |
-| PPL-13 | A | Creator explicitly chooses history access before sending; default none; clearly stated | P0 | HIS-T1 to T4 | IMPLEMENTED | supabase/migrations/20261129020000, src/features/people | Local Postgres tests, 2026-11-29 | Migration not applied; no live test |
+| PPL-13 | A | Creator explicitly chooses history access before sending; default none; clearly stated | P0 | HIS-T1 to T4 | TESTED | src/features/people | pnpm test:rls 26/26, test:auth 15/15, 2026-11-29 | Default and storage tested; page restriction comes with the book |
 | BOOK-15 | A | Participants see shared history with authorship and revision records, within their access | P0 | HIS-T5 | NOT STARTED | | | |
 | RET-07 | A | Retrieval honours history access | P0 | HIS-T6 | NOT STARTED | | | |
 | RET-08 | A | Editing a remembered page requires the author to update memory permission | P0 | Old and new text not retrievable until updated | NOT STARTED | | | Applies to shared pages (decision 28) |
@@ -429,9 +429,9 @@ Separate new requirements; they replace none of the 267.
 | REM-01 | A | Recurring reminders | P1 | Repeats on schedule across time zones; stoppable | NOT STARTED | | | |
 | REM-02 | A | Link reminders to originating diary entries | P1 | Link opens the entry; visible only to those who may read it | NOT STARTED | | | |
 | DRY-14 | A | Link diary entries to people | P1 | Add, remove and filter by person; private to the owner | NOT STARTED | | | |
-| REM-03 | A | Automatic date recognition and reminder suggestions | P1 | Suggestions only; consent rules respected | NOT STARTED | | | |
-| REM-04 | A | Manual date-discovery action (Find dates) | P1 | Runs on request for the chosen entry | NOT STARTED | | | |
-| REM-05 | A | User approval before creating inferred reminders | P0 | No reminder or date saved without confirmation | NOT STARTED | | | |
+| REM-03 | A | Automatic date recognition and reminder suggestions | P1 | Suggestions only; consent rules respected | IN PROGRESS | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Suggestions only; saving and reminders not built |
+| REM-04 | A | Manual date-discovery action (Find dates) | P1 | Runs on request for the chosen entry | TESTED | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Personal companion |
+| REM-05 | A | User approval before creating inferred reminders | P0 | No reminder or date saved without confirmation | IN PROGRESS | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Suggestions only; saving and reminders not built |
 | REM-06 | A | Better event and milestone management | P1 | Create, edit, delete, list upcoming and past | NOT STARTED | | | |
 
 ## Additions from the audit and final decisions (decision 28)
@@ -448,12 +448,12 @@ Separate new requirements; they replace none of the 267.
 | DRY-16 | A | Categories for entries | P2 | Assign and filter, separate from tags | NOT STARTED | | | DRY-01 |
 | DRY-17 | A | Suggested tags and organisation | P2 | Suggestions only, applied on approval | NOT STARTED | | | CMP-10 |
 | CMP-09 | A | Spoken conversation with the companion | P1 | Voice in and a typed or spoken reply | NOT STARTED | | | VOX-03 |
-| CMP-10 | A | Personal companion uses the user's own saved diary entries without Add to memories | P0 | Own entries only; drafts excluded; deleted entries excluded | NOT STARTED | | | DRY-01, MEM-04 |
+| CMP-10 | A | Personal companion uses the user's own saved diary entries without Add to memories | P0 | Own entries only; drafts excluded; deleted entries excluded | TESTED | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Personal companion |
 | BOOK-16 | A | Shared Memory Agent helps with shared diary writing | P2 | Suggests only; never writes a page | NOT STARTED | | | BOOK-02, AGT-04 |
 | RET-09 | A | Rediscovery of shared memories | P2 | Only consented content the member may read | NOT STARTED | | | RET-06 |
 | UND-07 | A | AI-generated questions and prompts that help people understand each other | P1 | Optional; no profiling; uses no private diary of another person | NOT STARTED | | | UND-01 |
 | SEC-15 | A | Privacy settings screen | P2 | Shows and changes sharing and AI consent | NOT STARTED | | | RET-06 |
 | OWN-04 | A | Shared-space content is preserved, not deleted automatically, until an export and closure process exists | P0 | No automatic deletion path | NOT STARTED | | | SEC-09, OWN-01 |
-| OWN-05 | A | Ownership is never transferred silently or left undefined | P0 | Ownerless space has a defined read-only state | NOT STARTED | | | SPC-01 |
+| OWN-05 | A | Ownership is never transferred silently or left undefined | P0 | Ownerless space has a defined read-only state | TESTED | supabase/migrations, src/features/people | pnpm test:rls 26/26, test:auth 15/15, 2026-11-29 | |
 | DEP-03 | A | Close public sign-up on the demo while account deletion is unavailable | P0 | Direct API sign-up refused | NOT STARTED | | | DEP-01 |
-| SEC-16 | A | Clear privacy notice that the Personal AI Companion can access the private diary, shown before the user enables it; companion off until enabled | P0 | Notice precedes an explicit enable action; no diary processing before it | IN PROGRESS | src/features/companion | Browser check desktop and phone 2026-11-29; no controls, no AI code | Enable control and gate not built |
+| SEC-16 | A | Clear privacy notice that the Personal AI Companion can access the private diary, shown before the user enables it; companion off until enabled | P0 | Notice precedes an explicit enable action; no diary processing before it | TESTED | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Personal companion |

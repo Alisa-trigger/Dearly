@@ -6,10 +6,10 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 
 | Status | Count |
 |---|---|
-| 1 Verified | 15 |
-| 2 Unverified | 18 |
-| 3 In progress | 34 |
-| 4 Immediate | 154 |
+| 1 Verified | 41 |
+| 2 Unverified | 4 |
+| 3 In progress | 45 |
+| 4 Immediate | 131 |
 | 5 Later | 68 |
 | 6 Blocked | 4 |
 | 7 Missing or omitted | 0 |
@@ -105,29 +105,29 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 
 | ID | Source | Requirement | Agent or system | Status | Database | UI | AI | Acceptance criteria | Next step |
 |---|---|---|---|---|---|---|---|---|---|
-| SPC-01 | 4.4 | Create shared space | Web app + database | 2 Unverified | shared_spaces, members, invitations | /people, /spaces | none | Creator is owner | Verify live: Migration not applied; no live test |
-| SPC-02 | 4.4 | Invite, accept, decline | Web app + database | 2 Unverified | shared_spaces, members, invitations | /people, /spaces | none | Only invitee can accept | Verify live: Migration not applied; no live test |
-| SPC-03 | 4.4 | Remove members and manage membership | Web app + database | 2 Unverified | shared_spaces, members, invitations | /people, /spaces | none | Removed member loses access | Verify live: Migration not applied; no live test |
+| SPC-01 | 4.4 | Create shared space | Web app + database | 1 Verified | shared_spaces, members, invitations | /people, /spaces | none | Creator is owner | Keep covered by tests |
+| SPC-02 | 4.4 | Invite, accept, decline | Web app + database | 1 Verified | shared_spaces, members, invitations | /people, /spaces | none | Only invitee can accept | Keep covered by tests |
+| SPC-03 | 4.4 | Remove members and manage membership | Web app + database | 1 Verified | shared_spaces, members, invitations | /people, /spaces | none | Removed member loses access | Keep covered by tests |
 | SPC-04 | 4.4 | Shared timeline and entries | Web app + database | 4 Immediate | shared_spaces, members, invitations | /people, /spaces | none | Members only | Build in step 3 |
 | SPC-05 | 4.4 | Shared images and attachments | Web app + database | 4 Immediate | shared_spaces, members, invitations | /people, /spaces | none | Members only | Build in step 9 |
 | SPC-06 | 4.4 | Comments or reactions | Web app + database | 5 Later | shared_spaces, members, invitations | /people, /spaces | none | Members only | Build after the buildathon |
 | SPC-07 | 4.4 | Shared prompts and activities | Web app + database | 5 Later | shared_spaces, members, invitations | /people, /spaces | none | Visible to members | Build after the buildathon |
 | SPC-08 | 4.4 | Shared memory search | Web app + database | 4 Immediate | shared_spaces, members, invitations | /people, /spaces | none | Scoped to space | Build in step 6 |
 | SPC-09 | 4.4 | Space settings | Web app + database | 5 Later | shared_spaces, members, invitations | /people, /spaces | none | Permissioned changes | Build after the buildathon |
-| SPC-10 | 4.4 | Membership permissions; membership never exposes a private diary | Web app + database | 3 In progress | shared_spaces, members, invitations | /people, /spaces | none | RLS tests pass | Finish in step 1: Membership only so far |
-| PPL-01 | A | Add or invite friends and family | Database + server | 2 Unverified | profiles.username, invitations | /people | none | Invitation by username accepted by the intended person; link invites later | Verify live: Migration not applied; no live test |
+| SPC-10 | 4.4 | Membership permissions; membership never exposes a private diary | Web app + database | 1 Verified | shared_spaces, members, invitations | /people, /spaces | none | RLS tests pass | Keep covered by tests |
+| PPL-01 | A | Add or invite friends and family | Database + server | 1 Verified | profiles.username, invitations | /people | none | Invitation by username accepted by the intended person; link invites later | Keep covered by tests |
 | PPL-02 | A | Several shared spaces and diaries, each with own members, content, memory index and permissions | Database + server | 3 In progress | profiles.username, invitations | /people | none | No cross-space access | Finish in step 6: Spaces and members; books and memory not built |
-| PPL-03 | A | Every user has a unique, validated username | Database + server | 2 Unverified | profiles.username, invitations | /people | none | INV-T1 | Verify live: Migration not applied; no live test |
-| PPL-04 | A | Search by username shows only appropriate profile information; no private data | Database + server | 2 Unverified | profiles.username, invitations | /people | none | INV-T2, T3 | Verify live: Migration not applied; no live test |
-| PPL-05 | A | Send a shared-space invitation; only authorised members | Database + server | 2 Unverified | profiles.username, invitations | /people | none | INV-T5 | Verify live: Migration not applied; no live test |
-| PPL-06 | A | Recipient sees pending invitations in Dearly and can accept or decline | Database + server | 2 Unverified | profiles.username, invitations | /people | none | INV-T7 | Verify live: Migration not applied; no live test |
-| PPL-07 | A | Membership only after server-validated acceptance; then book access by permission | Database + server | 2 Unverified | profiles.username, invitations | /people | none | INV-T6, T8 | Verify live: Migration not applied; no live test |
-| PPL-08 | A | View pending, accepted and declined invitations | Database + server | 2 Unverified | profiles.username, invitations | /people | none | Lists match database | Verify live: Migration not applied; no live test |
-| PPL-09 | A | No duplicate or self invitations | Database + server | 2 Unverified | profiles.username, invitations | /people | none | INV-T4 | Verify live: Migration not applied; no live test |
-| PPL-10 | A | Expired, revoked and accepted invitations handled; RLS and tests | Database + server | 2 Unverified | profiles.username, invitations | /people | none | INV-T9 to T12 | Verify live: Migration not applied; no live test |
-| PPL-11 | A | Only the space creator invites in the MVP | Database + server | 2 Unverified | profiles.username, invitations | /people | none | INV-T5 | Verify live: Migration not applied; no live test |
+| PPL-03 | A | Every user has a unique, validated username | Database + server | 1 Verified | profiles.username, invitations | /people | none | INV-T1 | Keep covered by tests |
+| PPL-04 | A | Search by username shows only appropriate profile information; no private data | Database + server | 1 Verified | profiles.username, invitations | /people | none | INV-T2, T3 | Keep covered by tests |
+| PPL-05 | A | Send a shared-space invitation; only authorised members | Database + server | 1 Verified | profiles.username, invitations | /people | none | INV-T5 | Keep covered by tests |
+| PPL-06 | A | Recipient sees pending invitations in Dearly and can accept or decline | Database + server | 1 Verified | profiles.username, invitations | /people | none | INV-T7 | Keep covered by tests |
+| PPL-07 | A | Membership only after server-validated acceptance; then book access by permission | Database + server | 1 Verified | profiles.username, invitations | /people | none | INV-T6, T8 | Keep covered by tests |
+| PPL-08 | A | View pending, accepted and declined invitations | Database + server | 1 Verified | profiles.username, invitations | /people | none | Lists match database | Keep covered by tests |
+| PPL-09 | A | No duplicate or self invitations | Database + server | 1 Verified | profiles.username, invitations | /people | none | INV-T4 | Keep covered by tests |
+| PPL-10 | A | Expired, revoked and accepted invitations handled; RLS and tests | Database + server | 1 Verified | profiles.username, invitations | /people | none | INV-T9 to T12 | Keep covered by tests |
+| PPL-11 | A | Only the space creator invites in the MVP | Database + server | 1 Verified | profiles.username, invitations | /people | none | INV-T5 | Keep covered by tests |
 | PPL-12 | A | Configurable member invitation permissions | Database + server | 5 Later | profiles.username, invitations | /people | none | Creator can allow members | Build after the buildathon |
-| PPL-13 | A | Creator explicitly chooses history access before sending; default none; clearly stated | Database + server | 2 Unverified | profiles.username, invitations | /people | none | HIS-T1 to T4 | Verify live: Migration not applied; no live test |
+| PPL-13 | A | Creator explicitly chooses history access before sending; default none; clearly stated | Database + server | 1 Verified | profiles.username, invitations | /people | none | HIS-T1 to T4 | Keep covered by tests |
 
 ## Letters and shared writing (6)
 
@@ -182,10 +182,10 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 
 | ID | Source | Requirement | Agent or system | Status | Database | UI | AI | Acceptance criteria | Next step |
 |---|---|---|---|---|---|---|---|---|---|
-| FND-01 | 4.9 | Natural-language questions over authorised scope | Personal and Shared Memory agents | 4 Immediate | memories, embeddings | Companion | Retrieval, embeddings | Example questions answered | Build in step 4 |
+| FND-01 | 4.9 | Natural-language questions over authorised scope | Personal and Shared Memory agents | 1 Verified | memories, embeddings | Companion | Retrieval, embeddings | Example questions answered | Keep covered by tests |
 | FND-02 | 4.9 | Semantic search with metadata filtering | Personal and Shared Memory agents | 4 Immediate | memories, embeddings | Companion | Retrieval, embeddings | pgvector plus filters | Build in step 4 |
-| FND-03 | 4.9 | Grounded answer with source entry, date, excerpt, people, relevance and link | Personal and Shared Memory agents | 4 Immediate | memories, embeddings | Companion | Retrieval, embeddings | All six shown | Build in step 4 |
-| FND-04 | 4.9 | Never invent; say when nothing matches | Personal and Shared Memory agents | 4 Immediate | memories, embeddings | Companion | Retrieval, embeddings | No-match test passes | Build in step 4 |
+| FND-03 | 4.9 | Grounded answer with source entry, date, excerpt, people, relevance and link | Personal and Shared Memory agents | 3 In progress | memories, embeddings | Companion | Retrieval, embeddings | All six shown | Finish in step 4: Source, date, excerpt, link shown; people and relevance not yet |
+| FND-04 | 4.9 | Never invent; say when nothing matches | Personal and Shared Memory agents | 1 Verified | memories, embeddings | Companion | Retrieval, embeddings | No-match test passes | Keep covered by tests |
 | FND-05 | 4.9 | Find pictures from a memory | Personal and Shared Memory agents | 4 Immediate | memories, embeddings | Companion | Retrieval, embeddings | Returns source media | Build in step 9 |
 | MEM-01 | 8A | Extract structured information from approved entries only | Personal and Shared Memory agents | 4 Immediate | memories, sources, embeddings, consents | Add to memories | Extraction, embeddings | Unapproved never processed | Build in step 4 |
 | MEM-02 | 10 | Users edit and correct extracted memories | Personal and Shared Memory agents | 4 Immediate | memories, sources, embeddings, consents | Add to memories | Extraction, embeddings | Corrections persist | Build in step 4 |
@@ -195,7 +195,7 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 | RET-02 | A | Evidence from entries, book pages, photos and descriptions, dates, transcripts, people and places | Personal and Shared Memory agents | 4 Immediate | memories, sources, consents | Companion | Retrieval | Each source type retrievable | Build in step 4 |
 | RET-03 | A | Time and order questions: last year, first, last birthday, a given month | Personal and Shared Memory agents | 4 Immediate | memories, sources, consents | Companion | Retrieval | Example questions pass | Build in step 4 |
 | RET-04 | A | Answers include dates, excerpts and links to authorised originals; nothing invented | Personal and Shared Memory agents | 4 Immediate | memories, sources, consents | Companion | Retrieval | Citation check; no-match case | Build in step 4 |
-| RET-05 | A | Never another person's private diary through a shared space | Personal and Shared Memory agents | 4 Immediate | memories, sources, consents | Companion | Retrieval | Two-account test | Build in step 4 |
+| RET-05 | A | Never another person's private diary through a shared space | Personal and Shared Memory agents | 1 Verified | memories, sources, consents | Companion | Retrieval | Two-account test | Keep covered by tests |
 | RET-06 | A | Add to memories is explicit and reversible; removal excludes content from retrieval | Personal and Shared Memory agents | 4 Immediate | memories, sources, consents | Companion | Retrieval | Revoked content never returned | Build in step 4 |
 | RET-07 | A | Retrieval honours history access | Personal and Shared Memory agents | 4 Immediate | memories, sources, consents | Companion | Retrieval | HIS-T6 | Build in step 4 |
 | RET-08 | A | Editing a remembered page requires the author to update memory permission | Personal and Shared Memory agents | 4 Immediate | memories, sources, consents | Companion | Retrieval | Old and new text not retrievable until updated | Build in step 4 |
@@ -205,16 +205,16 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 
 | ID | Source | Requirement | Agent or system | Status | Database | UI | AI | Acceptance criteria | Next step |
 |---|---|---|---|---|---|---|---|---|---|
-| DAT-01 | 4.10 | Extract birthdays, anniversaries, first meetings, milestones, events as candidates | Personal and Shared Memory agents | 4 Immediate | date_candidates, important_dates, reminders | Dates | Date extraction | Candidates, not facts | Build in step 7 |
+| DAT-01 | 4.10 | Extract birthdays, anniversaries, first meetings, milestones, events as candidates | Personal and Shared Memory agents | 3 In progress | date_candidates, important_dates, reminders | Dates | Date extraction | Candidates, not facts | Finish in step 7: Suggestions only; saving and reminders not built |
 | DAT-02 | 4.10 | Confirm, reject, edit with source shown | Personal and Shared Memory agents | 4 Immediate | date_candidates, important_dates, reminders | Dates | Date extraction | State persists | Build in step 7 |
 | DAT-03 | 4.10 | Schedule reminders | Scheduler + personal agent | 4 Immediate | date_candidates, important_dates, reminders | Dates | Date extraction | Fire at due time | Build in step 7 |
 | DAT-04 | 4.10 | Reminder preferences | Scheduler + personal agent | 4 Immediate | date_candidates, important_dates, reminders | Dates | Date extraction | Honoured | Build in step 7 |
 | DAT-05 | 4.10 | Upcoming events view; link to source memories | Personal and Shared Memory agents | 4 Immediate | date_candidates, important_dates, reminders | Dates | Date extraction | Confirmed only | Build in step 7 |
 | REM-01 | A | Recurring reminders | Personal and Shared Memory agents | 4 Immediate | reminders, important_dates, entry links | Reminders, Find dates | Date recognition | Repeats on schedule across time zones; stoppable | Build in step 7 |
 | REM-02 | A | Link reminders to originating diary entries | Personal and Shared Memory agents | 4 Immediate | reminders, important_dates, entry links | Reminders, Find dates | Date recognition | Link opens the entry; visible only to those who may read it | Build in step 7 |
-| REM-03 | A | Automatic date recognition and reminder suggestions | Personal and Shared Memory agents | 4 Immediate | reminders, important_dates, entry links | Reminders, Find dates | Date recognition | Suggestions only; consent rules respected | Build in step 7 |
-| REM-04 | A | Manual date-discovery action (Find dates) | Personal and Shared Memory agents | 4 Immediate | reminders, important_dates, entry links | Reminders, Find dates | Date recognition | Runs on request for the chosen entry | Build in step 7 |
-| REM-05 | A | User approval before creating inferred reminders | Personal and Shared Memory agents | 4 Immediate | reminders, important_dates, entry links | Reminders, Find dates | Date recognition | No reminder or date saved without confirmation | Build in step 7 |
+| REM-03 | A | Automatic date recognition and reminder suggestions | Personal and Shared Memory agents | 3 In progress | reminders, important_dates, entry links | Reminders, Find dates | Date recognition | Suggestions only; consent rules respected | Finish in step 7: Suggestions only; saving and reminders not built |
+| REM-04 | A | Manual date-discovery action (Find dates) | Personal and Shared Memory agents | 1 Verified | reminders, important_dates, entry links | Reminders, Find dates | Date recognition | Runs on request for the chosen entry | Keep covered by tests |
+| REM-05 | A | User approval before creating inferred reminders | Personal and Shared Memory agents | 3 In progress | reminders, important_dates, entry links | Reminders, Find dates | Date recognition | No reminder or date saved without confirmation | Finish in step 7: Suggestions only; saving and reminders not built |
 | REM-06 | A | Better event and milestone management | Personal and Shared Memory agents | 4 Immediate | reminders, important_dates, entry links | Reminders, Find dates | Date recognition | Create, edit, delete, list upcoming and past | Build in step 7 |
 | REM-07 | A | Complete reminders | Web app + database | 4 Immediate | reminders, important_dates, entry links | Reminders, Find dates | Date recognition | Completed state persists; no further alerts | Build in step 7; depends on DAT-03 |
 | REM-08 | A | Edit reminders | Web app + database | 4 Immediate | reminders, important_dates, entry links | Reminders, Find dates | Date recognition | Changes apply to later occurrences | Build in step 7; depends on DAT-03 |
@@ -239,12 +239,12 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 | CMP-02 | 4.12 | Customise appearance, colour, expressions, accessories, animation | Personal agent | 4 Immediate | companion_profiles, agent_conversations, messages | Companion | Gemini chat | Persisted and rendered | Build in step 5 |
 | CMP-03 | 4.12 | Customise name, personality, communication style, interaction preferences | Personal agent | 4 Immediate | companion_profiles, agent_conversations, messages | Companion | Gemini chat | Changes behaviour | Build in step 5 |
 | CMP-04 | 4.12 | Voice, if supported | Personal agent | 4 Immediate | companion_profiles, agent_conversations, messages | Companion | Gemini chat | Optional | Build in step 8 |
-| CMP-05 | 4.12 | Writing help, organising, reflection, prompts | Personal agent | 4 Immediate | companion_profiles, agent_conversations, messages | Companion | Gemini chat | Uses only authorised content | Build in step 5 |
-| CMP-06 | 4.12 | Discuss and find memories, summarise, manage dates, suggest actions | Personal agent | 4 Immediate | companion_profiles, agent_conversations, messages | Companion | Gemini chat | Routed to correct agent | Build in step 5 |
-| CMP-07 | 4.12 | Never claims to be human, fosters dependency, guilts, fakes knowledge or leaks others' data | Personal agent | 4 Immediate | companion_profiles, agent_conversations, messages | Companion | Gemini chat | Tests | Build in step 5 |
+| CMP-05 | 4.12 | Writing help, organising, reflection, prompts | Personal agent | 3 In progress | companion_profiles, agent_conversations, messages | Companion | Gemini chat | Uses only authorised content | Finish in step 5: Chat only; writing help not separately tested |
+| CMP-06 | 4.12 | Discuss and find memories, summarise, manage dates, suggest actions | Personal agent | 3 In progress | companion_profiles, agent_conversations, messages | Companion | Gemini chat | Routed to correct agent | Finish in step 5: Chat only; writing help not separately tested |
+| CMP-07 | 4.12 | Never claims to be human, fosters dependency, guilts, fakes knowledge or leaks others' data | Personal agent | 3 In progress | companion_profiles, agent_conversations, messages | Companion | Gemini chat | Tests | Finish in step 5: Chat only; writing help not separately tested |
 | CMP-08 | A | Companion keeps conversation history; visual companion and backend agent are separate | Personal agent | 4 Immediate | companion_profiles, agent_conversations, messages | Companion | Gemini chat | History persists; avatar has no access of its own | Build in step 5 |
 | CMP-09 | A | Spoken conversation with the companion | Personal agent | 4 Immediate | companion_profiles, agent_conversations, messages | Companion | Gemini chat | Voice in and a typed or spoken reply | Build in step 8; depends on VOX-03 |
-| CMP-10 | A | Personal companion uses the user's own saved diary entries without Add to memories | Personal agent | 4 Immediate | companion_profiles, agent_conversations, messages | Companion | Gemini chat | Own entries only; drafts excluded; deleted entries excluded | Build in step 4; depends on DRY-01, MEM-04 |
+| CMP-10 | A | Personal companion uses the user's own saved diary entries without Add to memories | Personal agent | 1 Verified | companion_profiles, agent_conversations, messages | Companion | Gemini chat | Own entries only; drafts excluded; deleted entries excluded | Keep covered by tests; depends on DRY-01, MEM-04 |
 
 ## Our Diary (20)
 
@@ -292,7 +292,7 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 |---|---|---|---|---|---|---|---|---|---|
 | STK-01 | 5 | Next.js App Router, TypeScript, React, Tailwind, modular components | Platform | 3 In progress | as designed | none | Gemini, ADK | Production build passes | Finish in step 4: Feature components not built |
 | STK-02 | 5 | Supabase PostgreSQL, Auth, Storage, Realtime, RLS, pgvector; no Firebase | Platform | 4 Immediate | as designed | none | Gemini, ADK | In use | Build in step 4 |
-| STK-03 | 5 | Gemini primary; ADK TypeScript preferred; verify packages and models | Platform | 3 In progress | as designed | none | Gemini, ADK | Verified by a real call | Finish in step 4: gemini-3.8-flash (us) and gemini-embedding-001 (us-central1) answered; ADK not tried |
+| STK-03 | 5 | Gemini primary; ADK TypeScript preferred; verify packages and models | Platform | 3 In progress | as designed | none | Gemini, ADK | Verified by a real call | Finish in step 4: Google SDK, not ADK; injection not specifically tested |
 | STK-04 | 5 | Cloud Run for agent backend if compatible; Vercel for frontend | Platform | 4 Immediate | as designed | none | Gemini, ADK | Deployed or reasoned alternative | Build in step 4 |
 | STK-05 | 5,19 | Modular monolith with separated layers | Platform | 4 Immediate | as designed | none | Gemini, ADK | No business logic in UI | Build in step 4 |
 | STK-06 | 19 | No unnecessary dependencies or silent stack changes | Platform | 3 In progress | as designed | none | Gemini, ADK | Changes logged and approved | Finish in step 4 |
@@ -315,12 +315,12 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 |---|---|---|---|---|---|---|---|---|---|
 | AGT-01 | 7.1 | Orchestrator: routing, authorised context, output validation, failures, coherent response, tracking | Personal and Shared Memory agents | 4 Immediate | agent_runs | Companion | ADK, Gemini | Routing tests | Build in step 4 |
 | AGT-02 | 7 | Four distinct agents, each with own instructions, tools, permissions, schemas, validation, tests | Personal and Shared Memory agents | 4 Immediate | agent_runs | Companion | ADK, Gemini | Per-agent tests | Build in step 4 |
-| AGT-03 | 7.2 | Companion Agent | Personal and Shared Memory agents | 4 Immediate | agent_runs | Companion | ADK, Gemini | Meets §7.2 | Build in step 5 |
-| AGT-04 | 7.3 | Memory Agent: extract people, places, topics, events, dates; summarise; embed; retrieve; verify; keep source and scope | Personal and Shared Memory agents | 4 Immediate | agent_runs | Companion | ADK, Gemini | Meets §7.3 | Build in step 4 |
+| AGT-03 | 7.2 | Companion Agent | Personal and Shared Memory agents | 3 In progress | agent_runs | Companion | ADK, Gemini | Meets §7.2 | Finish in step 5: Chat only; writing help not separately tested |
+| AGT-04 | 7.3 | Memory Agent: extract people, places, topics, events, dates; summarise; embed; retrieve; verify; keep source and scope | Personal and Shared Memory agents | 3 In progress | agent_runs | Companion | ADK, Gemini | Meets §7.3 | Finish in step 4: No embeddings, extraction or run records yet |
 | AGT-05 | 7.4 | Shared Understanding Agent, shared information only after backend check | Personal and Shared Memory agents | 4 Immediate | agent_runs | Companion | ADK, Gemini | Meets §7.4 | Build in step 6 |
 | AGT-06 | 7.5 | Life Events Agent; drafts only, no sending | Personal and Shared Memory agents | 4 Immediate | agent_runs | Companion | ADK, Gemini | Meets §7.5 | Build in step 7 |
-| AGT-07 | 7.6 | Each run: task id, input validation, context, tools, structured output, errors, status, logging, tests | Personal and Shared Memory agents | 4 Immediate | agent_runs | Companion | ADK, Gemini | agent_runs row per run | Build in step 4 |
-| AGT-08 | 7.6 | Permissions and persistence are deterministic code; model never decides access | Personal and Shared Memory agents | 4 Immediate | agent_runs | Companion | ADK, Gemini | Access resolved before model call | Build in step 4 |
+| AGT-07 | 7.6 | Each run: task id, input validation, context, tools, structured output, errors, status, logging, tests | Personal and Shared Memory agents | 3 In progress | agent_runs | Companion | ADK, Gemini | agent_runs row per run | Finish in step 4: No embeddings, extraction or run records yet |
+| AGT-08 | 7.6 | Permissions and persistence are deterministic code; model never decides access | Personal and Shared Memory agents | 1 Verified | agent_runs | Companion | ADK, Gemini | Access resolved before model call | Keep covered by tests |
 
 ## End-to-end journey (4)
 
@@ -338,11 +338,11 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 | SEC-01 | 10 | Private diary readable only by owner and owner's processing | Database + server | 3 In progress | RLS, audit_logs | Consent and errors | Tool limits | Tests 1, 7 | Finish in step 4: Agent processing not built |
 | SEC-02 | 10 | Shared data only to authorised members | Database + server | 4 Immediate | RLS, audit_logs | Consent and errors | Tool limits | Tests 3-6 | Build in step 1 |
 | SEC-03 | 10,A | RLS on every sensitive table, tested with different users | Database + server | 3 In progress | RLS, audit_logs | Consent and errors | Tool limits | Policy tests pass | Finish in step 1: 4 tables so far |
-| SEC-04 | 10 | Permissions enforced server side before retrieval or model call; not frontend or prompts | Database + server | 4 Immediate | RLS, audit_logs | Consent and errors | Tool limits | Tests | Build in step 4 |
+| SEC-04 | 10 | Permissions enforced server side before retrieval or model call; not frontend or prompts | Database + server | 3 In progress | RLS, audit_logs | Consent and errors | Tool limits | Tests | Finish in step 4: Google SDK, not ADK; injection not specifically tested |
 | SEC-05 | 10,11,A | Secret key server only; independent identity and permission checks when used | Database + server | 4 Immediate | RLS, audit_logs | Consent and errors | Tool limits | Bundle contains no secret | Build in step 1 |
 | SEC-06 | 10 | Private buckets; validate type, size, MIME, owner, scope; signed URLs | Database + server | 4 Immediate | RLS, audit_logs | Consent and errors | Tool limits | Test 12 | Build in step 9 |
-| SEC-07 | 10 | Prompt-injection defence; entries are data | Database + server | 4 Immediate | RLS, audit_logs | Consent and errors | Tool limits | Injection tests | Build in step 4 |
-| SEC-08 | 10 | AI cannot change permissions, expose secrets, read unauthorised data, run SQL, send, invent or diagnose | Database + server | 4 Immediate | RLS, audit_logs | Consent and errors | Tool limits | Tool allow-lists and tests | Build in step 4 |
+| SEC-07 | 10 | Prompt-injection defence; entries are data | Database + server | 3 In progress | RLS, audit_logs | Consent and errors | Tool limits | Injection tests | Finish in step 4: Google SDK, not ADK; injection not specifically tested |
+| SEC-08 | 10 | AI cannot change permissions, expose secrets, read unauthorised data, run SQL, send, invent or diagnose | Database + server | 3 In progress | RLS, audit_logs | Consent and errors | Tool limits | Tool allow-lists and tests | Finish in step 4: Google SDK, not ADK; injection not specifically tested |
 | SEC-09 | 10 | Data export | Database + server | 5 Later | RLS, audit_logs | Consent and errors | Tool limits | User downloads own data | Later by decision 27 |
 | SEC-10 | 10 | Data and account deletion | Database + server | 4 Immediate | RLS, audit_logs | Consent and errors | Tool limits | Cascades verified | Build in step 10 |
 | SEC-11 | 10 | Revoke shared access | Database + server | 4 Immediate | RLS, audit_logs | Consent and errors | Tool limits | Immediate | Build in step 1 |
@@ -350,7 +350,7 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 | SEC-13 | 10 | Secure sessions, env protection, safe errors, least privilege, CORS, common web vulnerabilities | Database + server | 4 Immediate | RLS, audit_logs | Consent and errors | Tool limits | Security review | Build in step 1 |
 | SEC-14 | 10 | Audit logging | Database + server | 4 Immediate | RLS, audit_logs | Consent and errors | Tool limits | Sensitive actions recorded | Build in step 10 |
 | SEC-15 | A | Privacy settings screen | Database + server | 5 Later | RLS, audit_logs | Consent and errors | Tool limits | Shows and changes sharing and AI consent | Build after the buildathon; depends on RET-06 |
-| SEC-16 | A | Clear privacy notice that the Personal AI Companion can access the private diary, shown before the user enables it; companion off until enabled | Database + server | 3 In progress | RLS, audit_logs | Consent and errors | Tool limits | Notice precedes an explicit enable action; no diary processing before it | Finish in step 5: Enable control and gate not built |
+| SEC-16 | A | Clear privacy notice that the Personal AI Companion can access the private diary, shown before the user enables it; companion off until enabled | Database + server | 1 Verified | RLS, audit_logs | Consent and errors | Tool limits | Notice precedes an explicit enable action; no diary processing before it | Keep covered by tests |
 
 ## Design (9)
 
@@ -373,10 +373,10 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 | TST-01 | 13 | User A cannot read B's private diary | Tests | 1 Verified | test users | none | Agent tests | Automated test | Keep covered by tests |
 | TST-02 | 13 | A cannot read B's private letters | Tests | 5 Later | test users | none | Agent tests | Automated test | Build after the buildathon |
 | TST-03 | 13 | Members read authorised shared entries | Tests | 4 Immediate | test users | none | Agent tests | Automated test | Build in step 1 |
-| TST-04 | 13 | Non-members cannot access a space | Tests | 4 Immediate | test users | none | Agent tests | Automated test | Build in step 1 |
-| TST-05 | 13 | Revoked members lose access | Tests | 4 Immediate | test users | none | Agent tests | Automated test | Build in step 1 |
+| TST-04 | 13 | Non-members cannot access a space | Tests | 1 Verified | test users | none | Agent tests | Automated test | Keep covered by tests |
+| TST-05 | 13 | Revoked members lose access | Tests | 1 Verified | test users | none | Agent tests | Automated test | Keep covered by tests |
 | TST-06 | 13 | Cards visible only to authorised recipients | Tests | 5 Later | test users | none | Agent tests | Automated test | Build after the buildathon |
-| TST-07 | 13 | Private content never reaches another user's agent | Tests | 4 Immediate | test users | none | Agent tests | Automated test | Build in step 4 |
+| TST-07 | 13 | Private content never reaches another user's agent | Tests | 1 Verified | test users | none | Agent tests | Automated test | Keep covered by tests |
 | TST-08 | 13 | Retrieval cannot cross permissions | Tests | 4 Immediate | test users | none | Agent tests | Automated test | Build in step 4 |
 | TST-09 | 13 | Deleting a source removes derived embeddings and caches | Tests | 4 Immediate | test users | none | Agent tests | Automated test | Build in step 4 |
 | TST-10 | 13 | Unconfirmed dates cannot trigger reminders | Tests | 4 Immediate | test users | none | Agent tests | Automated test | Build in step 7 |
@@ -445,4 +445,4 @@ Generated from [REQUIREMENTS_TRACEABILITY.md](../REQUIREMENTS_TRACEABILITY.md), 
 | OWN-03 | A | Safe closure when nobody accepts, preserving export of permitted data | Server workflow | 5 Later | space_ownership_offers | Space settings | none | OWN-T6 to T10 | Export part later; closure rule awaiting confirmation |
 | LFT-04 | A | Removed members keep the narrow deletion right | Server workflow | 4 Immediate | past contributions | My past contributions | Purge derived data | LFT-T8 | Build in step 10 |
 | OWN-04 | A | Shared-space content is preserved, not deleted automatically, until an export and closure process exists | Server workflow | 4 Immediate | space_ownership_offers | Space settings | none | No automatic deletion path | Build in step 10; depends on SEC-09, OWN-01 |
-| OWN-05 | A | Ownership is never transferred silently or left undefined | Server workflow | 4 Immediate | space_ownership_offers | Space settings | none | Ownerless space has a defined read-only state | Build in step 1; depends on SPC-01 |
+| OWN-05 | A | Ownership is never transferred silently or left undefined | Server workflow | 1 Verified | space_ownership_offers | Space settings | none | Ownerless space has a defined read-only state | Keep covered by tests; depends on SPC-01 |

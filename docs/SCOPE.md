@@ -42,21 +42,21 @@ Generated with [the matrix](audit/REQUIREMENTS_MATRIX.md). **293 requirements: t
 | VOX-05 | Save only after approval | 4 Immediate |
 | VOX-06 | Audio kept per retention preference | 4 Immediate |
 | VOX-07 | Playback where supported | 4 Immediate |
-| SPC-01 | Create shared space | 2 Unverified |
-| SPC-02 | Invite, accept, decline | 2 Unverified |
-| SPC-03 | Remove members and manage membership | 2 Unverified |
+| SPC-01 | Create shared space | 1 Verified |
+| SPC-02 | Invite, accept, decline | 1 Verified |
+| SPC-03 | Remove members and manage membership | 1 Verified |
 | SPC-04 | Shared timeline and entries | 4 Immediate |
 | SPC-05 | Shared images and attachments | 4 Immediate |
 | SPC-08 | Shared memory search | 4 Immediate |
-| SPC-10 | Membership permissions; membership never exposes a private diary | 3 In progress |
+| SPC-10 | Membership permissions; membership never exposes a private diary | 1 Verified |
 | BTW-01 | Collaborative journaling with individual contributions | 4 Immediate |
 | LAN-03 | Anniversary and birthday reminders | 4 Immediate |
-| FND-01 | Natural-language questions over authorised scope | 4 Immediate |
+| FND-01 | Natural-language questions over authorised scope | 1 Verified |
 | FND-02 | Semantic search with metadata filtering | 4 Immediate |
-| FND-03 | Grounded answer with source entry, date, excerpt, people, relevance and link | 4 Immediate |
-| FND-04 | Never invent; say when nothing matches | 4 Immediate |
+| FND-03 | Grounded answer with source entry, date, excerpt, people, relevance and link | 3 In progress |
+| FND-04 | Never invent; say when nothing matches | 1 Verified |
 | FND-05 | Find pictures from a memory | 4 Immediate |
-| DAT-01 | Extract birthdays, anniversaries, first meetings, milestones, events as candidates | 4 Immediate |
+| DAT-01 | Extract birthdays, anniversaries, first meetings, milestones, events as candidates | 3 In progress |
 | DAT-02 | Confirm, reject, edit with source shown | 4 Immediate |
 | DAT-03 | Schedule reminders | 4 Immediate |
 | DAT-04 | Reminder preferences | 4 Immediate |
@@ -68,9 +68,9 @@ Generated with [the matrix](audit/REQUIREMENTS_MATRIX.md). **293 requirements: t
 | CMP-02 | Customise appearance, colour, expressions, accessories, animation | 4 Immediate |
 | CMP-03 | Customise name, personality, communication style, interaction preferences | 4 Immediate |
 | CMP-04 | Voice, if supported | 4 Immediate |
-| CMP-05 | Writing help, organising, reflection, prompts | 4 Immediate |
-| CMP-06 | Discuss and find memories, summarise, manage dates, suggest actions | 4 Immediate |
-| CMP-07 | Never claims to be human, fosters dependency, guilts, fakes knowledge or leaks others' data | 4 Immediate |
+| CMP-05 | Writing help, organising, reflection, prompts | 3 In progress |
+| CMP-06 | Discuss and find memories, summarise, manage dates, suggest actions | 3 In progress |
+| CMP-07 | Never claims to be human, fosters dependency, guilts, fakes knowledge or leaks others' data | 3 In progress |
 | LIV-01 | Online status and last active, configurable | 4 Immediate |
 | LIV-02 | Writing indicator in shared spaces only; never private typing | 4 Immediate |
 | LIV-03 | Realtime shared updates and new-entry notice; handles disconnect | 4 Immediate |
@@ -87,12 +87,12 @@ Generated with [the matrix](audit/REQUIREMENTS_MATRIX.md). **293 requirements: t
 | GCP-04 | No unexpected paid services or cost; never assume credits | 3 In progress |
 | AGT-01 | Orchestrator: routing, authorised context, output validation, failures, coherent response, tracking | 4 Immediate |
 | AGT-02 | Four distinct agents, each with own instructions, tools, permissions, schemas, validation, tests | 4 Immediate |
-| AGT-03 | Companion Agent | 4 Immediate |
-| AGT-04 | Memory Agent: extract people, places, topics, events, dates; summarise; embed; retrieve; verify; keep source and scope | 4 Immediate |
+| AGT-03 | Companion Agent | 3 In progress |
+| AGT-04 | Memory Agent: extract people, places, topics, events, dates; summarise; embed; retrieve; verify; keep source and scope | 3 In progress |
 | AGT-05 | Shared Understanding Agent, shared information only after backend check | 4 Immediate |
 | AGT-06 | Life Events Agent; drafts only, no sending | 4 Immediate |
-| AGT-07 | Each run: task id, input validation, context, tools, structured output, errors, status, logging, tests | 4 Immediate |
-| AGT-08 | Permissions and persistence are deterministic code; model never decides access | 4 Immediate |
+| AGT-07 | Each run: task id, input validation, context, tools, structured output, errors, status, logging, tests | 3 In progress |
+| AGT-08 | Permissions and persistence are deterministic code; model never decides access | 1 Verified |
 | WFL-01 | Voice or text to approved entry, extraction, embeddings, storage with source and permissions, then grounded recall | 4 Immediate |
 | WFL-03 | Candidate date, confirm or edit, reminder, resurfacing | 4 Immediate |
 | MEM-01 | Extract structured information from approved entries only | 4 Immediate |
@@ -106,11 +106,11 @@ Generated with [the matrix](audit/REQUIREMENTS_MATRIX.md). **293 requirements: t
 | SEC-01 | Private diary readable only by owner and owner's processing | 3 In progress |
 | SEC-02 | Shared data only to authorised members | 4 Immediate |
 | SEC-03 | RLS on every sensitive table, tested with different users | 3 In progress |
-| SEC-04 | Permissions enforced server side before retrieval or model call; not frontend or prompts | 4 Immediate |
+| SEC-04 | Permissions enforced server side before retrieval or model call; not frontend or prompts | 3 In progress |
 | SEC-05 | Secret key server only; independent identity and permission checks when used | 4 Immediate |
 | SEC-06 | Private buckets; validate type, size, MIME, owner, scope; signed URLs | 4 Immediate |
-| SEC-07 | Prompt-injection defence; entries are data | 4 Immediate |
-| SEC-08 | AI cannot change permissions, expose secrets, read unauthorised data, run SQL, send, invent or diagnose | 4 Immediate |
+| SEC-07 | Prompt-injection defence; entries are data | 3 In progress |
+| SEC-08 | AI cannot change permissions, expose secrets, read unauthorised data, run SQL, send, invent or diagnose | 3 In progress |
 | SEC-10 | Data and account deletion | 4 Immediate |
 | SEC-11 | Revoke shared access | 4 Immediate |
 | SEC-12 | Input validation and rate limiting | 4 Immediate |
@@ -128,9 +128,9 @@ Generated with [the matrix](audit/REQUIREMENTS_MATRIX.md). **293 requirements: t
 | ENV-02 | Explain each credential: why, where from, where to enter, how to verify, when needed; never ask in chat or invent | 3 In progress |
 | TST-01 | User A cannot read B's private diary | 1 Verified |
 | TST-03 | Members read authorised shared entries | 4 Immediate |
-| TST-04 | Non-members cannot access a space | 4 Immediate |
-| TST-05 | Revoked members lose access | 4 Immediate |
-| TST-07 | Private content never reaches another user's agent | 4 Immediate |
+| TST-04 | Non-members cannot access a space | 1 Verified |
+| TST-05 | Revoked members lose access | 1 Verified |
+| TST-07 | Private content never reaches another user's agent | 1 Verified |
 | TST-08 | Retrieval cannot cross permissions | 4 Immediate |
 | TST-09 | Deleting a source removes derived embeddings and caches | 4 Immediate |
 | TST-10 | Unconfirmed dates cannot trigger reminders | 4 Immediate |
@@ -177,13 +177,13 @@ Generated with [the matrix](audit/REQUIREMENTS_MATRIX.md). **293 requirements: t
 | BOOK-09 | Optimised for two people; more participants possible later | 4 Immediate |
 | BOOK-10 | Removed members stop receiving live writing | 4 Immediate |
 | MED-01 | Videos in private and shared memories | 4 Immediate |
-| PPL-01 | Add or invite friends and family | 2 Unverified |
+| PPL-01 | Add or invite friends and family | 1 Verified |
 | PPL-02 | Several shared spaces and diaries, each with own members, content, memory index and permissions | 3 In progress |
 | RET-01 | Distinguish personal memories, shared memories and explicit copies | 4 Immediate |
 | RET-02 | Evidence from entries, book pages, photos and descriptions, dates, transcripts, people and places | 4 Immediate |
 | RET-03 | Time and order questions: last year, first, last birthday, a given month | 4 Immediate |
 | RET-04 | Answers include dates, excerpts and links to authorised originals; nothing invented | 4 Immediate |
-| RET-05 | Never another person's private diary through a shared space | 4 Immediate |
+| RET-05 | Never another person's private diary through a shared space | 1 Verified |
 | CMP-08 | Companion keeps conversation history; visual companion and backend agent are separate | 4 Immediate |
 | BOOK-11 | Spreads created manually at any time; daily ones only suggested, never created empty | 4 Immediate |
 | BOOK-12 | Past pages editable, with edited indicator and revision history | 4 Immediate |
@@ -191,26 +191,26 @@ Generated with [the matrix](audit/REQUIREMENTS_MATRIX.md). **293 requirements: t
 | BOOK-14 | Live updates are durably saved; refresh or reconnect loses no saved writing | 4 Immediate |
 | RET-06 | Add to memories is explicit and reversible; removal excludes content from retrieval | 4 Immediate |
 | UX-07 | Keepsake design: ivory paper, muted plum, dusty rose, serif, texture, two-page layout | 3 In progress |
-| PPL-03 | Every user has a unique, validated username | 2 Unverified |
-| PPL-04 | Search by username shows only appropriate profile information; no private data | 2 Unverified |
-| PPL-05 | Send a shared-space invitation; only authorised members | 2 Unverified |
-| PPL-06 | Recipient sees pending invitations in Dearly and can accept or decline | 2 Unverified |
-| PPL-07 | Membership only after server-validated acceptance; then book access by permission | 2 Unverified |
-| PPL-08 | View pending, accepted and declined invitations | 2 Unverified |
-| PPL-09 | No duplicate or self invitations | 2 Unverified |
-| PPL-10 | Expired, revoked and accepted invitations handled; RLS and tests | 2 Unverified |
+| PPL-03 | Every user has a unique, validated username | 1 Verified |
+| PPL-04 | Search by username shows only appropriate profile information; no private data | 1 Verified |
+| PPL-05 | Send a shared-space invitation; only authorised members | 1 Verified |
+| PPL-06 | Recipient sees pending invitations in Dearly and can accept or decline | 1 Verified |
+| PPL-07 | Membership only after server-validated acceptance; then book access by permission | 1 Verified |
+| PPL-08 | View pending, accepted and declined invitations | 1 Verified |
+| PPL-09 | No duplicate or self invitations | 1 Verified |
+| PPL-10 | Expired, revoked and accepted invitations handled; RLS and tests | 1 Verified |
 | UX-08 | Proper redesign across authentication, home, My Diary, Our Diary, People and companion, per UI_DIRECTION | 3 In progress |
 | UX-09 | Avoid template dashboards, excess rounded cards, random gradients, needless decoration, inconsistency and dead buttons | 4 Immediate |
-| PPL-11 | Only the space creator invites in the MVP | 2 Unverified |
-| PPL-13 | Creator explicitly chooses history access before sending; default none; clearly stated | 2 Unverified |
+| PPL-11 | Only the space creator invites in the MVP | 1 Verified |
+| PPL-13 | Creator explicitly chooses history access before sending; default none; clearly stated | 1 Verified |
 | BOOK-15 | Participants see shared history with authorship and revision records, within their access | 4 Immediate |
 | RET-07 | Retrieval honours history access | 4 Immediate |
 | RET-08 | Editing a remembered page requires the author to update memory permission | 4 Immediate |
 | REM-01 | Recurring reminders | 4 Immediate |
 | REM-02 | Link reminders to originating diary entries | 4 Immediate |
-| REM-03 | Automatic date recognition and reminder suggestions | 4 Immediate |
-| REM-04 | Manual date-discovery action (Find dates) | 4 Immediate |
-| REM-05 | User approval before creating inferred reminders | 4 Immediate |
+| REM-03 | Automatic date recognition and reminder suggestions | 3 In progress |
+| REM-04 | Manual date-discovery action (Find dates) | 1 Verified |
+| REM-05 | User approval before creating inferred reminders | 3 In progress |
 | REM-06 | Better event and milestone management | 4 Immediate |
 | REM-07 | Complete reminders | 4 Immediate |
 | REM-08 | Edit reminders | 4 Immediate |
@@ -219,13 +219,13 @@ Generated with [the matrix](audit/REQUIREMENTS_MATRIX.md). **293 requirements: t
 | REM-11 | Create reminders on request in conversation | 4 Immediate |
 | REM-12 | Shared reminders | 4 Immediate |
 | CMP-09 | Spoken conversation with the companion | 4 Immediate |
-| CMP-10 | Personal companion uses the user's own saved diary entries without Add to memories | 4 Immediate |
+| CMP-10 | Personal companion uses the user's own saved diary entries without Add to memories | 1 Verified |
 | BOOK-16 | Shared Memory Agent helps with shared diary writing | 4 Immediate |
 | RET-09 | Rediscovery of shared memories | 4 Immediate |
 | OWN-04 | Shared-space content is preserved, not deleted automatically, until an export and closure process exists | 4 Immediate |
-| OWN-05 | Ownership is never transferred silently or left undefined | 4 Immediate |
+| OWN-05 | Ownership is never transferred silently or left undefined | 1 Verified |
 | DEP-03 | Close public sign-up on the demo while account deletion is unavailable | 4 Immediate |
-| SEC-16 | Clear privacy notice that the Personal AI Companion can access the private diary, shown before the user enables it; companion off until enabled | 3 In progress |
+| SEC-16 | Clear privacy notice that the Personal AI Companion can access the private diary, shown before the user enables it; companion off until enabled | 1 Verified |
 
 ## After the buildathon (73)
 

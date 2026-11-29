@@ -231,3 +231,10 @@ Run locally: `pnpm install`, then `pnpm dev`; `pnpm check` before committing.
 - Backup taken (read-only) and restore rehearsal passed; 60 tests.
 - Companion page checked at 1100 and 390 px against a local stand-in for Supabase: no controls, no AI code, no diary requests.
 - Live database not modified; spaces migration not applied.
+
+### 25. Spaces verified; Personal AI Companion (2026-11-29)
+
+- Spaces migration applied by the owner; live tests 26/26 and app tests 15/15.
+- Built: consent, chat with source links, Find dates, limits, retry, 2-minute deadline.
+- Verified: 72 unit tests, 9 real-Gemini tests, desktop and phone screenshots. Answers about 9 s after searching first.
+- Not built: semantic search, saved dates and reminders, saved chats, voice, ADK.
