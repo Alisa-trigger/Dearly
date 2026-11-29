@@ -48,7 +48,7 @@ Setup of keys and services: [ENVIRONMENT_SETUP.md](ENVIRONMENT_SETUP.md).
 
 Start with `npm run autopush`.
 
-`powershell -ExecutionPolicy Bypass -File .utopush.ps1` commits `main` after 3 quiet minutes and pushes.
+`powershell -ExecutionPolicy Bypass -File .utopush.ps1` commits `main` about a second after you save, and pushes. Code is committed only after type check, lint and unit tests pass, so it takes longer. Use `-QuietSeconds 180` for fewer commits.
 
 - Skips while you have staged files or while `.git/dearly-busy` exists.
 - Blocks secret-looking files and files over 5 MB; respects `.gitignore`.

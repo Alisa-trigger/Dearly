@@ -18,11 +18,11 @@
     powershell -ExecutionPolicy Bypass -File .\autopush.ps1
 #>
 param(
-    [ValidateRange(2, 86400)]
-    [int]$QuietSeconds = 180,
+    [ValidateRange(1, 86400)]
+    [int]$QuietSeconds = 1,
 
     [ValidateRange(1, 3600)]
-    [int]$Interval = 5,
+    [int]$Interval = 1,
 
     # Handle one batch of changes, then exit.
     [switch]$Once,
