@@ -352,3 +352,28 @@ Edge cases and test definitions: [DELETION_AND_LETTERS.md](DELETION_AND_LETTERS.
 | AUTH-17 | A | Password reset not presented as functional until delivery is configured and tested | P0 | No link; page 404; action refuses | TESTED | src/features/auth | pnpm test:auth 6/6, 2026-11-29 | |
 | AUTH-18 | A | No custom SMTP or templates now; architecture stays ready for them | P1 | Confirm and callback routes retained | IMPLEMENTED | src/app/auth | Build | |
 
+## Clarified vision: open book, memory intelligence, people and media (decision 23)
+
+Design: [SHARED_BOOK_AND_MEMORY.md](SHARED_BOOK_AND_MEMORY.md). Earlier rows remain in force. BTW-01 and LIV-01 to LIV-03 are delivered largely through the open book; LIV-02 and LIV-03 rise to core priority.
+
+| ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
+|---|---|---|---|---|---|---|---|---|
+| BOOK-01 | A | Shared diary looks and behaves like an open book with two facing pages, not a chat or post list | P0 | Owner approves the screen; both see the same spread | NOT STARTED | | | SPC-01, designs |
+| BOOK-02 | A | Each person's typing appears live to the other, both at once | P0 | Two-browser test | NOT STARTED | | | Design approval |
+| BOOK-03 | A | Separate authorship per page; only the author writes it | P0 | RLS and channel tests | NOT STARTED | | | |
+| BOOK-04 | A | Presence and typing indicators only inside the open shared book; never private typing | P0 | No signal from private pages | NOT STARTED | | | |
+| BOOK-05 | A | Autosave and draft recovery | P0 | Reload and crash keep text | NOT STARTED | | | |
+| BOOK-06 | A | Simultaneous edits and network loss never overwrite or lose text | P0 | Disconnect, reorder and two-device tests | NOT STARTED | | | |
+| BOOK-07 | A | Saved book history that can be revisited | P0 | Earlier spreads open in order | NOT STARTED | | | |
+| BOOK-08 | A | Photos, notes and other media on shared pages | P1 | Members only | NOT STARTED | | | Storage |
+| BOOK-09 | A | Optimised for two people; more participants possible later | P1 | Schema has no two-person limit | NOT STARTED | | | |
+| BOOK-10 | A | Removed members stop receiving live writing | P0 | Removal during a live session | NOT STARTED | | | |
+| MED-01 | A | Videos in private and shared memories | P2 | Private upload and playback | NOT STARTED | | | Storage limits |
+| PPL-01 | A | Add or invite friends and family | P0 | Invite link accepted by the intended person | NOT STARTED | | | SPC-02 |
+| PPL-02 | A | Several shared spaces and diaries, each with own members, content, memory index and permissions | P0 | No cross-space access | NOT STARTED | | | |
+| RET-01 | A | Distinguish personal memories, shared memories and explicit copies | P0 | Separate scope and source | NOT STARTED | | | |
+| RET-02 | A | Evidence from entries, book pages, photos and descriptions, dates, transcripts, people and places | P0 | Each source type retrievable | NOT STARTED | | | |
+| RET-03 | A | Time and order questions: last year, first, last birthday, a given month | P0 | Example questions pass | NOT STARTED | | | |
+| RET-04 | A | Answers include dates, excerpts and links to authorised originals; nothing invented | P0 | Citation check; no-match case | NOT STARTED | | | |
+| RET-05 | A | Never another person's private diary through a shared space | P0 | Two-account test | NOT STARTED | | | |
+| CMP-08 | A | Companion keeps conversation history; visual companion and backend agent are separate | P1 | History persists; avatar has no access of its own | NOT STARTED | | | |

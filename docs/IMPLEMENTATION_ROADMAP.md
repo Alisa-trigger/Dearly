@@ -13,6 +13,10 @@ Start 2026-11-29. Submission closes 2026-12-04 23:59 PKT. Dates are targets, not
 
 Letter copies are built with letters. Nullable author columns go into the first shared-space migration. Account deletion and former-member deletion are built once the content they remove exists, before deployment. None of them block authentication.
 
+## Revised order (proposed 2026-11-29, awaiting approval)
+
+The open book is a core feature, so the table above is superseded by the build order in [SHARED_BOOK_AND_MEMORY.md](SHARED_BOOK_AND_MEMORY.md) once approved.
+
 ## Authentication steps
 
 1. Clients, `proxy.ts`, `requireUser()`.

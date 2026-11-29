@@ -6,6 +6,8 @@ A plain-language starting point. Details live in the linked documents.
 
 A personal and shared diary with AI companions. See [PRODUCT_SPEC.md](PRODUCT_SPEC.md).
 
+The centre of the product is the **shared open book** and permission-aware memory: [SHARED_BOOK_AND_MEMORY.md](SHARED_BOOK_AND_MEMORY.md).
+
 ## Where things stand
 
 Foundation stage. Email sign-up, login, logout and profile access rules are tested against the development project; the private diary is written and awaits its database migration. See [PROGRESS_LOG.md](PROGRESS_LOG.md) and [REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md).

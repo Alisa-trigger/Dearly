@@ -2,7 +2,15 @@
 
 **Implementation state: no features built yet.** Detailed requirements and status are in [REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md).
 
-Dearly is a personal and shared diary powered by customisable animated AI companions. People write or talk, preserve experiences, revisit memories, understand the people they care about and build shared histories.
+Dearly is a **personal and shared memory platform** with customisable animated AI companions. People write or talk, preserve experiences, revisit memories, understand the people they care about and build shared histories.
+
+Three central experiences:
+
+1. **My Diary:** private journaling with text, photos, video and voice.
+2. **Our Diary:** a real-time shared open book with two facing pages, where both people write at once and watch each other write.
+3. **Our Memories:** long-term, permission-aware recall with evidence.
+
+Design: [SHARED_BOOK_AND_MEMORY.md](SHARED_BOOK_AND_MEMORY.md). It is not a conventional journal with AI added.
 
 > More than a diary. A little world between people.
 

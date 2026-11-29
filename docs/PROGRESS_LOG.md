@@ -159,3 +159,11 @@ Run locally: `pnpm install`, then `pnpm dev`; `pnpm check` before committing.
 - Not verified: migration on the real project; `diary.rls.test.ts`; `diary-flow.test.ts`; screens in a browser.
 - Not built: autosave, rich text, search, calendar, history, pinning, images, audio.
 - Git: autopush held until the live tests pass.
+
+### 15. Product realignment (2026-11-29)
+
+- Objective: correct the product interpretation before more features.
+- Files: new `docs/SHARED_BOOK_AND_MEMORY.md`; traceability (19 rows added, none removed), product spec, roadmap, guide, decision log.
+- Research: Supabase Realtime, Yjs and Storage documentation. Nothing tested.
+- Noted: diary migration still not applied.
+- Next: owner approval of the design and build order.
