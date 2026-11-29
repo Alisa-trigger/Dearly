@@ -1,0 +1,40 @@
+# API contracts
+
+**Implementation state: planned outline. No endpoint exists yet.** Exact schemas are added with each module.
+
+## Conventions
+
+- Server Actions for form mutations; Route Handlers for callbacks, uploads, AI and scheduled jobs.
+- Every call verifies the user and validates input with a schema.
+- Result: `{ ok: true, data }` or `{ ok: false, error: { code, message } }`.
+
+| Status | Code |
+|---|---|
+| 400 | `invalid_input` |
+| 401 | `unauthenticated` |
+| 403 | `forbidden` |
+| 404 | `not_found` (also used to hide others' records) |
+| 409 | `conflict` |
+| 413 | `too_large` |
+| 429 | `rate_limited` |
+| 502 | `ai_unavailable` |
+| 500 | `internal` |
+
+## Operations by module
+
+| Module | Operations |
+|---|---|
+| Auth | signUp, signIn, signOut, requestReset, updatePassword, signInWithGoogle; `GET /auth/confirm`, `GET /auth/callback` |
+| Profile | get, update, updatePreferences, exportData, deleteAccount |
+| Companion | create, update, get |
+| Diary | list, search, get, create, saveDraft, update, delete, pin, favourite, listVersions |
+| Media and voice | `POST /api/media`, getSignedUrl, delete; `POST /api/voice/transcribe` |
+| Spaces | create, update, delete, listMembers, removeMember, leave |
+| Invitations | create, list, accept, decline, revoke |
+| Shared journaling | shareEntry, createSharedEntry, addContribution, react, comment, listPrompts, answerPrompt |
+| Cards | create, update, delete, share, revoke, listSharedWithMe |
+| Letters | create, update, listVersions, requestRewrite, share |
+| Memory | `POST /api/memory/process` (approved entry), `POST /api/memory/ask`, update, delete |
+| Dates and reminders | listCandidates, confirm, reject, edit, listUpcoming, setPreferences; `POST /api/jobs/reminders` (secret protected) |
+| Notifications | list, markRead, setPreferences |
+| Agents | `POST /api/agent/chat` |

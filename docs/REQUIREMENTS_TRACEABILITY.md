@@ -280,7 +280,7 @@ A feature is done only when its UI and backend work, data persists, permissions 
 
 | ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
 |---|---|---|---|---|---|---|---|---|
-| DOC-01 | 14 | PRODUCT_SPEC, SYSTEM_ARCHITECTURE, DATABASE_SCHEMA, AGENT_ARCHITECTURE, SECURITY_MODEL, API_CONTRACTS, TESTING_STRATEGY, IMPLEMENTATION_ROADMAP, DECISION_LOG, PROGRESS_LOG, ENVIRONMENT_SETUP, DEPLOYMENT_GUIDE, HACKATHON_SUBMISSION | P0 | All exist | IN PROGRESS | docs/ | | |
+| DOC-01 | 14 | PRODUCT_SPEC, SYSTEM_ARCHITECTURE, DATABASE_SCHEMA, AGENT_ARCHITECTURE, SECURITY_MODEL, API_CONTRACTS, TESTING_STRATEGY, IMPLEMENTATION_ROADMAP, DECISION_LOG, PROGRESS_LOG, ENVIRONMENT_SETUP, DEPLOYMENT_GUIDE, HACKATHON_SUBMISSION | P0 | All exist | IMPLEMENTED | docs/ | File existence check, Operation 5 | |
 | DOC-02 | 14 | Documents describe actual implementation and are updated with changes | P0 | Planned versus built is marked | IN PROGRESS | docs/ | | |
 | PHS-00 | 16 | Phase 0 inspection | P0 | Report delivered | TESTED | | Operation 0 | |
 | PHS-01 | 16 | Phase 1 foundation | P0 | Related rows done | IN PROGRESS | | | |

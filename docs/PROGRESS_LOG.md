@@ -52,3 +52,10 @@ Times are Pakistan time (UTC+5).
 - Files: `docs/SYSTEM_ARCHITECTURE.md`, `docs/DATABASE_SCHEMA.md`, `docs/SECURITY_MODEL.md`, `docs/DECISION_LOG.md`, `.env.example`.
 - Verification: design review only; nothing applied to a database.
 - Next: remaining project documents.
+
+### 5. Remaining project documents (2026-11-29)
+
+- Objective: complete the required document set, including the authentication plan.
+- Files: product spec, agent architecture, API contracts, testing strategy, roadmap, environment setup, deployment guide, hackathon submission; traceability (DOC-01 to IMPLEMENTED).
+- Verification: all 14 documents exist and are non-empty. Content describes planned work and says so.
+- Next: scaffold Next.js with TypeScript, Tailwind and ESLint; then Supabase clients and authentication.
