@@ -46,16 +46,16 @@ A feature is done only when its UI and backend work, data persists, permissions 
 
 | ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
 |---|---|---|---|---|---|---|---|---|
-| AUTH-01 | 4.1,A | Supabase Auth only, with the official Next.js App Router SSR integration | P0 | No other auth provider; @supabase/ssr used | NOT STARTED | lib/supabase | | |
-| AUTH-02 | 4.1,A | Email and password registration and login | P0 | Works against real project | NOT STARTED | | | Supabase project |
-| AUTH-03 | A | Email verification | P0 | Unverified user cannot enter; link confirms | NOT STARTED | auth/confirm | | Supabase project, email template |
-| AUTH-04 | 4.1,A | Password recovery and reset | P0 | Reset link sets new password | NOT STARTED | | | Supabase project |
-| AUTH-05 | 4.1,A | Logout and secure session management; expired sessions handled | P0 | Session cleared; refresh works | NOT STARTED | proxy.ts | | |
-| AUTH-06 | A | Google OAuth architecture and configuration | P1 | Callback route and setup guide; sign-in works once credentials exist | NOT STARTED | auth/callback | | Google OAuth client |
-| AUTH-07 | 4.1,A | Protected routes and authenticated server operations; client checks never the only layer | P0 | Signed-out requests rejected server side | NOT STARTED | | | |
-| AUTH-08 | A | Profile created automatically, linked to auth user ID | P0 | Trigger creates row on signup | NOT STARTED | migrations | | Supabase project |
-| AUTH-09 | A | Correct sessions across server and client components | P0 | Both read the same user | NOT STARTED | lib/supabase | | |
-| AUTH-10 | A | Authentication and authorisation tested before diary and agent features | P0 | Auth and RLS tests pass first | NOT STARTED | tests | | Supabase project |
+| AUTH-01 | 4.1,A | Supabase Auth only, with the official Next.js App Router SSR integration | P0 | No other auth provider; @supabase/ssr used | IMPLEMENTED | src/lib/supabase | pnpm check, Operation 9 | |
+| AUTH-02 | 4.1,A | Email and password registration and login | P0 | Works against real project | IMPLEMENTED | src/features/auth | Unit tests only | Live sign-up test |
+| AUTH-03 | A | Email verification | P0 | Unverified user cannot enter; link confirms | IMPLEMENTED | src/app/auth/confirm | Bad link redirects | Email template, live test |
+| AUTH-04 | 4.1,A | Password recovery and reset | P0 | Reset link sets new password | IMPLEMENTED | src/features/auth | Unit tests only | Email template, live test |
+| AUTH-05 | 4.1,A | Logout and secure session management; expired sessions handled | P0 | Session cleared; refresh works | IMPLEMENTED | src/proxy.ts | Build | Live session test |
+| AUTH-06 | A | Google OAuth architecture and configuration | P1 | Callback route and setup guide; sign-in works once credentials exist | IMPLEMENTED | src/app/auth/callback | Bad code redirects | Google OAuth client |
+| AUTH-07 | 4.1,A | Protected routes and authenticated server operations; client checks never the only layer | P0 | Signed-out requests rejected server side | IMPLEMENTED | src/lib/auth | Signed-out redirect check, path tests | Signed-in live test |
+| AUTH-08 | A | Profile created automatically, linked to auth user ID | P0 | Trigger creates row on signup | IN PROGRESS | supabase/migrations | | Migration not applied |
+| AUTH-09 | A | Correct sessions across server and client components | P0 | Both read the same user | IMPLEMENTED | src/lib/supabase | Build | Live test |
+| AUTH-10 | A | Authentication and authorisation tested before diary and agent features | P0 | Auth and RLS tests pass first | BLOCKED | supabase/tests | | Migration not applied |
 | AUTH-11 | 4.1 | User profiles and profile editing | P1 | Edits persist | NOT STARTED | | | |
 | AUTH-12 | 4.1 | User preferences | P1 | Persist and take effect | NOT STARTED | | | |
 | AUTH-13 | 4.1 | Onboarding, understandable without technical knowledge | P1 | New user reaches first entry | NOT STARTED | | | Designs |
@@ -228,7 +228,7 @@ A feature is done only when its UI and backend work, data persists, permissions 
 |---|---|---|---|---|---|---|---|---|
 | SEC-01 | 10 | Private diary readable only by owner and owner's processing | P0 | Tests 1, 7 | NOT STARTED | | | |
 | SEC-02 | 10 | Shared data only to authorised members | P0 | Tests 3-6 | NOT STARTED | | | |
-| SEC-03 | 10,A | RLS on every sensitive table, tested with different users | P0 | Policy tests pass | NOT STARTED | | | Supabase project |
+| SEC-03 | 10,A | RLS on every sensitive table, tested with different users | P0 | Policy tests pass | IN PROGRESS | supabase/migrations | | Migration not applied |
 | SEC-04 | 10 | Permissions enforced server side before retrieval or model call; not frontend or prompts | P0 | Tests | NOT STARTED | | | |
 | SEC-05 | 10,11,A | Secret key server only; independent identity and permission checks when used | P0 | Bundle contains no secret | NOT STARTED | | | |
 | SEC-06 | 10 | Private buckets; validate type, size, MIME, owner, scope; signed URLs | P0 | Test 12 | NOT STARTED | | | |

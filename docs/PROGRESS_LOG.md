@@ -102,3 +102,13 @@ Run locally: `pnpm install`, then `pnpm dev`; `pnpm check` before committing.
 - Open: offer and closure periods and related closure details (proposed).
 - Next: Operation 9, authentication.
 
+### 9. Authentication code and first migration (2026-11-29)
+
+- Objective: Supabase Auth with server-side sessions, and profiles with RLS.
+- Files: `src/lib/`, `src/features/auth/`, `src/app/` auth pages and routes, `src/proxy.ts`, `supabase/migrations/20261129000000_profiles.sql`, `supabase/tests/`, test configs.
+- Packages: `@supabase/ssr`, `@supabase/supabase-js`, `zod`, `server-only`; `vitest`, `dotenv` (dev).
+- Verified: typecheck, lint, 16 unit tests, build; signed-out redirects and bad-link handling on a local production server; Supabase reachable (email on, confirmation required, Google off).
+- Not verified: sign-up, email links, login, logout, reset, profile trigger, RLS. The migration is not applied and RLS tests have not run.
+- Git: committed locally, not pushed until verified.
+- Next: owner applies the migration; run RLS tests and a live sign-up.
+

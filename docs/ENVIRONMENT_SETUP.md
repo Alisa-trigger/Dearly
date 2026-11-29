@@ -10,11 +10,16 @@
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Browser and user requests | Project Settings > API Keys | Before integration testing |
 | `SUPABASE_SECRET_KEY` | Narrow server jobs | Same page | Before integration testing |
 | `NEXT_PUBLIC_SITE_URL` | Auth redirect links | `http://localhost:3000`, later the Vercel address | Now has a default |
+| `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED` | Shows the Google button | `true` after Google setup | Optional |
 | `GOOGLE_CLOUD_PROJECT` | Project ID | `dearly-516209` | Before AI testing |
 | `GOOGLE_CLOUD_LOCATION` | Model region | Chosen after verification | Before AI testing |
 | `GOOGLE_GENAI_USE_ENTERPRISE` | Use Vertex AI, per ADK docs | `true` | Before AI testing |
 
 The database password is typed into the terminal when applying migrations and is not stored here.
+
+## Apply the database migration
+
+In Supabase, open SQL Editor, paste the whole of `supabase/migrations/20261129000000_profiles.sql`, and run it once. Then run `pnpm test:rls`. The test creates two disposable users in the project and deletes them.
 
 ## Supabase dashboard
 

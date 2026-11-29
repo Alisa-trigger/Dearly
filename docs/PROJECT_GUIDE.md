@@ -8,7 +8,7 @@ A personal and shared diary with AI companions. See [PRODUCT_SPEC.md](PRODUCT_SP
 
 ## Where things stand
 
-Foundation stage. The app shows a placeholder page; no diary features work yet. See [PROGRESS_LOG.md](PROGRESS_LOG.md) and [REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md).
+Foundation stage. Sign-in screens and the first migration are written but not yet verified against the database; no diary features work yet. See [PROGRESS_LOG.md](PROGRESS_LOG.md) and [REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md).
 
 ## Rules that must not be broken
 
@@ -27,7 +27,8 @@ Foundation stage. The app shows a placeholder page; no diary features work yet. 
 ```bash
 pnpm install
 pnpm dev      # http://localhost:3000
-pnpm check    # type check, lint, build (before committing)
+pnpm check    # type check, lint, unit tests, build (before committing)
+pnpm test:rls # permission tests against the Supabase project
 ```
 
 Setup of keys and services: [ENVIRONMENT_SETUP.md](ENVIRONMENT_SETUP.md).
