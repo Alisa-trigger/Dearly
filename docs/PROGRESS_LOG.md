@@ -275,3 +275,10 @@ Run locally: `pnpm install`, then `pnpm dev`; `pnpm check` before committing.
 - Browser-write tests are now permanent. The old direct-upload tests were removed because those rules no longer exist.
 - Live checks for uploads, upsert, move, copy, records, resume, malformed paths and space deletion are written, NOT run.
 - No server upload, cleanup worker or single-file deletion yet.
+
+### 31. Deployment preparation (2026-11-29)
+
+- Target: Vercel. Vertex AI through workload identity federation (no stored key); local development unchanged.
+- Added security and no-index headers, `.vercelignore`; the home page now shows Our Diary and Our Memories as available.
+- Passed: 49 unit tests, typecheck, lint, production build, local production smoke test. Database tests not rerun (no database change).
+- Not deployed yet: needs the owner's Vercel and Google Cloud sign-in.

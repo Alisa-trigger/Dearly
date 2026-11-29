@@ -9,6 +9,7 @@ import {
   type Content,
   type FunctionDeclaration,
 } from "@google/genai";
+import { hostedGoogleAuth } from "./vercel-auth";
 
 export type { Content };
 export type ToolDeclaration = FunctionDeclaration;
@@ -48,6 +49,7 @@ export function geminiModel(): ModelClient {
     project,
     location: process.env.GOOGLE_CLOUD_LOCATION || "us",
     httpOptions: { timeout: TIMEOUT_MS },
+    googleAuthOptions: hostedGoogleAuth(),
   });
   const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 

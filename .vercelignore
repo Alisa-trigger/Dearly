@@ -1,0 +1,12 @@
+# Never upload local secrets or files the running app does not need.
+.env*
+!.env.example
+.git
+.claude
+.next
+node_modules
+docs
+supabase
+scripts
+*.ps1
+*.log

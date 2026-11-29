@@ -3,8 +3,8 @@ import { Brand } from "@/components/brand";
 
 const AREAS = [
   { title: "My Diary", text: "A private journal that only you can read.", state: "Available" },
-  { title: "Our Diary", text: "An open book where two people write side by side.", state: "Being built" },
-  { title: "Our Memories", text: "Ask about a moment and see where it was written.", state: "Being built" },
+  { title: "Our Diary", text: "An open book where two people write side by side.", state: "Available" },
+  { title: "Our Memories", text: "Ask about a moment and see where it was written.", state: "Available" },
 ];
 
 export default function HomePage() {
