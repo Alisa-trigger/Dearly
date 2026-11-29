@@ -1,0 +1,44 @@
+# Project guide
+
+A plain-language starting point. Details live in the linked documents.
+
+## What Dearly is
+
+A personal and shared diary with AI companions. See [PRODUCT_SPEC.md](PRODUCT_SPEC.md).
+
+## Where things stand
+
+Foundation stage. The app shows a placeholder page; no diary features work yet. See [PROGRESS_LOG.md](PROGRESS_LOG.md) and [REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md).
+
+## Rules that must not be broken
+
+1. A private diary is readable only by its owner.
+2. **Sharing makes an independent copy.** Editing or deleting one version never changes the other, and members never get access to the original.
+3. Nothing is shared or sent without the user's explicit action.
+4. Permissions are enforced by the server and database, never by an AI prompt.
+5. AI answers about memories must come from real sources.
+6. Secrets stay out of Git and out of the browser.
+
+## Run it
+
+```bash
+pnpm install
+pnpm dev      # http://localhost:3000
+pnpm check    # type check, lint, build (before committing)
+```
+
+Setup of keys and services: [ENVIRONMENT_SETUP.md](ENVIRONMENT_SETUP.md).
+
+## Map
+
+| Question | Document |
+|---|---|
+| How is it built? | [SYSTEM_ARCHITECTURE.md](SYSTEM_ARCHITECTURE.md) |
+| What is stored? | [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) |
+| Who can see what? | [SECURITY_MODEL.md](SECURITY_MODEL.md) |
+| What do the agents do? | [AGENT_ARCHITECTURE.md](AGENT_ARCHITECTURE.md) |
+| What are the endpoints? | [API_CONTRACTS.md](API_CONTRACTS.md) |
+| How is it tested? | [TESTING_STRATEGY.md](TESTING_STRATEGY.md) |
+| What comes next? | [IMPLEMENTATION_ROADMAP.md](IMPLEMENTATION_ROADMAP.md) |
+| Why was it decided? | [DECISION_LOG.md](DECISION_LOG.md) |
+| Deploy and submit | [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md), [HACKATHON_SUBMISSION.md](HACKATHON_SUBMISSION.md) |

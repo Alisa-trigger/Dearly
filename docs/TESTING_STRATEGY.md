@@ -17,6 +17,25 @@ Stubbed model tests are never presented as proof that AI works.
 
 TST-01 to TST-12 in the traceability file, run with users A, B and a non-member.
 
+## Independent copy tests (to be written with the shared diary migrations)
+
+Owner A, member B, non-member C.
+
+| ID | Check |
+|---|---|
+| CPY-T1 | Editing the original leaves the copy unchanged |
+| CPY-T2 | Editing the copy leaves the original unchanged |
+| CPY-T3 | Deleting the original leaves the copy, its files and its memories |
+| CPY-T4 | Deleting the copy leaves the original, its files and its memories |
+| CPY-T5 | B and C cannot read the original, its media or its memories, even knowing its ID |
+| CPY-T6 | B cannot read provenance or see the original ID in any response |
+| CPY-T7 | Removing B or deleting the space changes nothing about the original |
+| CPY-T8 | Changing permissions on one side never grants access to the other |
+| CPY-T9 | Nothing is shared without confirmation; unselected media and private fields are not copied |
+| CPY-T10 | Copied files have separate paths and no location metadata |
+| CPY-T11 | A cannot share B's entry, or share into a space A is not in |
+| CPY-T12 | Agent context for a shared task contains the copy only |
+
 ## Order
 
 Authentication and RLS tests pass **before** diary and agent features are built on them (AUTH-10).

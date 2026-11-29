@@ -26,6 +26,18 @@ Client-side checks and prompt instructions are never authorisation.
 
 Removing a member sets their membership to `removed`; every policy requires `active`, so access ends at once.
 
+## Independent shared copies (approved, decision 9)
+
+| Rule | Enforcement (planned) |
+|---|---|
+| Members reach only the copy | Original stays under owner-only RLS; the copy holds no reference to it |
+| Source attribution is private | Separate `shared_entry_provenance` table, readable by the sharer only |
+| Only approved content is copied | Server copies an explicit list of fields and selected files after confirmation |
+| Files are separate | New storage object per copy; metadata stripped |
+| Copy RLS | Insert: author is the caller and an active member. Read: active members. Update and delete: author while an active member |
+| Provenance RLS | Insert and read: caller is `shared_by` |
+| Agents | Treat original and copy as separate records; shared-space tasks never read private entries or provenance |
+
 ## Secrets
 
 - Browser: only the Supabase URL and publishable key.

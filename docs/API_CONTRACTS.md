@@ -20,6 +20,14 @@
 | 502 | `ai_unavailable` |
 | 500 | `internal` |
 
+## shareEntry (planned)
+
+Input: `{ entryId, spaceId, mediaIds: [] (default none), confirmed: true }`. Requires ownership of the entry and active membership of the space.
+
+Output: `{ sharedEntryId }`. Errors: `invalid_input` (not confirmed), `not_found` (not the caller's entry or media), `forbidden` (not a member).
+
+Copies title, body, date and only the listed media. Responses to other members never contain the original entry ID or sharing metadata. Updating or deleting a diary entry and a shared entry are separate operations.
+
 ## Operations by module
 
 | Module | Operations |

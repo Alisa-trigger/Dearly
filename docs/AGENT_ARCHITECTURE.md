@@ -20,6 +20,8 @@
 
 Each agent has its own instructions, input and output schemas, permissions and tests.
 
+A private entry and its shared copy are **separate records with separate permissions** (decision 9). Memories are derived from each independently. Shared-space tasks never receive the original or its provenance, and no agent can share an entry.
+
 ## Runs and failures
 
 Every run has an ID, task, validated input, status, duration and error code. On model or schema failure the app says so and keeps the user's text; it never substitutes an invented answer. Saving an entry does not depend on AI succeeding.

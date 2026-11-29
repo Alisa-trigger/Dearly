@@ -72,3 +72,13 @@ Times are Pakistan time (UTC+5).
 - Next: Supabase clients, `proxy.ts`, migrations with RLS, authentication.
 
 Run locally: `pnpm install`, then `pnpm dev`; `pnpm check` before committing.
+
+### 7. Approved decision: independent shared copies (2026-11-29)
+
+- Objective: record the decision and correct the design before implementation.
+- Files: database schema, security model, architecture, API contracts, agent architecture, testing strategy, traceability, decision log, new `docs/PROJECT_GUIDE.md`.
+- Correction: removed `shared_entries.source_entry_id` (members could have read it); added a private provenance table and separate shared media.
+- Verification: document review only. No migrations, sharing code or tests exist yet.
+- Environment: `.env.local` is ignored; Supabase URL and publishable key set; secret key empty. Connection not yet tested.
+- Open: account deletion and former-member handling of shared copies.
+- Next: Operation 8, Supabase clients, `proxy.ts`, profiles migration and authentication.

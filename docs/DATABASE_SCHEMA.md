@@ -12,7 +12,7 @@
 
 ## Key design choices
 
-1. **Private and shared content live in separate tables.** `diary_entries` is only ever readable by its owner. Sharing an entry creates a `shared_entries` copy with a link back. No membership rule can expose a private row.
+1. **Private and shared content live in separate tables** (approved, decision 9). `diary_entries` is only ever readable by its owner. Sharing creates a fully independent `shared_entries` copy with its own permissions and lifecycle: no sync, and no edit or delete passes between them. See "Independent shared copies".
 2. **Every memory has exactly one scope:** a person or a space.
 3. **Derived data dies with its source,** through foreign keys and triggers.
 4. **Reminders can only point at confirmed dates,** so a candidate cannot trigger one.
@@ -32,7 +32,7 @@
 | `diaries` | `id`; `owner_id` FK; `title` | Owner | Cascade; index `owner_id` |
 | `diary_entries` | `id`; `diary_id` FK; `owner_id` FK; `title?`; `body jsonb`; `body_text`; `entry_date date`; `tags text[]`; `mood?`; `is_pinned`; `is_favourite`; `status` (`draft`, `saved`) | Owner only | Cascade; indexes `(owner_id, entry_date desc)`, GIN on tags and full text |
 | `entry_versions` | `id`; `entry_id` FK; `title?`; `body jsonb` | Owner only | Cascade |
-| `diary_entry_media` | `id`; `entry_id` FK? ; `shared_entry_id` FK? (exactly one); `owner_id`; `kind` (`image`, `audio`); `storage_path` unique; `mime_type`; `size_bytes`; `transcript?` | Same as the parent entry | Cascade; storage object removed by cleanup job |
+| `diary_entry_media` | `id`; `entry_id` FK; `owner_id`; `kind` (`image`, `audio`); `storage_path` unique; `mime_type`; `size_bytes`; `transcript?` | Owner only | Cascade; storage object removed by cleanup job |
 
 ## Shared spaces
 
@@ -41,11 +41,27 @@
 | `shared_spaces` | `id`; `name`; `kind?`; `created_by`; `settings jsonb` | Active members read; owner updates and deletes | |
 | `shared_space_members` | PK (`space_id`, `user_id`); `role` (`owner`, `member`); `status` (`active`, `removed`, `left`) | Members read their space's list; only owner removes; anyone may leave; rows added only by the accept function | Cascade; index `user_id` |
 | `invitations` | `id`; `space_id`; `invited_by`; `email`; `token_hash`; `status` (`pending`, `accepted`, `declined`, `revoked`); `expires_at` | Owner and the invited email; accept through a function that checks the verified email | Cascade; unique pending per space and email |
-| `shared_entries` | `id`; `space_id`; `author_id`; `source_entry_id?`; `title?`; `body jsonb`; `body_text`; `entry_date`; `kind` (`memory`, `collaborative`) | Active members read; author edits and deletes | Space cascade; source set null; index `(space_id, entry_date desc)` |
+| `shared_entries` | `id`; `space_id`; `author_id`; `title?`; `body jsonb`; `body_text`; `entry_date`; `kind` (`memory`, `collaborative`). No column refers to a private entry | Active members read; an active-member author edits and deletes | Space cascade; index `(space_id, entry_date desc)` |
+| `shared_entry_media` | `id`; `shared_entry_id` FK; `uploaded_by`; `kind`; `storage_path` unique; `mime_type`; `size_bytes`; `transcript?` | Same as the shared entry | Cascade; its own storage object |
+| `shared_entry_provenance` | `shared_entry_id` PK/FK; `shared_by`; `source_entry_id uuid` (**no foreign key**); `shared_at`; `copied_fields text[]` | Only `shared_by`. Never other members or agents. Grants nothing | Cascade from the shared entry only |
 | `shared_entry_contributions` | `id`; `shared_entry_id`; `author_id`; `body jsonb` | Members read; author edits own | Cascade |
 | `shared_entry_reactions` | `id`; `shared_entry_id`; `author_id`; `reaction?`; `comment?` | Members read; author edits own | Cascade |
 | `shared_prompts` | `id`; `space_id?` (null means personal catalogue); `text`; `cadence` (`daily`, `weekly`, `monthly`, `once`) | Members; catalogue readable by all signed in | Cascade |
 | `prompt_responses` | `id`; `prompt_id`; `user_id`; `space_id?`; `body`; `visibility` (`private`, `shared`) | Author; members only when shared | Cascade |
+
+## Independent shared copies
+
+- Sharing is an explicit, confirmed user action. No agent tool can do it.
+- Copied after confirmation: title, body, entry date, as previewed by the user.
+- Never copied automatically: attachments, audio, transcripts, tags, mood, pin or favourite flags, version history, drafts, derived memories.
+- An attachment the user selects is copied to a new object in `shared-media`, with location and other embedded metadata removed. The two never share a storage path.
+- No foreign key, view, trigger or policy connects a shared copy to its original.
+- Deleting the original leaves the copy. Editing or deleting either leaves the other unchanged.
+- The same entry may be shared again; that makes another independent copy.
+- Each side has its own memories, embeddings and date candidates.
+- Deleting a shared space deletes its copies, never the originals.
+
+**Open:** what happens to a person's shared copies if they delete their account, and whether a former member can still remove copies they shared.
 
 ## Cards and letters
 

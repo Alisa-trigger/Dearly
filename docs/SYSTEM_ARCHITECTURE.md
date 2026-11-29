@@ -69,6 +69,15 @@ Rules:
 
 The default Supabase email sender is heavily rate limited (2 per hour according to current docs), so custom SMTP is needed before a public demo with new sign-ups.
 
+## Sharing an entry (approved, decision 9)
+
+1. The user chooses Share, picks a space, previews exactly what will be copied and confirms.
+2. The server reads the original as that user, so RLS proves ownership.
+3. Selected files are copied to new shared storage objects.
+4. A database function creates the copy and its private provenance record together. If it fails, copied files are removed.
+
+The result is an independent record. There is no synchronisation.
+
 ## Request rules
 
 - Reads and writes use the user's own session wherever possible.

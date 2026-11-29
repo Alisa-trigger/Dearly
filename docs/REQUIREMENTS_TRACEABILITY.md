@@ -293,3 +293,19 @@ A feature is done only when its UI and backend work, data persists, permissions 
 | HAK-01 | 16,17 | README, demo video, submission details by 2026-12-04 23:59 PKT | P0 | Submitted by owner | NOT STARTED | | | |
 | HAK-02 | 17 | Primary demo: account, memory, companion help, approval, extraction, storage, embeddings, question, retrieval, source link | P0 | Runs reliably, no fake responses | NOT STARTED | | | |
 | HAK-03 | 17 | Secondary demo: two accounts, shared diary, shared card used by agent, private diary inaccessible | P0 | Runs reliably | NOT STARTED | | | |
+
+## Independent shared copies (approved addition, decision 9)
+
+| ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
+|---|---|---|---|---|---|---|---|---|
+| CPY-01 | A | Original stays private and owned by its author | P0 | CPY-T5 | NOT STARTED | | | SPC-01, DRY-01 |
+| CPY-02 | A | Share creates a separate entry in the chosen space, never synchronised | P0 | CPY-T1, T2 | NOT STARTED | | | |
+| CPY-03 | A | Editing or deleting either version never changes the other | P0 | CPY-T1 to T4 | NOT STARTED | | | |
+| CPY-04 | A | Owner manages both versions independently | P0 | Separate edit and delete actions work | NOT STARTED | | | Former-member case open |
+| CPY-05 | A | Members access only the copy, under space permissions; never the original through it | P0 | CPY-T5, T7, T8, T11 | NOT STARTED | | | |
+| CPY-06 | A | Explicit action and confirmation to share | P0 | CPY-T9 | NOT STARTED | | | |
+| CPY-07 | A | Internal provenance (source ID, sharing metadata), not exposed to members, no access-granting relationship | P0 | CPY-T6 | NOT STARTED | | | |
+| CPY-08 | A | Only approved content copied; no automatic private attachments or sensitive metadata | P0 | CPY-T9, T10 | NOT STARTED | | | |
+| CPY-09 | A | Agents treat the two as separate records with separate permissions | P0 | CPY-T12 | NOT STARTED | | | AGT-08 |
+| CPY-10 | A | Tests that edits, deletions and permission changes cannot expose or modify the other version | P0 | CPY-T1 to T12 pass | NOT STARTED | | | Supabase project, secret key |
+| CPY-11 | A | PROJECT_GUIDE.md and related documents record the decision | P1 | Documents updated | IMPLEMENTED | docs/ | Operation 7 | |
