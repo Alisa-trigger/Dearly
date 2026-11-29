@@ -31,7 +31,7 @@ A feature is done only when its UI and backend work, data persists, permissions 
 | PRC-06 | A,18 | Meaningful commits after verified operations; regular pushes to main; report hash, files, checks, result | P0 | History matches reports | IN PROGRESS | | e6f9510 | |
 | PRC-07 | A,15,18 | No secrets, env files or sensitive data committed; .gitignore correct | P0 | Ignore check and secret scan before commits | IN PROGRESS | .gitignore | git check-ignore, scan before e6f9510 | |
 | PRC-08 | A,18 | Run type check, lint, tests before commit; no broken or unverified milestones; no force push | P0 | Checks reported per commit | IN PROGRESS | | Operation 6: typecheck, lint, build | No test suite yet |
-| PRC-09 | A | Auto-push watcher stays off | P0 | No watcher process | IN PROGRESS | autopush.ps1 | Process check, Operation 1 | |
+| PRC-09 | A | Safe autopush (decision 21); not started without approval of the tested version | P0 | scripts/test-autopush.ps1 passes; owner approves | TESTED | autopush.ps1 | 30 of 30 assertions, 2026-11-29 | Owner approval to start |
 | PRC-10 | A | Traceability maintained; final full audit | P0 | This file current; audit delivered | IN PROGRESS | docs/ | | |
 
 ## Product principles

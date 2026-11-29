@@ -1,117 +1,275 @@
 <#
 .SYNOPSIS
-    Watch the current git repository and commit and push changes as they happen.
+    Commits and pushes main after a quiet period. Never rewrites or discards work.
+
+.DESCRIPTION
+    Waits until changed files have been still for -QuietSeconds, scans them for
+    secrets, runs checks for code changes, commits as "wip(...)", and pushes to
+    origin/main with a normal push.
+
+    It waits while .git/dearly-busy exists or while you have staged files.
+    It does not push while .git/autopush.hold exists.
+    Stop it with Ctrl+C, or by creating .git/autopush.stop.
+    Log: .git/autopush.log
+
+    It never uses force, reset, rebase, merge, stash or clean.
 
 .EXAMPLE
-    .\autopush.ps1                          # watch, check every second
-    .\autopush.ps1 -Interval 10
-    .\autopush.ps1 "Update README" -Once    # push one time and exit
+    powershell -ExecutionPolicy Bypass -File .\autopush.ps1
 #>
 param(
-    [Parameter(Position = 0)]
-    [string]$Message,
+    [ValidateRange(2, 86400)]
+    [int]$QuietSeconds = 180,
 
-    # Push one time and exit instead of watching.
+    [ValidateRange(1, 3600)]
+    [int]$Interval = 5,
+
+    # Handle one batch of changes, then exit.
     [switch]$Once,
 
-    # Seconds between checks while watching.
-    [ValidateRange(1, 86400)]
-    [int]$Interval = 1
+    # Allow commits that were already unpushed at startup to be pushed.
+    [switch]$PushExisting
 )
 
-# Files that should never be committed automatically.
-$SecretPattern = '(^|/)(\.env(\..+)?|id_rsa|id_ed25519|credentials\.json|[^/]+\.(pem|key|pfx|p12))"?$'
+$Branch = 'main'
+$MaxBytes = 5MB
+$CheckScripts = 'typecheck', 'lint', 'test'
 
-function Invoke-AutoPush {
-    $branch = git symbolic-ref --quiet --short HEAD
-    if (-not $branch) {
-        Write-Warning "Detached HEAD. Check out a branch first."
-        return $false
+$SecretNames = '(?i)(^|/)(\.env(\..+)?|id_rsa|id_ed25519|credentials\.json|application_default_credentials\.json|client_secret[^/]*\.json|[^/]*service-account[^/]*\.json|[^/]+\.(pem|key|pfx|p12))$'
+$AllowedNames = '(?i)(^|/)\.env\.(example|sample)$'
+$SecretContent = @(
+    'AIza[0-9A-Za-z_\-]{30,}'
+    'sb_secret_[0-9A-Za-z_\-]{8,}'
+    'eyJ[0-9A-Za-z_\-]{15,}\.[0-9A-Za-z_\-]{15,}\.[0-9A-Za-z_\-]{15,}'
+    '-----BEGIN [A-Z ]*PRIVATE KEY-----'
+    'gh[pousr]_[0-9A-Za-z]{30,}'
+    'github_pat_[0-9A-Za-z_]{30,}'
+    'GOCSPX-[0-9A-Za-z_\-]{20,}'
+) -join '|'
+
+function Write-Log([string]$Text) {
+    $line = "[{0}] {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $Text
+    Write-Host $line
+    Add-Content -LiteralPath $script:LogFile -Value $line -Encoding UTF8
+}
+
+# Report a waiting state once, not on every poll.
+function Write-State([string]$Text) {
+    if ($script:LastState -ne $Text) {
+        $script:LastState = $Text
+        if ($Text) { Write-Log $Text }
     }
+}
 
-    foreach ($state in 'MERGE_HEAD', 'rebase-merge', 'rebase-apply', 'CHERRY_PICK_HEAD') {
-        if (Test-Path (git rev-parse --git-path $state)) {
-            Write-Warning "A merge, rebase, or cherry-pick is in progress. Finish it first."
-            return $false
+function Get-GitList([string[]]$Arguments) {
+    $raw = (& git -c core.quotepath=false @Arguments) -join "`n"
+    return @($raw -split "`0" | Where-Object { $_ })
+}
+
+function Get-ChangedFiles {
+    $files = @(Get-GitList @('diff', '--name-only', '-z', '--no-renames'))
+    $files += @(Get-GitList @('ls-files', '--others', '--exclude-standard', '-z'))
+    return @($files | Sort-Object -Unique)
+}
+
+function Get-Fingerprint([string[]]$Files) {
+    $parts = foreach ($file in $Files) {
+        $item = Get-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue
+        if ($item) { "$file|$($item.Length)|$($item.LastWriteTimeUtc.Ticks)" } else { "$file|deleted" }
+    }
+    return ($parts -join "`n")
+}
+
+function Get-BlockReason {
+    $current = git symbolic-ref --quiet --short HEAD
+    if ($current -ne $Branch) { return "Not on $Branch. Waiting." }
+    foreach ($state in 'MERGE_HEAD', 'rebase-merge', 'rebase-apply', 'CHERRY_PICK_HEAD', 'REVERT_HEAD', 'BISECT_LOG', 'index.lock') {
+        if (Test-Path -LiteralPath (Join-Path $script:GitDir $state)) { return "Git is busy ($state). Waiting." }
+    }
+    if (@(Get-GitList @('diff', '--name-only', '--diff-filter=U', '-z')).Count) { return 'Merge conflicts present. Resolve them yourself.' }
+    if (Test-Path -LiteralPath (Join-Path $script:GitDir 'dearly-busy')) { return 'An operation is in progress (dearly-busy). Waiting.' }
+    if (@(Get-GitList @('diff', '--cached', '--name-only', '-z')).Count) { return 'You have staged files. Leaving everything alone until you commit or unstage.' }
+    return $null
+}
+
+function Get-LocalSecretValues {
+    if (-not (Test-Path -LiteralPath '.env.local')) { return @() }
+    foreach ($line in Get-Content -LiteralPath '.env.local') {
+        if ($line -match '^\s*([A-Z0-9_]*(SECRET|TOKEN|PASSWORD|PRIVATE|API_KEY)[A-Z0-9_]*)\s*=\s*(.+?)\s*$' -and $Matches[1] -notmatch '^NEXT_PUBLIC_') {
+            $value = $Matches[3].Trim('"', "'")
+            if ($value.Length -ge 12) { $value }
         }
     }
+}
 
-    if (git status --porcelain) {
-        $files = @(git ls-files --others --modified --exclude-standard) +
-                 @(git diff --cached --name-only --diff-filter=d)
-        $secrets = $files | Where-Object { $_ -match $SecretPattern -and $_ -notmatch '\.env\.(example|sample)"?$' -and (Test-Path -LiteralPath $_) } | Sort-Object -Unique
-        if ($secrets) {
-            Write-Warning "Possible secrets, nothing committed. Add these to .gitignore: $($secrets -join ', ')"
-            return $false
+function Find-Unsafe([string[]]$Files) {
+    $values = @(Get-LocalSecretValues)
+    foreach ($file in $Files) {
+        $item = Get-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue
+        if (-not $item) { continue }
+        if ($file -match $SecretNames -and $file -notmatch $AllowedNames) { "$file (secret file name)"; continue }
+        if ($item.Length -gt $MaxBytes) { "$file (larger than 5 MB)"; continue }
+        $text = [IO.File]::ReadAllText($item.FullName)
+        if ($text -cmatch $SecretContent) { "$file (looks like a key or token)"; continue }
+        foreach ($value in $values) {
+            if ($text.Contains($value)) { "$file (contains a value from .env.local)"; break }
         }
-
-        git add --all | Out-Host
-        if ($LASTEXITCODE -ne 0) { return $false }
-
-        $text = $Message
-        if (-not $text) { $text = "Auto commit $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')" }
-        git commit -m $text | Out-Host
-        if ($LASTEXITCODE -ne 0) { return $false }
     }
+}
 
-    $upstream = git for-each-ref --format='%(upstream:short)' "refs/heads/$branch"
-    # No upstream yet, or it points to a branch the remote does not have.
-    if ($upstream) { $null = git rev-parse --verify --quiet "refs/remotes/$upstream" }
-    if (-not $upstream -or $LASTEXITCODE -ne 0) {
-        git push --set-upstream origin $branch | Out-Host
-        return ($LASTEXITCODE -eq 0)
+function Test-DocsOnly([string[]]$Files) {
+    return -not @($Files | Where-Object { $_ -notmatch '(^docs/.*\.(md|png|jpg|jpeg|gif|svg|webp)$)|(\.md$)|(^LICENSE$)' }).Count
+}
+
+function Invoke-Checks {
+    if (-not (Test-Path -LiteralPath 'package.json')) { return $true }
+    $scripts = (Get-Content -LiteralPath 'package.json' -Raw | ConvertFrom-Json).scripts
+    $pnpm = (Get-Command pnpm.cmd, pnpm -ErrorAction SilentlyContinue | Select-Object -First 1).Source
+    if (-not $pnpm) { Write-Log 'pnpm not found, so checks cannot run.'; return $false }
+    foreach ($name in $CheckScripts) {
+        if (-not $scripts.$name) { Write-Log "package.json has no '$name' script."; return $false }
+        Write-Log "Running pnpm $name..."
+        & $pnpm run $name | Out-Host
+        if ($LASTEXITCODE -ne 0) { Write-Log "pnpm $name failed."; return $false }
     }
+    return $true
+}
 
-    if ([int](git rev-list --count "$upstream..HEAD") -eq 0) {
-        Write-Host "Nothing to push."
+function Get-CommitMessage([string[]]$Files) {
+    $docs = Test-DocsOnly $Files
+    $scope = if ($docs) { 'docs' }
+    elseif (@($Files | Where-Object { $_ -match '(?i)auth' }).Count) { 'auth' }
+    elseif (@($Files | Where-Object { $_ -match '^supabase/' }).Count) { 'database' }
+    elseif (@($Files | Where-Object { $_ -match '^src/' }).Count) { 'app' }
+    else { 'project' }
+
+    $names = @($Files | Select-Object -First 3 | ForEach-Object { Split-Path $_ -Leaf })
+    $summary = "update $($names -join ', ')"
+    if ($Files.Count -gt 3) { $summary += " (+$($Files.Count - 3) more)" }
+
+    # Optional one-line description of the current work.
+    $context = Join-Path $script:GitDir 'autopush-context'
+    if (Test-Path -LiteralPath $context) {
+        $line = Get-Content -LiteralPath $context -TotalCount 1
+        if ($line) { $summary = "$($line.Trim()) ($($Files.Count) file(s))" }
+    }
+    return "wip(${scope}): $summary"
+}
+
+# Returns 'committed', 'changed' (wait and retry) or 'failed'.
+function Invoke-Commit([string[]]$Files, [string]$Fingerprint) {
+    $unsafe = @(Find-Unsafe $Files)
+    if ($unsafe.Count) { Write-Log "Nothing committed. Fix these first: $($unsafe -join '; ')"; return 'failed' }
+
+    if (Test-DocsOnly $Files) { Write-Log 'Documentation only: checks skipped.' }
+    elseif (-not (Invoke-Checks)) { Write-Log 'Nothing committed.'; return 'failed' }
+
+    # Something may have changed while checks ran.
+    $reason = Get-BlockReason
+    $now = @(Get-ChangedFiles)
+    if ($reason -or (Get-Fingerprint $now) -ne $Fingerprint) { Write-Log 'Files or state changed during checks. Waiting again.'; return 'changed' }
+
+    $message = Get-CommitMessage $Files
+    for ($i = 0; $i -lt $Files.Count; $i += 40) {
+        $chunk = $Files[$i..([Math]::Min($i + 39, $Files.Count - 1))]
+        git --literal-pathspecs add --all -- $chunk | Out-Host
+        if ($LASTEXITCODE -ne 0) { Write-Log 'git add failed. Check git status; staged files were left as they are.'; return 'failed' }
+    }
+    git commit -m $message | Out-Host
+    if ($LASTEXITCODE -ne 0) { Write-Log 'git commit failed. Files are still staged; nothing was lost.'; return 'failed' }
+    Write-Log "Committed $(git rev-parse --short HEAD): $message"
+    return 'committed'
+}
+
+# Returns $true when there is nothing left to retry.
+function Invoke-Push {
+    if (Test-Path -LiteralPath (Join-Path $script:GitDir 'autopush.hold')) {
+        Write-State 'Push is on hold (.git/autopush.hold). Commits stay local.'
         return $true
     }
-
-    git pull --rebase | Out-Host
-    if ($LASTEXITCODE -ne 0) {
-        # Leave the working tree as it was; the local commit is kept.
-        if ((Test-Path (git rev-parse --git-path rebase-merge)) -or (Test-Path (git rev-parse --git-path rebase-apply))) {
-            git rebase --abort | Out-Host
-        }
-        Write-Warning "Pull failed. Run 'git pull --rebase' and resolve it by hand."
+    git fetch --quiet origin $Branch | Out-Host
+    if ($LASTEXITCODE -ne 0) { Write-Log 'Fetch failed. Commits are kept locally; will retry.'; return $false }
+    if ([int](git rev-list --count "HEAD..origin/$Branch") -gt 0) {
+        Write-Log "origin/$Branch has commits you do not have. Not pushing. Update your branch yourself."
         return $false
     }
-
-    git push | Out-Host
-    return ($LASTEXITCODE -eq 0)
+    if ([int](git rev-list --count "origin/$Branch..HEAD") -eq 0) { return $true }
+    git push origin $Branch | Out-Host
+    if ($LASTEXITCODE -ne 0) { Write-Log 'Push FAILED. Commits are kept locally; will retry.'; return $false }
+    Write-Log "Pushed to origin/$Branch at $(git rev-parse --short HEAD)."
+    return $true
 }
 
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
 $root = git rev-parse --show-toplevel
-if ($LASTEXITCODE -ne 0) {
-    Write-Warning "Not inside a git repository."
-    exit 1
-}
+if ($LASTEXITCODE -ne 0) { Write-Warning 'Not inside a git repository.'; exit 1 }
+Set-Location -LiteralPath $root
+$script:GitDir = (Resolve-Path -LiteralPath (git rev-parse --git-dir)).Path
+$script:LogFile = Join-Path $script:GitDir 'autopush.log'
+$script:LastState = $null
+$stopFile = Join-Path $script:GitDir 'autopush.stop'
+$holdFile = Join-Path $script:GitDir 'autopush.hold'
 
-Push-Location -LiteralPath $root
+try { $lock = [IO.File]::Open((Join-Path $script:GitDir 'autopush.lock'), 'OpenOrCreate', 'ReadWrite', 'None') }
+catch { Write-Warning 'Another watcher is already running for this repository.'; exit 1 }
+
 try {
-    if ($Once) {
-        if (-not (Invoke-AutoPush)) { exit 1 }
+    git rev-parse --verify --quiet "refs/remotes/origin/$Branch" | Out-Null
+    if ($LASTEXITCODE -ne 0) { Write-Warning "origin/$Branch is unknown. Push $Branch once yourself first."; exit 1 }
+
+    $existing = @(git log --oneline "origin/$Branch..HEAD")
+    if ($existing.Count -and -not $PushExisting -and -not (Test-Path -LiteralPath $holdFile)) {
+        Write-Warning "Not starting: these commits are not pushed yet and the watcher would publish them:`n$($existing -join "`n")`nPush them yourself, or start with -PushExisting, or create .git/autopush.hold."
+        exit 1
     }
-    else {
-        Write-Host "Watching $root every $Interval second(s). Ctrl+C to stop."
-        $failed = $false
-        while ($true) {
-            # After a failure, retry even if the commit already succeeded.
-            if ($failed -or (git status --porcelain)) {
-                Write-Host "[$(Get-Date -Format 'HH:mm:ss')] Pushing..."
-                $failed = -not (Invoke-AutoPush)
-                if ($failed) {
-                    Write-Host "Retrying in 30 seconds."
-                    Start-Sleep -Seconds 30
+    if (Test-Path -LiteralPath $stopFile) { Remove-Item -LiteralPath $stopFile }
+
+    Write-Log "Watching $root. Commits after $QuietSeconds s without changes. Ctrl+C or .git/autopush.stop to stop."
+    $fingerprint = ''
+    $since = Get-Date
+    $rejected = ''
+    $pushPending = $existing.Count -gt 0
+    $retryAt = Get-Date
+
+    while (-not (Test-Path -LiteralPath $stopFile)) {
+        $reason = Get-BlockReason
+        if ($reason) {
+            Write-State $reason
+            $fingerprint = ''
+        }
+        else {
+            $files = @(Get-ChangedFiles)
+            if ($files.Count) {
+                $current = Get-Fingerprint $files
+                if ($current -ne $fingerprint) {
+                    $fingerprint = $current
+                    $since = Get-Date
+                    Write-State "Changes detected in $($files.Count) file(s). Waiting for a quiet period."
                 }
-                else {
-                    Write-Host "[$(Get-Date -Format 'HH:mm:ss')] Done. Watching..."
+                elseif (((Get-Date) - $since).TotalSeconds -ge $QuietSeconds -and $current -ne $rejected) {
+                    $script:LastState = $null
+                    $result = Invoke-Commit $files $current
+                    if ($result -eq 'committed') { $pushPending = $true; $retryAt = Get-Date; $rejected = '' }
+                    elseif ($result -eq 'failed') { $rejected = $current }
+                    else { $fingerprint = '' }
+                    if ($Once -and $result -ne 'changed') {
+                        if ($pushPending) { $pushPending = -not (Invoke-Push) }
+                        if ($rejected -or $pushPending) { exit 1 }
+                        break
+                    }
                 }
             }
-            Start-Sleep -Seconds $Interval
+            else { $fingerprint = '' }
+
+            if ($pushPending -and (Get-Date) -ge $retryAt) {
+                $pushPending = -not (Invoke-Push)
+                $retryAt = (Get-Date).AddSeconds(60)
+            }
         }
+        Start-Sleep -Seconds $Interval
     }
+    Write-Log 'Stopped.'
 }
 finally {
-    Pop-Location
+    $lock.Close()
 }

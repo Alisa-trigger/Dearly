@@ -121,3 +121,10 @@ Run locally: `pnpm install`, then `pnpm dev`; `pnpm check` before committing.
 - Not run: `test:rls`, `test:auth`.
 - Git: local only; `64a3cea` held at the owner's request.
 
+### 10. Safe autopush (2026-11-29)
+
+- Objective: rebuild the watcher to decision 21.
+- Files: `autopush.ps1`, `scripts/test-autopush.ps1`, guide, decision log, traceability.
+- Verification: 30 of 30 assertions on temporary repositories with a local remote.
+- Found and fixed: a first check run created a lockfile and one-shot mode gave up instead of retrying; a weak assertion had hidden it.
+- Not done: not started on this repository; never run against GitHub.

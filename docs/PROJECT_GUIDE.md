@@ -38,6 +38,17 @@ pnpm test:auth # real sign-up, login, logout (after pnpm build)
 
 Setup of keys and services: [ENVIRONMENT_SETUP.md](ENVIRONMENT_SETUP.md).
 
+## Autopush (built and tested, not started)
+
+`powershell -ExecutionPolicy Bypass -File .utopush.ps1` commits `main` after 3 quiet minutes and pushes.
+
+- Skips while you have staged files or while `.git/dearly-busy` exists.
+- Blocks secret-looking files and files over 5 MB; respects `.gitignore`.
+- Runs type check, lint and unit tests, except for documentation-only changes.
+- Refuses to start over unpushed commits; `.git/autopush.hold` stops pushing.
+- Stop with `Ctrl+C` or by creating `.git/autopush.stop`. Log: `.git/autopush.log`.
+- Tests: `powershell -ExecutionPolicy Bypass -File scripts	est-autopush.ps1` (temporary repositories only).
+
 ## Map
 
 | Question | Document |
