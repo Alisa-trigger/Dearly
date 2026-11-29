@@ -8,7 +8,7 @@ A personal and shared diary with AI companions. See [PRODUCT_SPEC.md](PRODUCT_SP
 
 ## Where things stand
 
-Foundation stage. Sign-in screens and the first migration are written but not yet verified against the database; no diary features work yet. See [PROGRESS_LOG.md](PROGRESS_LOG.md) and [REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md).
+Foundation stage. Email sign-up, login, logout and profile access rules are tested against the development project; no diary features work yet. See [PROGRESS_LOG.md](PROGRESS_LOG.md) and [REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md).
 
 ## Rules that must not be broken
 

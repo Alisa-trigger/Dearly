@@ -128,3 +128,11 @@ Run locally: `pnpm install`, then `pnpm dev`; `pnpm check` before committing.
 - Verification: 30 of 30 assertions on temporary repositories with a local remote.
 - Found and fixed: a first check run created a lockfile and one-shot mode gave up instead of retrying; a weak assertion had hidden it.
 - Not done: not started on this repository; never run against GitHub.
+
+### 11. Live authentication verification (2026-11-29)
+
+- Environment: Confirm email turned off by the owner; migration applied.
+- Result: `pnpm check` passed (19 unit tests); `pnpm test:rls` 6/6; `pnpm test:auth` 6/6; no test users left behind.
+- Found and fixed: the first `test:auth` run failed 4 of 6 because the test server inherited `NODE_ENV=test`, so Next.js ignored `.env.local`. The app correctly refused sign-up without the flag.
+- Not covered: manual browser check, session expiry, email verification, password reset, Google.
+- Git: local only; push awaits owner approval.

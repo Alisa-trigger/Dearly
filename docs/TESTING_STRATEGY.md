@@ -45,8 +45,8 @@ ACD-T1 to T10, LFT-T1 to T8, LTR-T1 to T15 and OWN-T1 to T10 in [DELETION_AND_LE
 | Command | Covers | State |
 |---|---|---|
 | `pnpm test` | Input validation, redirects, route rules, sign-up policy | Run |
-| `pnpm test:rls` | Profile trigger and RLS with two users | Written, not yet run |
-| `pnpm test:auth` | Register, session, logout, login, reset hidden, through the app's forms | Written, not yet run |
+| `pnpm test:rls` | Profile trigger and RLS with two users | 6/6 passed 2026-11-29 |
+| `pnpm test:auth` | Register, session, logout, login, reset hidden, through the app's forms | 6/6 passed 2026-11-29 |
 
 Email verification and password reset are not tested while they are deferred.
 

@@ -46,16 +46,16 @@ A feature is done only when its UI and backend work, data persists, permissions 
 
 | ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
 |---|---|---|---|---|---|---|---|---|
-| AUTH-01 | 4.1,A | Supabase Auth only, with the official Next.js App Router SSR integration | P0 | No other auth provider; @supabase/ssr used | IMPLEMENTED | src/lib/supabase | pnpm check, Operation 9 | |
-| AUTH-02 | 4.1,A | Email and password registration and login | P0 | Works against real project | IMPLEMENTED | src/features/auth | Unit tests only | Live sign-up test |
+| AUTH-01 | 4.1,A | Supabase Auth only, with the official Next.js App Router SSR integration | P0 | No other auth provider; @supabase/ssr used | TESTED | src/lib/supabase | pnpm test:auth 6/6, 2026-11-29 | |
+| AUTH-02 | 4.1,A | Email and password registration and login | P0 | Works against real project | TESTED | src/features/auth | pnpm test:auth 6/6, 2026-11-29 | Email confirmation off (demo) |
 | AUTH-03 | A | Email verification | P0 | Unverified user cannot enter; link confirms | DEFERRED | src/app/auth/confirm | | Free plan email cannot reach arbitrary users; needs custom SMTP. Route kept |
 | AUTH-04 | 4.1,A | Password recovery and reset | P0 | Reset link sets new password | DEFERRED | src/features/auth | | Same reason; disabled in UI and action |
-| AUTH-05 | 4.1,A | Logout and secure session management; expired sessions handled | P0 | Session cleared; refresh works | IMPLEMENTED | src/proxy.ts | Build | Live session test |
+| AUTH-05 | 4.1,A | Logout and secure session management; expired sessions handled | P0 | Session cleared; refresh works | TESTED | src/proxy.ts | pnpm test:auth 6/6, 2026-11-29 | Expired-session case not tested |
 | AUTH-06 | A | Google OAuth architecture and configuration | P1 | Callback route and setup guide; sign-in works once credentials exist | DEFERRED | src/app/auth/callback | | Owner decision until credentials exist; hidden |
-| AUTH-07 | 4.1,A | Protected routes and authenticated server operations; client checks never the only layer | P0 | Signed-out requests rejected server side | IMPLEMENTED | src/lib/auth | Signed-out redirect check, path tests | Signed-in live test |
-| AUTH-08 | A | Profile created automatically, linked to auth user ID | P0 | Trigger creates row on signup | IN PROGRESS | supabase/migrations | | Migration not applied |
-| AUTH-09 | A | Correct sessions across server and client components | P0 | Both read the same user | IMPLEMENTED | src/lib/supabase | Build | Live test |
-| AUTH-10 | A | Authentication and authorisation tested before diary and agent features | P0 | Auth and RLS tests pass first | BLOCKED | supabase/tests | | Migration not applied |
+| AUTH-07 | 4.1,A | Protected routes and authenticated server operations; client checks never the only layer | P0 | Signed-out requests rejected server side | TESTED | src/lib/auth | pnpm test:auth 6/6, 2026-11-29 | Applies to pages built so far |
+| AUTH-08 | A | Profile created automatically, linked to auth user ID | P0 | Trigger creates row on signup | TESTED | supabase/migrations | pnpm test:rls 6/6, 2026-11-29 | |
+| AUTH-09 | A | Correct sessions across server and client components | P0 | Both read the same user | TESTED | src/lib/supabase | pnpm test:auth 6/6, 2026-11-29 | Browser client not yet used |
+| AUTH-10 | A | Authentication and authorisation tested before diary and agent features | P0 | Auth and RLS tests pass first | TESTED | supabase/tests | pnpm test:auth 6/6, 2026-11-29; pnpm test:rls 6/6, 2026-11-29 | Repeat for each new table |
 | AUTH-11 | 4.1 | User profiles and profile editing | P1 | Edits persist | NOT STARTED | | | |
 | AUTH-12 | 4.1 | User preferences | P1 | Persist and take effect | NOT STARTED | | | |
 | AUTH-13 | 4.1 | Onboarding, understandable without technical knowledge | P1 | New user reaches first entry | NOT STARTED | | | Designs |
@@ -228,7 +228,7 @@ A feature is done only when its UI and backend work, data persists, permissions 
 |---|---|---|---|---|---|---|---|---|
 | SEC-01 | 10 | Private diary readable only by owner and owner's processing | P0 | Tests 1, 7 | NOT STARTED | | | |
 | SEC-02 | 10 | Shared data only to authorised members | P0 | Tests 3-6 | NOT STARTED | | | |
-| SEC-03 | 10,A | RLS on every sensitive table, tested with different users | P0 | Policy tests pass | IN PROGRESS | supabase/migrations | | Migration not applied |
+| SEC-03 | 10,A | RLS on every sensitive table, tested with different users | P0 | Policy tests pass | IN PROGRESS | supabase/migrations | Profiles and preferences only: pnpm test:rls 6/6, 2026-11-29 | Other tables not created |
 | SEC-04 | 10 | Permissions enforced server side before retrieval or model call; not frontend or prompts | P0 | Tests | NOT STARTED | | | |
 | SEC-05 | 10,11,A | Secret key server only; independent identity and permission checks when used | P0 | Bundle contains no secret | NOT STARTED | | | |
 | SEC-06 | 10 | Private buckets; validate type, size, MIME, owner, scope; signed URLs | P0 | Test 12 | NOT STARTED | | | |
@@ -348,7 +348,7 @@ Edge cases and test definitions: [DELETION_AND_LETTERS.md](DELETION_AND_LETTERS.
 
 | ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
 |---|---|---|---|---|---|---|---|---|
-| AUTH-16 | A | Email confirmation off only for development and demo, explicitly; never silently in production | P0 | Sign-up refused without the flag; page states it | IMPLEMENTED | src/lib/auth/signup-policy.ts | Unit tests | Dashboard setting |
-| AUTH-17 | A | Password reset not presented as functional until delivery is configured and tested | P0 | No link; page 404; action refuses | IMPLEMENTED | src/features/auth | Build | test:auth not run |
+| AUTH-16 | A | Email confirmation off only for development and demo, explicitly; never silently in production | P0 | Sign-up refused without the flag; page states it | TESTED | src/lib/auth/signup-policy.ts | pnpm test:auth 6/6, 2026-11-29; refusal unit tested | Production project must keep confirmation on |
+| AUTH-17 | A | Password reset not presented as functional until delivery is configured and tested | P0 | No link; page 404; action refuses | TESTED | src/features/auth | pnpm test:auth 6/6, 2026-11-29 | |
 | AUTH-18 | A | No custom SMTP or templates now; architecture stays ready for them | P1 | Confirm and callback routes retained | IMPLEMENTED | src/app/auth | Build | |
 
