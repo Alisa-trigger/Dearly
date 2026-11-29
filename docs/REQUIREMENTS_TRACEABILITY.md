@@ -30,7 +30,7 @@ A feature is done only when its UI and backend work, data persists, permissions 
 | PRC-05 | 2.6 | Phase and session summaries with exact next steps | P1 | Delivered at each phase and session end | IN PROGRESS | | | |
 | PRC-06 | A,18 | Meaningful commits after verified operations; regular pushes to main; report hash, files, checks, result | P0 | History matches reports | IN PROGRESS | | e6f9510 | |
 | PRC-07 | A,15,18 | No secrets, env files or sensitive data committed; .gitignore correct | P0 | Ignore check and secret scan before commits | IN PROGRESS | .gitignore | git check-ignore, scan before e6f9510 | |
-| PRC-08 | A,18 | Run type check, lint, tests before commit; no broken or unverified milestones; no force push | P0 | Checks reported per commit | IN PROGRESS | | | Code needed |
+| PRC-08 | A,18 | Run type check, lint, tests before commit; no broken or unverified milestones; no force push | P0 | Checks reported per commit | IN PROGRESS | | Operation 6: typecheck, lint, build | No test suite yet |
 | PRC-09 | A | Auto-push watcher stays off | P0 | No watcher process | IN PROGRESS | autopush.ps1 | Process check, Operation 1 | |
 | PRC-10 | A | Traceability maintained; final full audit | P0 | This file current; audit delivered | IN PROGRESS | docs/ | | |
 
@@ -181,7 +181,7 @@ A feature is done only when its UI and backend work, data persists, permissions 
 
 | ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
 |---|---|---|---|---|---|---|---|---|
-| STK-01 | 5 | Next.js App Router, TypeScript, React, Tailwind, modular components | P0 | Production build passes | NOT STARTED | | | |
+| STK-01 | 5 | Next.js App Router, TypeScript, React, Tailwind, modular components | P0 | Production build passes | IN PROGRESS | src/app | pnpm check passed, Operation 6 | Feature components not built |
 | STK-02 | 5 | Supabase PostgreSQL, Auth, Storage, Realtime, RLS, pgvector; no Firebase | P0 | In use | NOT STARTED | | | Supabase project |
 | STK-03 | 5 | Gemini primary; ADK TypeScript preferred; verify packages and models | P0 | Verified by a real call | IN PROGRESS | AGENT_ARCHITECTURE | Docs read only | Node 24.13+, Google Cloud |
 | STK-04 | 5 | Cloud Run for agent backend if compatible; Vercel for frontend | P1 | Deployed or reasoned alternative | NOT STARTED | | | Accounts |

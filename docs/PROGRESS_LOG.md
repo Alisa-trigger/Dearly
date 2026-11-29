@@ -59,3 +59,16 @@ Times are Pakistan time (UTC+5).
 - Files: product spec, agent architecture, API contracts, testing strategy, roadmap, environment setup, deployment guide, hackathon submission; traceability (DOC-01 to IMPLEMENTED).
 - Verification: all 14 documents exist and are non-empty. Content describes planned work and says so.
 - Next: scaffold Next.js with TypeScript, Tailwind and ESLint; then Supabase clients and authentication.
+
+### 6. Next.js foundation (2026-11-29, finished after a session restart)
+
+- Objective: minimal Next.js app with TypeScript, Tailwind and ESLint.
+- Files: `package.json`, `pnpm-lock.yaml`, `tsconfig.json`, `next.config.ts`, `postcss.config.mjs`, `eslint.config.mjs`, `src/app/`.
+- Commands: `pnpm add ...`, `pnpm check` (typecheck, lint, build).
+- Result: Next.js 16.4.6, React 19.3.1, Tailwind 4.3.5, TypeScript 5.9.3, ESLint 9.39.5.
+- Verification: typecheck, lint and build passed; `GET /` on the production server returned 200.
+- Issues: the first check run was cut off by a session end and was rerun. A stray `package-lock.json` in the user folder caused a root warning; fixed with `turbopack.root`. Low free memory (345 MB).
+- Note: ESLint 9 is flagged deprecated; kept for compatibility with `eslint-config-next`. No test runner yet.
+- Next: Supabase clients, `proxy.ts`, migrations with RLS, authentication.
+
+Run locally: `pnpm install`, then `pnpm dev`; `pnpm check` before committing.
