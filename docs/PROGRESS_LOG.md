@@ -282,3 +282,10 @@ Run locally: `pnpm install`, then `pnpm dev`; `pnpm check` before committing.
 - Added security and no-index headers, `.vercelignore`; the home page now shows Our Diary and Our Memories as available.
 - Passed: 49 unit tests, typecheck, lint, production build, local production smoke test. Database tests not rerun (no database change).
 - Not deployed yet: needs the owner's Vercel and Google Cloud sign-in.
+
+### 32. Private staging deployed (2026-11-30)
+
+- Live at https://dearly-staging-murex.vercel.app (Vercel Hobby). Registration closed at Supabase and in the app.
+- Keyless Vertex AI set up: service account `dearly-staging-ai` (role Vertex AI user only), workload identity pool `vercel-staging`; `sts` API enabled.
+- Verified live: two-account book test 28/28; sign-in, session, sign-out, invitations, diary privacy, phone layout; live permission tests 40 passed, 1 skipped.
+- NOT working: both companions. Google returns `BILLING_DISABLED` for `dearly-516209`; the owner must enable billing.

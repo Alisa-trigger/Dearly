@@ -34,7 +34,10 @@ async function withDeadline<T>(work: Promise<T>, ms = 120_000): Promise<T> {
 
 function failure(error: unknown): string {
   const status = (error as { status?: number }).status;
-  console.error("companion error", status ?? "", error instanceof Error ? error.name : "");
+  // Sign-in and permission errors describe the setup, not what was written, so their
+  // reason is logged. Other messages are left out because they could quote a request.
+  const reason = (status === 401 || status === 403) && error instanceof Error ? error.message.slice(0, 600) : "";
+  console.error("companion error", status ?? "", error instanceof Error ? error.name : "", reason);
   if (status === 429) return "The AI service is busy. Please try again shortly.";
   return "Your companion could not answer just now. Your diary is not affected.";
 }

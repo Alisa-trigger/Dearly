@@ -1,6 +1,7 @@
 // Two real accounts in two separate browser profiles writing in one book.
 // Needs a build and the Supabase development project. Temporary accounts are deleted.
 //   pnpm test:book            (screenshots go to the temp folder)
+// Set APP_URL to test a deployed site instead of starting a local one.
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { writeFileSync } from "node:fs";
@@ -12,7 +13,7 @@ import { createClient } from "@supabase/supabase-js";
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 const admin = createClient(url, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
-const APP = "http://localhost:3200";
+const APP = (process.env.APP_URL || "http://localhost:3200").replace(/\/+$/, "");
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const ids = [];
 let space, app, edge, failures = 0;
@@ -59,7 +60,7 @@ try {
   const invite = (await sara.client.rpc("list_my_invitations")).data[0];
   await sara.client.rpc("respond_invitation", { p_invitation: invite.id, p_accept: true });
 
-  app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", "3200"], { env: { ...process.env, NODE_ENV: "production" }, stdio: "ignore" });
+  if (!process.env.APP_URL) app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", "3200"], { env: { ...process.env, NODE_ENV: "production" }, stdio: "ignore" });
   for (let i = 0; i < 60; i++) { try { await fetch(`${APP}/login`); break; } catch { await wait(500); } }
   edge = spawn("C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", ["--headless=new", "--disable-gpu", "--hide-scrollbars", "--remote-debugging-port=9336", `--user-data-dir=${join(tmpdir(), `dearly-edge-book-${Date.now()}`)}`, "about:blank"], { stdio: "ignore" });
   let version;

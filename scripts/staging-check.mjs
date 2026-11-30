@@ -1,0 +1,253 @@
+// End-to-end check of a deployed site through real clicks in two browser profiles.
+//   APP_URL=https://... node --env-file=.env.local scripts/staging-check.mjs
+// Creates two temporary accounts and removes only what it created. Calls the real model.
+import { spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { createClient } from "@supabase/supabase-js";
+
+const APP = process.env.APP_URL?.replace(/\/+$/, "");
+if (!APP) throw new Error("Set APP_URL.");
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+const options = { auth: { persistSession: false, autoRefreshToken: false } };
+const admin = createClient(url, process.env.SUPABASE_SECRET_KEY, options);
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const people = [];
+const problems = [];
+let edge, failures = 0;
+
+const check = (name, ok, detail = "") => {
+  console.log(`${ok ? "PASS" : "FAIL"}  ${name}${ok || !detail ? "" : `  -> ${detail}`}`);
+  if (!ok) failures++;
+};
+
+async function account(label) {
+  const email = `e2e-test-${randomUUID()}@example.com`, password = `${randomUUID()}Aa1!`;
+  const created = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { display_name: label } });
+  if (created.error) throw created.error;
+  const person = { label, email, password, id: created.data.user.id, username: `st_${randomUUID().replaceAll("-", "").slice(0, 10)}` };
+  people.push(person);
+  const client = createClient(url, key, options);
+  await client.auth.signInWithPassword({ email, password });
+  await client.rpc("set_username", { p_username: person.username });
+  return person;
+}
+
+async function cleanup() {
+  edge?.kill();
+  for (const person of people) {
+    const spaces = await admin.from("shared_space_members").select("space_id").eq("user_id", person.id).eq("role", "owner");
+    for (const row of spaces.data ?? []) await admin.from("shared_spaces").delete().eq("id", row.space_id);
+  }
+  for (const person of people) {
+    const { error } = await admin.auth.admin.deleteUser(person.id);
+    if (error) console.log(`CLEANUP FAILED for a temporary account: ${error.message}`);
+  }
+  console.log(`temporary accounts removed: ${people.length}`);
+}
+const watchdog = setTimeout(async () => { console.log("FAIL  timed out"); await cleanup(); process.exit(2); }, 540_000);
+
+async function connect(wsUrl, onEvent) {
+  const socket = new WebSocket(wsUrl);
+  await new Promise((r) => (socket.onopen = r));
+  let n = 0;
+  const waiting = new Map();
+  socket.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id) waiting.get(m.id)?.(m.result); else onEvent?.(m); };
+  return (method, params = {}) => new Promise((r) => { waiting.set(++n, r); socket.send(JSON.stringify({ id: n, method, params })); });
+}
+
+async function openBrowser(browser, who) {
+  const { browserContextId } = await browser("Target.createBrowserContext");
+  const { targetId } = await browser("Target.createTarget", { url: "about:blank", browserContextId });
+  const note = (text) => problems.push(`[${who}] ${text}`.slice(0, 260));
+  const send = await connect(`ws://127.0.0.1:9337/devtools/page/${targetId}`, ({ method, params }) => {
+    if (method === "Runtime.exceptionThrown") note(`exception: ${params.exceptionDetails.exception?.description ?? params.exceptionDetails.text}`);
+    if (method === "Runtime.consoleAPICalled" && params.type === "error") note(`console: ${params.args.map((a) => a.value ?? a.description).join(" ")}`);
+    if (method === "Network.responseReceived" && params.response.status >= 400) note(`HTTP ${params.response.status} ${params.response.url.split("?")[0]}`);
+  });
+  await send("Runtime.enable");
+  await send("Network.enable");
+  const evaluate = async (expression) => (await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true })).result?.value;
+  const until = async (expression, ms = 25_000) => {
+    for (let t = 0; t < ms; t += 400) { if (await evaluate(expression)) return true; await wait(400); }
+    return false;
+  };
+  const size = (width, height, mobile = false) => send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile });
+  await size(1100, 800);
+  const q = JSON.stringify;
+  return {
+    send, evaluate, until, size,
+    async go(path) {
+      await send("Page.navigate", { url: `${APP}${path}` });
+      await wait(600);
+      await until("document.readyState === 'complete'", 30_000);
+      await wait(1200); // let the page become interactive
+    },
+    path: () => evaluate("location.pathname"),
+    at: (path, ms) => until(`location.pathname === ${q(path)}`, ms),
+    has: (text, ms) => until(`document.body.innerText.toLowerCase().includes(${q(text.toLowerCase())})`, ms),
+    click: (label) => evaluate(`(() => { const b = [...document.querySelectorAll("button, summary, a")].find(x => x.innerText.trim() === ${q(label)}); b?.click(); return !!b; })()`),
+    async fill(selector, text) {
+      const found = await until(`(() => { const e = document.querySelector(${q(selector)}); if (!e) return false; e.focus(); e.select?.(); return true; })()`);
+      if (found) await send("Input.insertText", { text });
+      return found;
+    },
+    async shot(name) {
+      writeFileSync(join(tmpdir(), `staging-${name}.png`), Buffer.from((await send("Page.captureScreenshot", { format: "png" })).data, "base64"));
+    },
+  };
+}
+
+async function signIn(page, person) {
+  await page.go("/login");
+  await page.fill('input[name="email"]', person.email);
+  await page.fill('input[name="password"]', person.password);
+  await page.click("Sign in");
+  return page.at("/dashboard", 30_000);
+}
+
+try {
+  const settings = await (await fetch(`${url}/auth/v1/settings`, { headers: { apikey: key } })).json();
+  check("registration is closed at Supabase", settings.disable_signup === true);
+  const stranger = await createClient(url, key, options).auth.signUp({ email: `e2e-test-${randomUUID()}@example.com`, password: `${randomUUID()}Aa1!` });
+  if (stranger.data.user) people.push({ id: stranger.data.user.id });
+  check("a direct sign-up request is refused", !!stranger.error && !stranger.data.user);
+
+  const amna = await account("Amna");
+  const sara = await account("Sara");
+
+  edge = spawn("C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", ["--headless=new", "--disable-gpu", "--hide-scrollbars", "--remote-debugging-port=9337", `--user-data-dir=${join(tmpdir(), `dearly-edge-staging-${Date.now()}`)}`, "about:blank"], { stdio: "ignore" });
+  let version;
+  for (let i = 0; i < 80 && !version; i++) { await wait(500); try { version = await (await fetch("http://127.0.0.1:9337/json/version")).json(); } catch {} }
+  const browser = await connect(version.webSocketDebuggerUrl);
+  const a = await openBrowser(browser, "Amna");
+  const s = await openBrowser(browser, "Sara");
+
+  await a.go("/register");
+  await a.fill('input[name="username"]', "someone_new");
+  await a.fill('input[name="displayName"]', "Someone");
+  await a.fill('input[name="email"]', `e2e-test-${randomUUID()}@example.com`);
+  await a.fill('input[name="password"]', "a-long-password-1A!");
+  await a.click("Create account");
+  check("the sign-up page refuses new accounts", await a.has("Sign-up is not available"));
+
+  await a.go("/dashboard");
+  check("a signed-out visitor is sent to sign in", (await a.path()) === "/login");
+  await a.fill('input[name="email"]', amna.email);
+  await a.fill('input[name="password"]', "wrong-password-1A!");
+  await a.click("Sign in");
+  check("a wrong password is refused", (await a.until(`(document.querySelector('[role="alert"]')?.innerText ?? "").length > 0`)) && (await a.path()) === "/login");
+
+  check("first account signs in", await signIn(a, amna));
+  check("second account signs in", await signIn(s, sara));
+  await a.go("/dashboard");
+  check("the session survives a reload", (await a.path()) === "/dashboard");
+  await a.go("/login");
+  check("a signed-in user is sent past the sign-in page", (await a.path()) === "/dashboard");
+
+  await a.go("/people");
+  await a.fill('input[name="name"]', "Staging check space");
+  await a.click("Create space");
+  // Creating a space goes straight to its page.
+  check("a shared space can be created", await a.until(`/^\/spaces\/[0-9a-f-]{36}$/.test(location.pathname) && document.body.innerText.toLowerCase().includes("staging check space")`, 30_000));
+  const spaceId = (await a.path())?.split("/")[2];
+  const show = async (page) => console.log(`      at ${await page.evaluate("location.pathname + location.search")} :: ${(await page.evaluate("document.querySelector('main')?.innerText ?? document.body.innerText"))?.replace(/\s+/g, " ").replace(/[\w.+-]+@[\w-]+\.\w+/g, "[email]").slice(0, 300)}`);
+  await a.go("/people");
+  await a.fill('input[name="q"]', sara.username);
+  await a.click("Search");
+  check("the second person is found by username", await a.until(`!!document.querySelector('select[name="spaceId"]')`));
+  await a.click("Send invitation");
+  const sent = await a.has("pending");
+  check("an invitation is sent", sent);
+  if (!sent) await show(a);
+
+  await s.go("/people");
+  check("the invitation arrives", await s.has("Staging check space"));
+  await s.click("Accept");
+  check("accepting adds the space", await s.until(`!!document.querySelector('a[href="/spaces/${spaceId}"]')`));
+  await s.go(`/spaces/${spaceId}`);
+  check("both people are listed as members", (await s.has(`@${amna.username}`)) && (await s.has(`@${sara.username}`)));
+
+  await a.go("/diary/new");
+  await a.fill('input[name="title"]', "Burns Road");
+  await a.fill('textarea[name="body_text"]', "Today I tried a mango lassi at Burns Road and loved it.");
+  await a.click("Save privately");
+  check("a private diary entry saves", await a.until(`/^\\/diary\\/[0-9a-f-]{36}$/.test(location.pathname)`, 30_000));
+  const entryPath = await a.path();
+  await s.go(entryPath);
+  check("another account cannot open that entry", !(await s.has("mango lassi", 4000)));
+
+  await a.go("/companion");
+  check("the companion starts switched off", await a.has("Switched off"));
+  await a.evaluate(`document.querySelector('input[name="understood"]').click()`);
+  await a.click("Turn my companion on");
+  check("the companion can be turned on", await a.until(`!!document.querySelector('textarea[name="question"]')`));
+  await a.fill('textarea[name="question"]', "What drink did I try at Burns Road?");
+  await a.click("Ask");
+  // Ends on an answer or on an error, whichever comes first.
+  await a.until(`document.body.innerText.includes("From your diary") || (document.querySelector('form [role="alert"]')?.innerText ?? "") !== ""`, 150_000);
+  const answered = await a.has("From your diary", 1000);
+  check("Personal Companion answers from the diary with a source", answered && (await a.has("lassi", 5000)),
+    await a.evaluate(`document.querySelector('form [role="alert"]')?.innerText ?? ""`));
+
+  await a.go(`/our-diary/${spaceId}`);
+  check("the shared book opens", await a.has("Start today's page", 60_000));
+  await a.click("Start today's page");
+  await a.until(`!!document.querySelector('textarea[aria-label="Your page"]:not(:disabled)')`);
+  await a.fill('textarea[aria-label="Your page"]', "We planted a jacaranda tree together by the gate.");
+  await a.until(`document.querySelector('[data-testid="my-page"] [data-testid="status"]')?.innerText.includes("Saved")`);
+  await a.click("Add to memories");
+  check("a page is added to shared memories", await a.has("Your page is in shared memories"));
+
+  await s.go("/companion");
+  await s.evaluate(`document.querySelector('input[name="understood"]').click()`);
+  await s.click("Turn my companion on");
+  await s.until(`!!document.querySelector('textarea[name="question"]')`);
+  await s.go(`/our-diary/${spaceId}`);
+  const box = 'section[aria-label="Shared memory companion"]';
+  const ask = async (question) => {
+    await s.until(`!!document.querySelector('${box} textarea[name="question"]')`, 60_000);
+    await s.fill(`${box} textarea[name="question"]`, question);
+    await s.click("Ask about us");
+    await s.until(`[...document.querySelectorAll('${box} button')].some(b => b.innerText === "Looking...")`, 10_000);
+    await s.until(`[...document.querySelectorAll('${box} button')].some(b => b.innerText === "Ask about us")`, 150_000);
+    return (await s.evaluate(`document.querySelector('${box} [aria-live]')?.innerText || document.querySelector('${box} [role="alert"]')?.innerText || ""`)) ?? "";
+  };
+  const shared = await ask("What did we plant together?");
+  check("Shared Companion answers from the consented page", /jacaranda/i.test(shared), shared.slice(0, 160));
+  check("Shared Companion links the source", await s.until(`!!document.querySelector('${box} a[href*="?spread="]')`, 5000));
+  const secret = await ask("What drink did Amna try at Burns Road?");
+  // An error message is not a refusal, so a real reply is required here.
+  check("Shared Companion cannot reveal the private diary", /^you asked/i.test(secret) && !/lassi/i.test(secret), secret.slice(0, 160));
+
+  const routes = ["/dashboard", "/diary", "/diary/new", entryPath, "/people", `/spaces/${spaceId}`, "/our-diary", `/our-diary/${spaceId}`, "/companion"];
+  await a.size(390, 800, true);
+  const wide = [];
+  for (const route of routes) {
+    await a.go(route);
+    if ((await a.evaluate("document.documentElement.scrollWidth - window.innerWidth")) > 0) wide.push(route);
+    if (route.startsWith("/our-diary/")) await a.shot("phone-book");
+    if (route === "/dashboard") await a.shot("phone-home");
+  }
+  check(`phone layout: no sideways scrolling on ${routes.length} pages`, wide.length === 0, wide.join(", "));
+  await a.size(1100, 800);
+  await a.go("/dashboard");
+  await a.shot("desktop-home");
+
+  await a.click("Sign out");
+  check("sign out returns to sign in", await a.at("/login"));
+  await a.go("/diary");
+  check("after sign out the diary is closed", (await a.path()) === "/login");
+} catch (error) {
+  check(`script error: ${error.message}`, false);
+} finally {
+  clearTimeout(watchdog);
+  await cleanup();
+}
+console.log(`browser problems recorded: ${problems.length}`);
+for (const line of [...new Set(problems)].slice(0, 25)) console.log(`  ${line}`);
+console.log(`failures: ${failures}`);
+process.exit(failures ? 1 : 0);
