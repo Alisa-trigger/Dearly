@@ -289,3 +289,9 @@ Run locally: `pnpm install`, then `pnpm dev`; `pnpm check` before committing.
 - Keyless Vertex AI set up: service account `dearly-staging-ai` (role Vertex AI user only), workload identity pool `vercel-staging`; `sts` API enabled.
 - Verified live: two-account book test 28/28; sign-in, session, sign-out, invitations, diary privacy, phone layout; live permission tests 40 passed, 1 skipped.
 - NOT working: both companions. Google returns `BILLING_DISABLED` for `dearly-516209`; the owner must enable billing.
+
+### 33. Feature group 1, parts that do not need billing (2026-11-30)
+
+- Writing help (diary: can apply; own book page: suggestion only), Look back on the home page, plain AI error messages, double-click guard. Consent version 2: companion must be turned on again.
+- Passed: 64 unit tests, typecheck, lint, build. Staging: 29 passed; 6 AI checks fail with `BILLING_DISABLED`.
+- No migration. Live data unchanged by the checks.

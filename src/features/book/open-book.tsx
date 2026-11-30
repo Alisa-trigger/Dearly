@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { WritingHelp } from "@/features/companion/writing-help";
 import { formatEntryDate } from "@/features/diary/format";
 import { useBook, type PageView, type SaveState } from "./use-book";
 
@@ -58,7 +59,7 @@ function Page({ page, saveState, onType }: { page: PageView; saveState: SaveStat
   );
 }
 
-export function OpenBook(props: { spaceId: string; spaceName: string; userId: string; me: string; initialSpread: string | null }) {
+export function OpenBook(props: { spaceId: string; spaceName: string; userId: string; me: string; initialSpread: string | null; assistant: boolean }) {
   const book = useBook(props);
   const [phonePage, setPhonePage] = useState<string | null>(null);
   const [showHistory, setShowHistory] = useState(false);
@@ -146,6 +147,13 @@ export function OpenBook(props: { spaceId: string; spaceName: string; userId: st
               </div>
             )}
           </div>
+
+          {mine?.pageId && !mine.removed && book.access === "ok" && (
+            <div className="mt-6">
+              {/* Reads only the writer's own words, and never writes on a shared page. */}
+              <WritingHelp enabled={props.assistant} read={() => mine.text} />
+            </div>
+          )}
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
             {mine?.pageId && !mine.removed && book.access === "ok" && (

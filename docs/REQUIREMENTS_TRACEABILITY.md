@@ -140,7 +140,7 @@ A feature is done only when its UI and backend work, data persists, permissions 
 | LAN-01 | 4.8 | Chronological timeline and memory cards | P1 | Ordered, authorised only | NOT STARTED | | | MEM-01 |
 | LAN-02 | 4.8 | Milestones, including first meetings | P1 | Shown on timeline | NOT STARTED | | | |
 | LAN-03 | 4.8 | Anniversary and birthday reminders | P1 | From confirmed dates | NOT STARTED | | | DAT-05 |
-| LAN-04 | 4.8 | Old memory resurfacing | P2 | Respects preferences | NOT STARTED | | | |
+| LAN-04 | 4.8 | Old memory resurfacing | P2 | Respects preferences | IN PROGRESS | src/features/diary | Home page Look back; staging check 2026-11-30 | No setting to turn it off yet |
 | LAN-05 | 4.8 | Date filtering, related entries, photos and media | P2 | Works with permissions | NOT STARTED | | | |
 | FND-01 | 4.9 | Natural-language questions over authorised scope | P0 | Example questions answered | TESTED | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Personal companion |
 | FND-02 | 4.9 | Semantic search with metadata filtering | P0 | pgvector plus filters | NOT STARTED | | | MEM-04 |
@@ -152,7 +152,7 @@ A feature is done only when its UI and backend work, data persists, permissions 
 | DAT-03 | 4.10 | Schedule reminders | P1 | Fire at due time | NOT STARTED | | | Scheduler |
 | DAT-04 | 4.10 | Reminder preferences | P1 | Honoured | NOT STARTED | | | |
 | DAT-05 | 4.10 | Upcoming events view; link to source memories | P1 | Confirmed only | NOT STARTED | | | |
-| LIF-01 | 4.11 | Surface upcoming dates and relevant old memories | P1 | Source shown | NOT STARTED | | | DAT-05 |
+| LIF-01 | 4.11 | Surface upcoming dates and relevant old memories | P1 | Source shown | IN PROGRESS | src/features/diary | Old memories only, with link; staging check 2026-11-30 | Upcoming dates need saved dates |
 | LIF-02 | 4.11 | Suggest messages, activities, shared prompts | P2 | Optional and dismissible | NOT STARTED | | | AGT-06 |
 | LIF-03 | 4.11 | No automatic message, invite or external action | P0 | No such path | NOT STARTED | | | |
 
@@ -164,7 +164,7 @@ A feature is done only when its UI and backend work, data persists, permissions 
 | CMP-02 | 4.12 | Customise appearance, colour, expressions, accessories, animation | P1 | Persisted and rendered | NOT STARTED | | | Designs |
 | CMP-03 | 4.12 | Customise name, personality, communication style, interaction preferences | P1 | Changes behaviour | NOT STARTED | | | |
 | CMP-04 | 4.12 | Voice, if supported | P2 | Optional | NOT STARTED | | | |
-| CMP-05 | 4.12 | Writing help, organising, reflection, prompts | P0 | Uses only authorised content | IN PROGRESS | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Chat only; writing help not separately tested |
+| CMP-05 | 4.12 | Writing help, organising, reflection, prompts | P0 | Uses only authorised content | IN PROGRESS | src/features/companion | Chat (pnpm test:ai 9/9, 2026-11-29) and writing help (unit tests, 2026-11-30) | Writing help has no real model answer yet; organising not built |
 | CMP-06 | 4.12 | Discuss and find memories, summarise, manage dates, suggest actions | P1 | Routed to correct agent | IN PROGRESS | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Chat only; writing help not separately tested |
 | CMP-07 | 4.12 | Never claims to be human, fosters dependency, guilts, fakes knowledge or leaks others' data | P0 | Tests | IN PROGRESS | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Chat only; writing help not separately tested |
 | LIV-01 | 4.13 | Online status and last active, configurable | P2 | Can be disabled | NOT STARTED | | | Realtime |
@@ -449,7 +449,7 @@ Separate new requirements; they replace none of the 267.
 | DRY-17 | A | Suggested tags and organisation | P2 | Suggestions only, applied on approval | NOT STARTED | | | CMP-10 |
 | CMP-09 | A | Spoken conversation with the companion | P1 | Voice in and a typed or spoken reply | NOT STARTED | | | VOX-03 |
 | CMP-10 | A | Personal companion uses the user's own saved diary entries without Add to memories | P0 | Own entries only; drafts excluded; deleted entries excluded | TESTED | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Personal companion |
-| BOOK-16 | A | Shared Memory Agent helps with shared diary writing | P2 | Suggests only; never writes a page | NOT STARTED | | | BOOK-02, AGT-04 |
+| BOOK-16 | A | Shared Memory Agent helps with shared diary writing | P2 | Suggests only; never writes a page | IN PROGRESS | src/features/companion | Own-page suggestions, never writes the page; unit tests 2026-11-30 | No real model answer yet (billing off) |
 | RET-09 | A | Rediscovery of shared memories | P2 | Only consented content the member may read | NOT STARTED | | | RET-06 |
 | UND-07 | A | AI-generated questions and prompts that help people understand each other | P1 | Optional; no profiling; uses no private diary of another person | NOT STARTED | | | UND-01 |
 | SEC-15 | A | Privacy settings screen | P2 | Shows and changes sharing and AI consent | NOT STARTED | | | RET-06 |

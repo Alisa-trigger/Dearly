@@ -17,6 +17,10 @@ export function CompanionPrivacyNotice() {
           entries needed are sent to Google&apos;s Gemini models. Google&apos;s terms apply to how it handles that text.
         </li>
         <li>
+          <strong>Writing help sends what you are writing,</strong> even before you save it, and only when you press
+          its button. In a shared book it sends your own page, never anyone else&apos;s.
+        </li>
+        <li>
           <strong>Chats are not saved</strong> by Dearly yet. They disappear when you leave the page.
         </li>
         <li>

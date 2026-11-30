@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SubmitButton } from "@/components/submit-button";
 import { createSpace, revokeInvitation, sendInvitation } from "@/features/people/actions";
 import { findUser, getMyProfile, listInvitations, listSpaces } from "@/features/people/data";
 import { ReceivedInvitation } from "@/features/people/invitation-card";
@@ -80,7 +81,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
                       </label>
                     </fieldset>
                     <p className="text-sm text-muted">This cannot be changed after they join. The same rule applies to memory search.</p>
-                    <button className="btn self-start">Send invitation</button>
+                    <SubmitButton className="btn self-start">Send invitation</SubmitButton>
                   </form>
                 )}
               </div>
@@ -142,7 +143,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
                 <span className="text-sm font-semibold">New space name</span>
                 <input className="input" name="name" required maxLength={80} />
               </label>
-              <button className="btn">Create space</button>
+              <SubmitButton className="btn">Create space</SubmitButton>
             </form>
           </section>
         </div>

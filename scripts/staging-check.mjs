@@ -33,6 +33,7 @@ async function account(label) {
   const client = createClient(url, key, options);
   await client.auth.signInWithPassword({ email, password });
   await client.rpc("set_username", { p_username: person.username });
+  person.client = client;
   return person;
 }
 
@@ -150,10 +151,16 @@ try {
 
   await a.go("/people");
   await a.fill('input[name="name"]', "Staging check space");
+  // Two quick clicks, as a double click would send them.
+  await a.click("Create space");
+  await wait(150);
   await a.click("Create space");
   // Creating a space goes straight to its page.
   check("a shared space can be created", await a.until(`location.pathname.startsWith("/spaces/") && document.body.innerText.toLowerCase().includes("staging check space")`, 30_000));
   const spaceId = (await a.path())?.split("/")[2];
+  await wait(3000);
+  const owned = await amna.client.from("shared_spaces").select("id", { count: "exact", head: true });
+  check("a double click creates one space", owned.count === 1, `${owned.count} spaces`);
   const show = async (page) => console.log(`      at ${await page.evaluate("location.pathname + location.search")} :: ${(await page.evaluate("document.querySelector('main')?.innerText ?? document.body.innerText"))?.replace(/\s+/g, " ").replace(/[\w.+-]+@[\w-]+\.\w+/g, "[email]").slice(0, 300)}`);
   await a.go("/people");
   await a.fill('input[name="q"]', sara.username);
@@ -180,7 +187,16 @@ try {
   await s.go(entryPath);
   check("another account cannot open that entry", !(await s.has("mango lassi", 4000)));
 
+  // An entry dated a year ago, written by the account itself.
+  const lastYear = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi" }).format(new Date()).replace(/^\d{4}/, (y) => String(Number(y) - 1));
+  await amna.client.from("diary_entries").insert({ title: "Kites", body_text: "We flew a red kite.", entry_date: lastYear });
+  await a.go("/dashboard");
+  check("the home page looks back a year", (await a.has("A year ago today")) && (await a.has("Kites")));
+  await s.go("/dashboard");
+  check("another account sees none of it", !(await s.has("Kites", 3000)));
+
   await a.go("/companion");
+  check("the privacy notice covers writing help", await a.has("Writing help sends what you are writing"));
   check("the companion starts switched off", await a.has("Switched off"));
   await a.evaluate(`document.querySelector('input[name="understood"]').click()`);
   await a.click("Turn my companion on");
@@ -193,6 +209,18 @@ try {
   check("Personal Companion answers from the diary with a source", answered && (await a.has("lassi", 5000)),
     await a.evaluate(`document.querySelector('form [role="alert"]')?.innerText ?? ""`));
 
+  // Passes on a suggestion, or on an honest message while the AI service is unavailable.
+  const writingHelp = async (page) => {
+    await page.click("Improve wording");
+    await page.until(`/Suggestion from your companion/i.test(document.body.innerText) || [...document.querySelectorAll('section[aria-label="Writing help"] [role="alert"]')].some(e => e.innerText)`, 150_000);
+    return (await page.evaluate(`document.querySelector('section[aria-label="Writing help"]')?.innerText ?? "(no writing help on this page)"`)).replace(/\s+/g, " ");
+  };
+  await a.go("/diary/new");
+  await a.fill('textarea[name="body_text"]', "we wlaked to the lake");
+  const diaryHelp = await writingHelp(a);
+  check("diary writing help gives a suggestion", /Suggestion from your companion/i.test(diaryHelp), diaryHelp.slice(-170));
+  check("writing help leaves the words unchanged until accepted", (await a.evaluate(`document.querySelector('textarea[name="body_text"]').value`)) === "we wlaked to the lake");
+
   await a.go(`/our-diary/${spaceId}`);
   check("the shared book opens", await a.has("Start today's page", 60_000));
   await a.click("Start today's page");
@@ -201,6 +229,8 @@ try {
   await a.until(`document.querySelector('[data-testid="my-page"] [data-testid="status"]')?.innerText.includes("Saved")`);
   await a.click("Add to memories");
   check("a page is added to shared memories", await a.has("Your page is in shared memories"));
+  const bookHelp = await writingHelp(a);
+  check("shared writing help gives a suggestion", /Suggestion from your companion/i.test(bookHelp), bookHelp.slice(-170));
 
   await s.go("/companion");
   await s.evaluate(`document.querySelector('input[name="understood"]').click()`);

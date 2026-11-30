@@ -1,5 +1,6 @@
 import "server-only";
 import { requireUser } from "@/lib/auth/require-user";
+import { rediscover } from "./rediscover";
 import { entryId } from "./schemas";
 
 export type Entry = {
@@ -40,4 +41,28 @@ export async function getEntry(id: string): Promise<Entry | null> {
     .maybeSingle();
   if (error) throw new Error("Could not load this entry.");
   return data;
+}
+
+/** A few earlier entries of the signed-in person, for the home page. */
+export async function lookBack(today: string) {
+  const { supabase, userId } = await requireUser();
+  // Dates first, so only the chosen entries' words are loaded.
+  const dates = await supabase
+    .from("diary_entries")
+    .select("id, entry_date")
+    .eq("owner_id", userId)
+    .lt("entry_date", today)
+    .order("entry_date", { ascending: false })
+    .limit(1000);
+  const picks = rediscover(dates.data ?? [], today);
+  if (!picks.length) return [];
+  const { data } = await supabase
+    .from("diary_entries")
+    .select(COLUMNS)
+    .eq("owner_id", userId)
+    .in("id", picks.map((pick) => pick.id));
+  return picks.flatMap((pick) => {
+    const entry = data?.find((row) => row.id === pick.id);
+    return entry ? [{ ...entry, label: pick.label }] : [];
+  });
 }

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { lookBack } from "@/features/diary/data";
+import { formatEntryDate } from "@/features/diary/format";
 import { getMyProfile, listInvitations, listSpaces } from "@/features/people/data";
 import { ReceivedInvitation } from "@/features/people/invitation-card";
 
@@ -23,6 +25,8 @@ export default async function DashboardPage() {
   const [spaces, invitations] = profile.usernamesReady
     ? await Promise.all([listSpaces(), listInvitations()])
     : [[], []];
+  const now = new Date();
+  const memories = await lookBack(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi" }).format(now));
   const pending = invitations.filter((item) => item.direction === "received" && item.status === "pending");
   const today = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Karachi" });
 
@@ -46,6 +50,21 @@ export default async function DashboardPage() {
             ))}
           </ul>
           <p className="mt-4"><Link href="/people" className="link">Create a space or invite someone</Link></p>
+          {memories.length > 0 && (
+            <section aria-label="Look back" className="mt-8">
+              <h2>Look back</h2>
+              <p className="text-sm text-muted">From your private diary. Only you see this.</p>
+              {memories.map((memory) => (
+                <div key={memory.id} className="rule-row">
+                  <span>
+                    <Link href={`/diary/${memory.id}`} className="link">{memory.title ?? "Untitled"}</Link>
+                    <span className="line-clamp-2 text-sm text-muted">{memory.body_text.slice(0, 200)}</span>
+                  </span>
+                  <span className="tag">{memory.label} · {formatEntryDate(memory.entry_date)}</span>
+                </div>
+              ))}
+            </section>
+          )}
         </section>
         <section>
           <h2>Invitations</h2>

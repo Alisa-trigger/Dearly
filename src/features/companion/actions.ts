@@ -5,10 +5,12 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth/require-user";
 import { supabaseDiaryStore } from "./core/diary-store";
+import { aiErrorMessage } from "./core/errors";
 import { findDates, type DateSuggestion } from "./core/find-dates";
 import { geminiModel } from "./core/model";
 import { askPersonalAgent, SHARED, type Source, type Turn } from "./core/personal-agent";
 import { sharedMemoryStore } from "./core/shared-store";
+import { suggestWriting, WRITING_TASKS, type WritingSuggestion, type WritingTask } from "./core/writing";
 import { companionStatus, CONSENT_VERSION } from "./server/consent";
 import { allowCall } from "./server/limits";
 
@@ -38,8 +40,7 @@ function failure(error: unknown): string {
   // reason is logged. Other messages are left out because they could quote a request.
   const reason = (status === 401 || status === 403) && error instanceof Error ? error.message.slice(0, 600) : "";
   console.error("companion error", status ?? "", error instanceof Error ? error.name : "", reason);
-  if (status === 429) return "The AI service is busy. Please try again shortly.";
-  return "Your companion could not answer just now. Your diary is not affected.";
+  return aiErrorMessage(error);
 }
 
 export async function enableCompanion(formData: FormData): Promise<void> {
@@ -139,6 +140,21 @@ export async function findEntryDates(_state: DatesState, formData: FormData): Pr
   if (!allowCall(userId)) return { error: LIMITED };
   try {
     return { suggestions: await withDeadline(findDates(entry, geminiModel())) };
+  } catch (error) {
+    return { error: failure(error) };
+  }
+}
+
+/** Suggests wording or questions for the text the writer sends. Reads no memories, saves nothing. */
+export async function helpWithWriting(task: WritingTask, text: string): Promise<{ suggestion?: WritingSuggestion; error?: string }> {
+  const { userId, enabled } = await companionStatus();
+  if (!enabled) return { error: OFF };
+  // Arguments arrive from the browser, so their types are checked here.
+  const input = z.object({ task: z.enum(WRITING_TASKS), text: z.string().max(60_000) }).safeParse({ task, text });
+  if (!input.success) return { error: "That could not be read." };
+  if (!allowCall(userId)) return { error: LIMITED };
+  try {
+    return { suggestion: await withDeadline(suggestWriting(input.data.task, input.data.text, geminiModel())) };
   } catch (error) {
     return { error: failure(error) };
   }

@@ -1,0 +1,25 @@
+# Security status
+
+Design: [SECURITY_MODEL.md](SECURITY_MODEL.md). This page records what holds now. Last updated 2026-11-30. Phase 2 (systematic hardening) has not started.
+
+## In place
+
+- Row Level Security on every table; writes to shared books only through checked functions.
+- No browser can write or delete stored files (migration `20261130020000`).
+- Registration closed in Supabase and in the app.
+- Supabase secret key not deployed. No Google key file: workload identity federation with a service account that holds only the Vertex AI user role.
+- Headers: no-index, no framing, no content sniffing, same-origin referrer, HSTS from Vercel.
+- AI: server-side only, fixed tool list, input limits, checked output and sources, consent asked again when data use changes (version 2).
+
+## Open
+
+| Risk | Note |
+|---|---|
+| No account deletion | Registration stays closed until it exists |
+| No automatic backups; staging holds real data | Manual backup script; it omits book tables |
+| No content security policy | Phase 2 |
+| No email verification or password reset | Accounts are made by the owner |
+| AI rate limits are per server instance | Set a Google budget alert before enabling billing |
+| Media cleanup not running | Removed files would stay stored (none exist yet) |
+| A removed member may get a cached copy of a file already downloaded | Documented limitation |
+| Developer machine holds Google Cloud and Vercel sign-ins | Sign out if the machine is shared |

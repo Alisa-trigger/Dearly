@@ -32,6 +32,7 @@ export default async function BookPage({
         userId={userId}
         me={profile.username}
         initialSpread={chosen}
+        assistant={enabled}
       />
       <SharedChat spaceId={space.id} enabled={enabled} />
     </>

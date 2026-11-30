@@ -2,14 +2,17 @@
 
 import Link from "next/link";
 import { useActionState, useEffect, useRef } from "react";
+import { WritingHelp } from "@/features/companion/writing-help";
 import { saveEntry, type EntryState } from "./actions";
 import { MOODS } from "./schemas";
 
 export type EntryFormProps = {
+  assistant: boolean;
   entry?: { id: string; title: string; body_text: string; entry_date: string; mood: string; tags: string };
 };
 
-export function EntryForm({ entry }: EntryFormProps) {
+export function EntryForm({ entry, assistant }: EntryFormProps) {
+  const body = useRef<HTMLTextAreaElement>(null);
   const [state, formAction, pending] = useActionState<EntryState, FormData>(saveEntry, {});
   const values = state.values ?? entry;
   const dateInput = useRef<HTMLInputElement>(null);
@@ -44,8 +47,13 @@ export function EntryForm({ entry }: EntryFormProps) {
       </div>
       <label className="flex flex-col gap-1">
         <span className="text-sm font-medium">Your entry</span>
-        <textarea className="input min-h-64" name="body_text" required maxLength={50000} defaultValue={values?.body_text} />
+        <textarea ref={body} className="input min-h-64" name="body_text" required maxLength={50000} defaultValue={values?.body_text} />
       </label>
+      <WritingHelp
+        enabled={assistant}
+        read={() => body.current?.value ?? ""}
+        apply={(text) => body.current && (body.current.value = text)}
+      />
       <label className="flex flex-col gap-1">
         <span className="text-sm font-medium">Tags (optional, separated by commas)</span>
         <input className="input" name="tags" defaultValue={values?.tags} />
