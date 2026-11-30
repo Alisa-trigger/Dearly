@@ -1,12 +1,13 @@
 # Never upload local secrets or files the running app does not need.
+# A leading slash means the project root only (src/lib/supabase must be uploaded).
 .env*
 !.env.example
-.git
-.claude
-.next
+/.git
+/.claude
+/.next
 node_modules
-docs
-supabase
-scripts
-*.ps1
+/docs
+/supabase
+/scripts
+/*.ps1
 *.log
