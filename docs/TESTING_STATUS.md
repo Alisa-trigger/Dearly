@@ -5,7 +5,7 @@ How testing is organised: [TESTING_STRATEGY.md](TESTING_STRATEGY.md). Latest res
 | Suite | Command | Result | When |
 |---|---|---|---|
 | Unit | `pnpm test:unit` | 64 passed | 2026-11-30 |
-| Local database, applied and proposed | `pnpm test` | see the commit gate in PROGRESS_LOG | 2026-11-30 |
+| Local database, applied and proposed | `pnpm test` | applied 70 passed, proposed 70 passed (no migration is pending, so both load the same schema) | 2026-11-30 |
 | Type check, lint, production build | | passed | 2026-11-30 |
 | Live permissions (temporary accounts) | `pnpm test:rls` | 40 passed, 1 skipped (superseded upload rule) | 2026-11-30 |
 | Live two-account book | `scripts/two-browser-book-test.mjs` with `APP_URL` | 28 of 28 | 2026-11-30 |
