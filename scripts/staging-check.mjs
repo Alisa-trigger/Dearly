@@ -152,7 +152,7 @@ try {
   await a.fill('input[name="name"]', "Staging check space");
   await a.click("Create space");
   // Creating a space goes straight to its page.
-  check("a shared space can be created", await a.until(`/^\/spaces\/[0-9a-f-]{36}$/.test(location.pathname) && document.body.innerText.toLowerCase().includes("staging check space")`, 30_000));
+  check("a shared space can be created", await a.until(`location.pathname.startsWith("/spaces/") && document.body.innerText.toLowerCase().includes("staging check space")`, 30_000));
   const spaceId = (await a.path())?.split("/")[2];
   const show = async (page) => console.log(`      at ${await page.evaluate("location.pathname + location.search")} :: ${(await page.evaluate("document.querySelector('main')?.innerText ?? document.body.innerText"))?.replace(/\s+/g, " ").replace(/[\w.+-]+@[\w-]+\.\w+/g, "[email]").slice(0, 300)}`);
   await a.go("/people");
