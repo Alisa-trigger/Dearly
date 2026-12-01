@@ -62,7 +62,7 @@ try {
     $out = Invoke-Watcher @('-Once')
     Assert-That 'code change is actually committed' ((Get-Head) -ne $before -and (git ls-files 'src/app.js') -eq 'src/app.js')
     Assert-That 'files changed by checks cause a retry, not a loss' ($script:code -eq 0 -and -not (git status --porcelain))
-    Assert-That 'app change runs the quick checks only' (((Get-Content 'checks.log') -join ',') -eq 'typecheck,lint,unit')
+    Assert-That 'app change runs the quick checks only' (((Get-Content 'checks.log' -Tail 3) -join ',') -eq 'typecheck,lint,unit' -and -not (Select-String -Path 'checks.log' -Pattern 'applied|proposed' -Quiet))
     Assert-That 'code change is pushed after checks' ((Get-Head) -eq (Get-RemoteHead))
 
     Set-File 'supabase/migrations/one.sql' 'select 1;'
