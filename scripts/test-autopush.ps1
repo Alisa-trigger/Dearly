@@ -43,7 +43,8 @@ git clone -q $remote $work
 git -C $work config user.name test
 git -C $work config user.email test@example.com
 git -C $work config core.autocrlf false
-Set-File '.gitignore' ".env*`n!.env.example`nnode_modules/`n*.log`n"
+# pnpm creates a lock file in this throwaway project; the real one is already committed.
+Set-File '.gitignore' ".env*`n!.env.example`nnode_modules/`n*.log`npnpm-lock.yaml`n"
 Set-File 'package.json' '{ "name": "t", "private": true, "scripts": { "typecheck": "node check.js typecheck", "lint": "node check.js lint", "test:unit": "node check.js unit", "test:applied": "node check.js applied", "test:proposed": "node check.js proposed" } }'
 Set-File 'check.js' "const fs=require('fs');fs.appendFileSync('checks.log',process.argv[2]+'\n');process.exit(fs.existsSync('fail.flag')?1:0);"
 git -C $work add -A
