@@ -44,7 +44,7 @@ git -C $work config user.name test
 git -C $work config user.email test@example.com
 git -C $work config core.autocrlf false
 Set-File '.gitignore' ".env*`n!.env.example`nnode_modules/`n*.log`n"
-Set-File 'package.json' '{ "name": "t", "private": true, "scripts": { "typecheck": "node check.js typecheck", "lint": "node check.js lint", "test": "node check.js test" } }'
+Set-File 'package.json' '{ "name": "t", "private": true, "scripts": { "typecheck": "node check.js typecheck", "lint": "node check.js lint", "test:unit": "node check.js unit", "test:applied": "node check.js applied", "test:proposed": "node check.js proposed" } }'
 Set-File 'check.js' "const fs=require('fs');fs.appendFileSync('checks.log',process.argv[2]+'\n');process.exit(fs.existsSync('fail.flag')?1:0);"
 git -C $work add -A
 git -C $work commit -q -m initial
@@ -62,8 +62,12 @@ try {
     $out = Invoke-Watcher @('-Once')
     Assert-That 'code change is actually committed' ((Get-Head) -ne $before -and (git ls-files 'src/app.js') -eq 'src/app.js')
     Assert-That 'files changed by checks cause a retry, not a loss' ($script:code -eq 0 -and -not (git status --porcelain))
-    Assert-That 'code change runs typecheck, lint and test' (((Get-Content 'checks.log' -Tail 3) -join ',') -eq 'typecheck,lint,test')
+    Assert-That 'app change runs the quick checks only' (((Get-Content 'checks.log') -join ',') -eq 'typecheck,lint,unit')
     Assert-That 'code change is pushed after checks' ((Get-Head) -eq (Get-RemoteHead))
+
+    Set-File 'supabase/migrations/one.sql' 'select 1;'
+    $out = Invoke-Watcher @('-Once')
+    Assert-That 'database change also runs both database suites' (((Get-Content 'checks.log' -Tail 5) -join ',') -eq 'typecheck,lint,unit,applied,proposed')
 
     $before = Get-Head
     Set-File 'fail.flag' ''

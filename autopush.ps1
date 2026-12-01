@@ -33,7 +33,11 @@ param(
 
 $Branch = 'main'
 $MaxBytes = 5MB
-$CheckScripts = 'typecheck', 'lint', 'test'
+# Quick checks run for any code change. The slow database tests run only when a file
+# they depend on changes (they import no application code).
+$QuickChecks = 'typecheck', 'lint', 'test:unit'
+$DatabaseChecks = 'test:applied', 'test:proposed'
+$DatabaseFiles = '^(supabase/|scripts/backup|package\.json$|pnpm-lock\.yaml$|vitest[^/]*\.mts$)'
 
 $SecretNames = '(?i)(^|/)(\.env(\..+)?|id_rsa|id_ed25519|credentials\.json|application_default_credentials\.json|client_secret[^/]*\.json|[^/]*service-account[^/]*\.json|[^/]+\.(pem|key|pfx|p12))$'
 $AllowedNames = '(?i)(^|/)\.env\.(example|sample)$'
@@ -121,12 +125,14 @@ function Test-DocsOnly([string[]]$Files) {
     return -not @($Files | Where-Object { $_ -notmatch '(^docs/.*\.(md|png|jpg|jpeg|gif|svg|webp)$)|(\.md$)|(^LICENSE$)' }).Count
 }
 
-function Invoke-Checks {
+function Invoke-Checks([string[]]$Files) {
     if (-not (Test-Path -LiteralPath 'package.json')) { return $true }
     $scripts = (Get-Content -LiteralPath 'package.json' -Raw | ConvertFrom-Json).scripts
     $pnpm = (Get-Command pnpm.cmd, pnpm -ErrorAction SilentlyContinue | Select-Object -First 1).Source
     if (-not $pnpm) { Write-Log 'pnpm not found, so checks cannot run.'; return $false }
-    foreach ($name in $CheckScripts) {
+    $names = @($QuickChecks)
+    if (@($Files | Where-Object { $_ -match $DatabaseFiles }).Count) { $names += $DatabaseChecks }
+    foreach ($name in $names) {
         if (-not $scripts.$name) { Write-Log "package.json has no '$name' script."; return $false }
         Write-Log "Running pnpm $name..."
         & $pnpm run $name | Out-Host
@@ -162,7 +168,7 @@ function Invoke-Commit([string[]]$Files, [string]$Fingerprint) {
     if ($unsafe.Count) { Write-Log "Nothing committed. Fix these first: $($unsafe -join '; ')"; return 'failed' }
 
     if (Test-DocsOnly $Files) { Write-Log 'Documentation only: checks skipped.' }
-    elseif (-not (Invoke-Checks)) { Write-Log 'Nothing committed.'; return 'failed' }
+    elseif (-not (Invoke-Checks $Files)) { Write-Log 'Nothing committed.'; return 'failed' }
 
     # Something may have changed while checks ran.
     $reason = Get-BlockReason

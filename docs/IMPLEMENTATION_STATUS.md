@@ -10,19 +10,19 @@ Order set by the owner on 2026-12-01: reminders, letters, voice, Understanding C
 
 | # | Group | State | What is missing |
 |---|---|---|---|
-| 1 | AI companions and Find dates | Blocked for live use | Google Cloud billing is off, so no model answer has been seen on staging. Saving recognised dates depends on group 4 |
-| 2 | Media uploads | Not started | Needs a migration and the Supabase secret key on the server (owner approval) |
-| 3 | Media cleanup worker | Not started | A queue and an unused delete function exist |
-| 4 | Reminders and recurrence | Implemented, locally verified | Owner must apply `20261201000000_reminders.sql`; then live and browser tests. No notification when the app is closed |
-| 5 | Voice | Not started | Depends on group 2; transcription needs the AI service |
-| 6 | Letters | Not started | Needs a migration; attachments depend on group 2 |
-| 7 | Understanding Cards | Not started | Needs a migration |
-| 8 | Semantic search | Not started | Needs a migration and embeddings (AI service) |
+| 1 | Reminders and recurrence | Implemented, locally verified | Owner must apply `20261201000000_reminders.sql`; then live and browser tests. No notification when the app is closed |
+| 2 | Letters | Not started | Needs a migration; attachments depend on media uploads |
+| 3 | Voice | Not started | Depends on media uploads; transcription needs the AI service |
+| 4 | Understanding Cards | Not started | Needs a migration |
+| 5 | Semantic search | Not started | Needs a migration and embeddings (AI service) |
+| 6 | AI companions and Find dates | Blocked for live use | Google Cloud billing is off, so no model answer has been seen on staging. Saving recognised dates uses reminders |
+| 7 | Media uploads | Not started | Needs a migration and the Supabase secret key on the server (owner approval) |
+| 8 | Media cleanup worker | Not started | A queue and an unused delete function exist |
 | 9 | Password reset | Screens exist, switched off | Needs reset email delivery |
-| 10 | Shared-space deletion | Not started | Must cover groups 2 to 8 |
-| 11 | Account deletion | Not started | Essential. Policy in [DELETION_AND_LETTERS.md](DELETION_AND_LETTERS.md); must cover groups 2 to 8 |
+| 10 | Shared-space deletion | Not started | Must cover every other feature |
+| 11 | Account deletion | Not started | Essential. Policy in [DELETION_AND_LETTERS.md](DELETION_AND_LETTERS.md); must cover every other feature |
 
-## Group 1 in detail
+## AI companions and Find dates in detail
 
 | Item | State |
 |---|---|
