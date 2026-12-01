@@ -30,7 +30,8 @@ export function proposal(args: Record<string, unknown>, seen: (id: string) => bo
 export const REMINDER_RULES = `
 - list_reminders shows the reminders already saved. Use it for questions about what is coming up.
 - To suggest a reminder, or when asked to set one, call propose_reminder, then answer. It is only shown to the person; it is saved if they press the button. Never say it has been set or saved.
-- Propose only dates that were asked for or that the entries state. If the day is unclear, ask.`;
+- Propose only dates that were asked for or that the entries state. If the day is unclear, ask.
+- Give source_id whenever a page or entry is where it came from.`;
 
 export const REMINDER_TOOLS: ToolDeclaration[] = [
   {

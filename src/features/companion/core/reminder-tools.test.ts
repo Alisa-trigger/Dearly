@@ -43,6 +43,19 @@ describe("reminder tools", () => {
     expect(result.proposals).toEqual([{ title: "Hira's birthday", date: "2027-03-12", time: "09:00", repeat: "yearly" }]);
   });
 
+  it("requires a traceable source in a shared space once pages were shown", async () => {
+    const date = { title: "Picnic", date: "2027-03-12" };
+    const run = scripted(call("propose_reminder", date), call("propose_reminder", { ...date, source_id: "e1" }), answer);
+    const result = await askPersonalAgent({ question: "Hira birthday", today: "2026-12-01", store, model: run.model, reminders, persona: SHARED });
+    expect(JSON.stringify(run.seen[1].contents)).toContain("give source_id");
+    expect(result.proposals).toEqual([{ ...date, time: "09:00", repeat: "none", sourceId: "e1" }]);
+
+    // The Personal Agent has no such rule: private diary entries are never shared.
+    const own = scripted(call("propose_reminder", date), answer);
+    const personal = await askPersonalAgent({ question: "Hira birthday", today: "2026-12-01", store, model: own.model, reminders });
+    expect(personal.proposals).toHaveLength(1);
+  });
+
   it("drops malformed proposals and sources the tools never returned", () => {
     const seen = (id: string) => id === "e1";
     expect(proposal({ title: "x", date: "next week" }, seen)).toBeNull();

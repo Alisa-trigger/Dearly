@@ -11,7 +11,8 @@ Design: [SECURITY_MODEL.md](SECURITY_MODEL.md). This page records what holds now
 - Headers: no-index, no framing, no content sniffing, same-origin referrer, HSTS from Vercel.
 - AI: server-side only, fixed tool list, input limits, checked output and sources, consent asked again when data use changes (version 2).
 
-- Reminders (migration not yet applied): writes only through checked functions; shared ones follow history access; agents can read and propose, never save.
+- Reminders (migration not yet applied): writes only through checked functions; shared ones follow history access; agents can read and propose, never save. After "Add to memories" is withdrawn, a saved reminder stays for members but the Shared Agent no longer reads it.
+- Limit: a reminder keeps one source page, so words combined from several pages are traced only to that one.
 - Gemini free tier: off by default; server refuses unless every account involved is a listed test account.
 
 ## Open

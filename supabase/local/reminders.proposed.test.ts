@@ -155,6 +155,24 @@ describe("shared reminders", () => {
     expect(await save(SARA, "probe", "2030-01-01 11:00", { space: w.space, page: w.earlyPage })).toMatchObject({ status: "not_allowed" });
   });
 
+  it("stay when memory permission is withdrawn, while the page leaves what the agent can read", async () => {
+    const { amnaPage } = await w.newSpread();
+    await w.as(AMNA, "select * from public.save_page($1, 'eA==', 'Picnic on Friday', 0)", [amnaPage]);
+    await w.call(AMNA, "public.add_to_memories($1)", [amnaPage]);
+    await save(SARA, "Picnic", "2030-01-01 09:00", { space: w.space, page: amnaPage });
+    const memories = async () => (await w.as(SARA, "select page_id from public.list_shared_memories($1)", [w.space])).map((r) => r.page_id);
+    expect(await memories()).toContain(amnaPage);
+
+    expect(await w.call(AMNA, "public.remove_from_memories($1)", [amnaPage])).toBe("ok");
+    expect(await memories()).not.toContain(amnaPage);
+    expect(await seen(SARA)).toEqual(["Picnic"]);
+    expect(await seen(AMNA)).toEqual(["Picnic"]);
+
+    // Deleting the page itself is different: the reminder goes with it.
+    await w.call(AMNA, "public.remove_page($1)", [amnaPage]);
+    expect(await seen(SARA)).toEqual([]);
+  });
+
   it("disappear with the page they came from", async () => {
     const { amnaPage } = await w.newSpread();
     await save(AMNA, "From a page", "2030-01-01 09:00", { space: w.space, page: amnaPage });

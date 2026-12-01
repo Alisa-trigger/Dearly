@@ -65,3 +65,17 @@ Retrieval: search as the user, reload the sources, answer only from them, verify
 | Audio input | `audio/webm` documented; not tried |
 
 Credits and billing coverage are unverified: [GOOGLE_CLOUD_CHECKLIST.md](GOOGLE_CLOUD_CHECKLIST.md). If ADK proves unsuitable, the fallback is `@google/genai` with the same boundaries, raised first.
+
+## Reminder tools (2026-12-01)
+
+Both agents have `list_reminders` and `propose_reminder`. Neither can save.
+
+| When | The saved reminder | What the Shared Agent reads |
+|---|---|---|
+| Its page is in memories | Visible to members | The reminder |
+| "Add to memories" withdrawn, or the page edited since consent | Kept, still visible | Not the reminder, not the page |
+| Consent given again | Unchanged | The reminder again |
+| The page is removed | Deleted | Nothing |
+
+A suggestion made after the Shared Agent has been shown pages must name its source page.
+Private diary entries are different: deleting one keeps the reminder and removes the link.

@@ -65,6 +65,19 @@ describe.skipIf(!applied)("Reminders (live)", () => {
     expect((await amna.client.from("reminders").update({ title: "x" }).eq("id", mine.id).select()).error?.code).toBe("42501");
   });
 
+  it("stays after memory permission is withdrawn, and goes when the page is removed", async () => {
+    const spread = (await amna.client.rpc("create_spread", { p_space: space, p_date: "2026-12-01" })).data;
+    const page = (await amna.client.rpc("open_page", { p_spread: spread })).data;
+    await amna.client.rpc("save_page", { p_page: page, p_update: "eA==", p_body: "Picnic on Friday", p_base_version: 0 });
+    await amna.client.rpc("add_to_memories", { p_page: page });
+    expect((await save(sara, "Picnic", { p_space: space, p_source_page: page })).status).toBe("ok");
+    await amna.client.rpc("remove_from_memories", { p_page: page });
+    expect((await sara.client.rpc("list_shared_memories", { p_space: space })).data).toEqual([]);
+    expect(await titles(sara)).toContain("Picnic");
+    await amna.client.rpc("remove_page", { p_page: page });
+    expect(await titles(sara)).not.toContain("Picnic");
+  });
+
   it("shares a space reminder with its members only, and stops after removal", async () => {
     const shared = await save(amna, "Shared one", { p_space: space });
     expect(shared.status).toBe("ok");

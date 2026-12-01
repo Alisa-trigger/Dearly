@@ -16,7 +16,12 @@ export const NOT_FOUND = "I could not find that in your diary.";
 export const SHARED_NOT_FOUND = "I could not find that in your shared memories.";
 
 /** What differs between the two companions. What they can read is decided by the store. */
-export type Persona = { system: (today: string) => string; notFound: string };
+export type Persona = {
+  system: (today: string) => string;
+  notFound: string;
+  /** A suggestion must name the page it came from once any page has been shown. */
+  sourceRequired?: boolean;
+};
 const MAX_TOOL_ROUNDS = 5;
 const MAX_ENTRY_CHARS = 6000;
 
@@ -42,7 +47,7 @@ Rules:
 - Finish by calling answer exactly once. Set uses_diary to true when your reply states anything from the pages, and list the ids you relied on. Write plain text without ids.`;
 
 const PERSONAL: Persona = { system: (today) => SYSTEM(today), notFound: NOT_FOUND };
-export const SHARED: Persona = { system: SHARED_SYSTEM, notFound: SHARED_NOT_FOUND };
+export const SHARED: Persona = { system: SHARED_SYSTEM, notFound: SHARED_NOT_FOUND, sourceRequired: true };
 
 const TOOLS: ToolDeclaration[] = [
   {
@@ -190,10 +195,14 @@ export async function askPersonalAgent(input: {
         response = { reminders: await reminders.list() };
       } else if (call.name === "propose_reminder" && reminders) {
         const made = proposal(args, (id) => seen.has(id));
-        if (made && proposals.length < 5) proposals.push(made);
-        response = made
-          ? { status: "Shown to the person to confirm. It is NOT saved yet." }
-          : { error: "Not shown: give a title, a real date (YYYY-MM-DD), a time (HH:MM) and a valid repeat." };
+        // Without its source, a later withdrawal could not reach the words taken from a page.
+        const untraceable = Boolean(made && persona.sourceRequired && seen.size && !made.sourceId);
+        if (made && !untraceable && proposals.length < 5) proposals.push(made);
+        response = !made
+          ? { error: "Not shown: give a title, a real date (YYYY-MM-DD), a time (HH:MM) and a valid repeat." }
+          : untraceable
+            ? { error: "Not shown: give source_id, the id of the page this came from." }
+            : { status: "Shown to the person to confirm. It is NOT saved yet." };
       } else {
         response = { error: "Unknown tool." };
       }
