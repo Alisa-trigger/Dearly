@@ -44,7 +44,7 @@ const ask = (who: Person, question: string) =>
   askPersonalAgent({ question, today: "2026-11-29", store: supabaseDiaryStore(who.client, who.id), model });
 
 beforeAll(async () => {
-  model = geminiModel();
+  model = geminiModel(["synthetic"]); // invented data only
   [amna, zain] = [await person(), await person()];
   monal = await write(amna, "A rainy evening", "We went to Monal for my sister Hira's birthday. It rained the whole time and she laughed so much. Her graduation is on 20 March.", "2026-03-12");
   await write(amna, "Exam week", "Studied databases until two in the morning.", "2026-05-02");

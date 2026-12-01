@@ -46,7 +46,7 @@ const ask = (who: Person, question: string) =>
   askPersonalAgent({ question, today: "2026-11-29", store: sharedMemoryStore(who.client, space).store, model, persona: SHARED });
 
 beforeAll(async () => {
-  model = geminiModel();
+  model = geminiModel(["synthetic"]); // invented data only
   [amna, sara, zain] = [await person(), await person(), await person()];
   space = await rpc(amna, "create_space", { p_name: "AI test" });
   await rpc(amna, "send_invitation", { p_space: space, p_username: sara.name });

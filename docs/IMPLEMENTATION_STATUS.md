@@ -2,7 +2,9 @@
 
 Per-requirement status, tests and evidence for all 293 requirements: [REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md). `MASTER_SPEC.md` stays as originally written.
 
-Last updated 2026-11-30.
+Last updated 2026-12-01.
+
+Order set by the owner on 2026-12-01: reminders, letters, voice, Understanding Cards, semantic search, Find dates, media, cleanup, password reset, space deletion, account deletion.
 
 ## Phase 1 feature groups
 
@@ -11,7 +13,7 @@ Last updated 2026-11-30.
 | 1 | AI companions and Find dates | Blocked for live use | Google Cloud billing is off, so no model answer has been seen on staging. Saving recognised dates depends on group 4 |
 | 2 | Media uploads | Not started | Needs a migration and the Supabase secret key on the server (owner approval) |
 | 3 | Media cleanup worker | Not started | A queue and an unused delete function exist |
-| 4 | Reminders | Not started | Needs a migration |
+| 4 | Reminders and recurrence | Implemented, locally verified | Owner must apply `20261201000000_reminders.sql`; then live and browser tests. No notification when the app is closed |
 | 5 | Voice | Not started | Depends on group 2; transcription needs the AI service |
 | 6 | Letters | Not started | Needs a migration; attachments depend on group 2 |
 | 7 | Understanding Cards | Not started | Needs a migration |

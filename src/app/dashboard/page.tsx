@@ -3,6 +3,9 @@ import { lookBack } from "@/features/diary/data";
 import { formatEntryDate } from "@/features/diary/format";
 import { getMyProfile, listInvitations, listSpaces } from "@/features/people/data";
 import { ReceivedInvitation } from "@/features/people/invitation-card";
+import { listReminders } from "@/features/reminders/data";
+import { formatDue, groupReminders } from "@/features/reminders/format";
+import { ReminderNotifier } from "@/features/reminders/notifier";
 
 const SPINES = ["bg-rose-ink", "bg-taupe", "bg-plum-dark"];
 
@@ -26,6 +29,9 @@ export default async function DashboardPage() {
     ? await Promise.all([listSpaces(), listInvitations()])
     : [[], []];
   const now = new Date();
+  const reminders = await listReminders();
+  const { overdue, upcoming } = groupReminders(reminders.items, now);
+  const next = [...overdue, ...upcoming.filter((item) => Date.parse(item.due_at) - now.getTime() < 14 * 86_400_000)].slice(0, 5);
   const memories = await lookBack(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi" }).format(now));
   const pending = invitations.filter((item) => item.direction === "received" && item.status === "pending");
   const today = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Karachi" });
@@ -66,6 +72,21 @@ export default async function DashboardPage() {
             </section>
           )}
         </section>
+        <div>
+        {reminders.ready && (
+          <section aria-label="Reminders" className="mb-8">
+            <h2>Coming up</h2>
+            {next.length === 0 && <p className="mt-2 text-muted">No reminders in the next two weeks.</p>}
+            {next.map((item) => (
+              <div key={item.id} className="rule-row">
+                <Link href="/reminders" className="link break-words">{item.title}</Link>
+                <span className="tag">{overdue.includes(item) ? "Overdue · " : ""}{formatDue(item.due_at, item.timezone)}</span>
+              </div>
+            ))}
+            <p className="mt-2"><Link href="/reminders" className="link">All reminders</Link></p>
+            <ReminderNotifier items={upcoming} />
+          </section>
+        )}
         <section>
           <h2>Invitations</h2>
           {pending.length === 0 && <p className="mt-2 text-muted">Nothing waiting for you.</p>}
@@ -73,6 +94,7 @@ export default async function DashboardPage() {
             <ReceivedInvitation key={invitation.id} invitation={invitation} />
           ))}
         </section>
+        </div>
       </div>
     </>
   );

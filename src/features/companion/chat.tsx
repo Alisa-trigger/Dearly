@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useEffect, useRef } from "react";
+import { SaveSuggestion } from "@/features/reminders/suggestion";
 import { askCompanion, type ChatState } from "./actions";
 
 const IDEAS = ["When did we last go somewhere new?", "What have I been thinking about lately?", "Help me write about today."];
@@ -34,6 +35,9 @@ export function CompanionChat() {
           <div key={index}>
             <p className="tag">{message.role === "user" ? "You asked" : "Your companion"}</p>
             <p className="mt-1 break-words whitespace-pre-wrap">{message.text}</p>
+            {message.proposals?.map((p, i) => (
+              <SaveSuggestion key={i} suggestion={{ title: p.title, date: p.date, time: p.time, repeat: p.repeat, sourceEntry: p.sourceId }} />
+            ))}
             {message.sources && message.sources.length > 0 && (
               <ul className="mt-2 border-l-2 border-line pl-3">
                 {message.sources.map((source) => (

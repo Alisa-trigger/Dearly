@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { SaveSuggestion } from "@/features/reminders/suggestion";
 import { findEntryDates, type DatesState } from "./actions";
 
 export function FindDatesPanel({ entryId }: { entryId: string }) {
@@ -22,17 +23,21 @@ export function FindDatesPanel({ entryId }: { entryId: string }) {
             <>
               <ul>
                 {state.suggestions.map((s, index) => (
-                  <li key={index} className="rule-row">
-                    <span>
-                      <strong>{s.label}</strong>
-                      <span className="block text-sm text-muted">“{s.quote}”</span>
-                    </span>
-                    <span className="tag">{s.kind} · {s.date ?? "date unclear"}</span>
+                  <li key={index} className="border-b border-line py-3">
+                    <p>
+                      <strong>{s.label}</strong> <span className="tag">{s.kind} · {s.date ?? "date unclear"}</span>
+                    </p>
+                    <p className="text-sm text-muted">“{s.quote}”</p>
+                    {s.date && (
+                      <SaveSuggestion
+                        suggestion={{ title: s.label, date: s.date, time: "09:00", repeat: s.kind === "birthday" || s.kind === "anniversary" ? "yearly" : "none", sourceEntry: entryId }}
+                      />
+                    )}
                   </li>
                 ))}
               </ul>
               <p className="mt-2 text-sm text-muted">
-                Suggestions only. Nothing has been saved; keeping dates and setting reminders is not built yet.
+                Suggestions only. Nothing is saved unless you press Save reminder.
               </p>
             </>
           )}

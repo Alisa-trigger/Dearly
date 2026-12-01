@@ -4,12 +4,13 @@
  * every source it cites is checked against what the tools actually returned.
  */
 import type { DiaryEntry, DiaryStore } from "./diary-store";
+import { proposal, REMINDER_RULES, REMINDER_TOOLS, type Proposal, type ReminderReader } from "./reminder-tools";
 import type { Content, ModelClient, ToolDeclaration } from "./model";
 import { questionKeywords, searchEntries, type Order } from "./search";
 
 export type Turn = { role: "user" | "companion"; text: string };
 export type Source = { id: string; title: string; date: string; excerpt: string };
-export type Answer = { reply: string; sources: Source[]; found: boolean; searches: number };
+export type Answer = { reply: string; sources: Source[]; found: boolean; searches: number; proposals?: Proposal[] };
 
 export const NOT_FOUND = "I could not find that in your diary.";
 export const SHARED_NOT_FOUND = "I could not find that in your shared memories.";
@@ -95,8 +96,14 @@ export async function askPersonalAgent(input: {
   store: DiaryStore;
   model: ModelClient;
   persona?: Persona;
+  /** Gives the agent its reminder tools. It can read and propose, never save. */
+  reminders?: ReminderReader;
 }): Promise<Answer> {
-  const { question, history = [], today, store, model, persona = PERSONAL } = input;
+  const { question, history = [], today, store, model, persona = PERSONAL, reminders } = input;
+  const proposals: Proposal[] = [];
+  const withProposals = (answer: Answer): Answer => (proposals.length ? { ...answer, proposals } : answer);
+  const tools = reminders ? [...TOOLS, ...REMINDER_TOOLS] : TOOLS;
+  const toolNames = tools.map((tool) => tool.name!);
   const seen = new Map<string, DiaryEntry>();
   let searches = 0;
 
@@ -125,10 +132,10 @@ export async function askPersonalAgent(input: {
   for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
     const last = round === MAX_TOOL_ROUNDS - 1;
     const reply = await model.generate({
-      system: persona.system(today),
+      system: persona.system(today) + (reminders ? REMINDER_RULES : ""),
       contents,
-      tools: TOOLS,
-      allowed: last ? ["answer"] : ["search_diary", "open_entry", "answer"],
+      tools,
+      allowed: last ? ["answer"] : toolNames,
     });
     const calls = reply.parts.flatMap((part) => (part.functionCall ? [part.functionCall] : []));
     if (!calls.length) break;
@@ -149,9 +156,9 @@ export async function askPersonalAgent(input: {
       const text = typeof args.reply === "string" ? args.reply.trim() : "";
       // A claim about the diary without a real source is not shown.
       if (!text || (args.uses_diary === true && !sources.length)) {
-        return { reply: persona.notFound, sources: [], found: false, searches };
+        return withProposals({ reply: persona.notFound, sources: [], found: false, searches });
       }
-      return { reply: text, sources: args.uses_diary === true ? sources : [], found: sources.length > 0 && args.uses_diary === true, searches };
+      return withProposals({ reply: text, sources: args.uses_diary === true ? sources : [], found: sources.length > 0 && args.uses_diary === true, searches });
     }
 
     if (last) break; // no more tool use, even if the model asks for it
@@ -179,6 +186,14 @@ export async function askPersonalAgent(input: {
         const entry = typeof args.id === "string" ? await store.get(args.id) : null;
         if (entry) seen.set(entry.id, entry);
         response = entry ? { entry: present(entry, MAX_ENTRY_CHARS) } : { error: "No such entry." };
+      } else if (call.name === "list_reminders" && reminders) {
+        response = { reminders: await reminders.list() };
+      } else if (call.name === "propose_reminder" && reminders) {
+        const made = proposal(args, (id) => seen.has(id));
+        if (made && proposals.length < 5) proposals.push(made);
+        response = made
+          ? { status: "Shown to the person to confirm. It is NOT saved yet." }
+          : { error: "Not shown: give a title, a real date (YYYY-MM-DD), a time (HH:MM) and a valid repeat." };
       } else {
         response = { error: "Unknown tool." };
       }
@@ -187,5 +202,5 @@ export async function askPersonalAgent(input: {
     contents.push({ role: "user", parts: results });
   }
 
-  return { reply: persona.notFound, sources: [], found: false, searches };
+  return withProposals({ reply: persona.notFound, sources: [], found: false, searches });
 }

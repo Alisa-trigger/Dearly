@@ -11,7 +11,7 @@ import { join } from "node:path";
 import EmbeddedPostgres from "embedded-postgres";
 import { Client } from "pg";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { migrationFiles, migrationSql } from "../local/schema";
+import { migrationFiles, migrationSql, SCHEMA } from "../local/schema";
 import { STAND_IN } from "../local/stand-in";
 
 const id = (n: number) => `00000000-0000-4000-8000-0000000000${String(n).padStart(2, "0")}`;
@@ -195,6 +195,22 @@ describe("simultaneous requests (real Postgres)", () => {
     const page = await call(setup, "public.open_page($1)", [spread]);
     return { user, setup, space, page };
   }
+
+  it.runIf(SCHEMA === "proposed")("a reminder saved and completed many times at once is saved once and completed once", async () => {
+    const user = await newUser();
+    const clients = await Promise.all(Array.from({ length: 12 }, () => connect(user)));
+    const save = (c: Client) =>
+      c.query("select status from public.save_reminder(null, null, 'Pay fee', '', '2030-01-01 09:00', 'Asia/Karachi', 'weekly')");
+    const saved = await Promise.all(clients.map(async (c) => (await save(c)).rows[0].status));
+    expect(saved.filter((s) => s === "ok")).toHaveLength(1);
+    expect(saved.filter((s) => s === "duplicate")).toHaveLength(11);
+
+    const { rows } = await admin.query("select id, due_at::text as due from public.reminders where owner_id = $1", [user]);
+    const done = await Promise.all(clients.map((c) => call(c, "public.complete_reminder($1, $2::timestamptz)", [rows[0].id, rows[0].due])));
+    expect(done.filter((s) => s === "ok")).toHaveLength(1);
+    const events = await admin.query("select count(*)::int n from public.reminder_events where reminder_id = $1", [rows[0].id]);
+    expect(events.rows).toEqual([{ n: 1 }]);
+  });
 
   it("30 notes added at once give exactly 20", async () => {
     const { user, page } = await writerWithPage("noter");

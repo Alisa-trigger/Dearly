@@ -295,3 +295,11 @@ Run locally: `pnpm install`, then `pnpm dev`; `pnpm check` before committing.
 - Writing help (diary: can apply; own book page: suggestion only), Look back on the home page, plain AI error messages, double-click guard. Consent version 2: companion must be turned on again.
 - Passed: 64 unit tests, typecheck, lint, build. Staging: 29 passed; 6 AI checks fail with `BILLING_DISABLED`.
 - No migration. Live data unchanged by the checks.
+
+### 34. Reminders and AI provider switch (2026-12-01)
+
+- Proposed `20261201000000_reminders.sql` (NOT applied): personal and shared reminders, recurrence, history, duplicate protection, source links.
+- Reminder page, home section, entry and Find dates actions; agent tools `list_reminders` and `propose_reminder`; consent version 3.
+- Provider switch (Vertex default; Developer API only for listed test accounts). No Developer API call made.
+- Local tests found a permission hole in the first draft (a member could edit another's shared reminder); fixed before commit.
+- Not deployed: waiting for the migration.

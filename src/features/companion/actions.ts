@@ -9,12 +9,16 @@ import { aiErrorMessage } from "./core/errors";
 import { findDates, type DateSuggestion } from "./core/find-dates";
 import { geminiModel } from "./core/model";
 import { askPersonalAgent, SHARED, type Source, type Turn } from "./core/personal-agent";
+import { aiProvider, redact } from "./core/provider";
+import { reminderReader } from "./core/reminder-store";
+import type { Proposal } from "./core/reminder-tools";
 import { sharedMemoryStore } from "./core/shared-store";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { suggestWriting, WRITING_TASKS, type WritingSuggestion, type WritingTask } from "./core/writing";
 import { companionStatus, CONSENT_VERSION } from "./server/consent";
 import { allowCall } from "./server/limits";
 
-export type Message = Turn & { sources?: Source[] };
+export type Message = Turn & { sources?: Source[]; proposals?: Proposal[] };
 export type ChatState = { messages: Message[]; error?: string };
 export type DatesState = { suggestions?: DateSuggestion[]; error?: string };
 
@@ -38,9 +42,29 @@ function failure(error: unknown): string {
   const status = (error as { status?: number }).status;
   // Sign-in and permission errors describe the setup, not what was written, so their
   // reason is logged. Other messages are left out because they could quote a request.
-  const reason = (status === 401 || status === 403) && error instanceof Error ? error.message.slice(0, 600) : "";
+  const reason = (status === 401 || status === 403) && error instanceof Error ? redact(error.message).slice(0, 600) : "";
   console.error("companion error", status ?? "", error instanceof Error ? error.name : "", reason);
   return aiErrorMessage(error);
+}
+
+/**
+ * Whose words a question could send. Only needed for the test-data provider, which
+ * must know that every one of them is a test account.
+ */
+async function whoseWords(client: SupabaseClient, userId: string, spaceId?: string): Promise<(string | null)[]> {
+  if (aiProvider() === "vertex") return [];
+  const me = await client.from("profiles").select("username").eq("id", userId).maybeSingle();
+  const names: (string | null)[] = [me.data?.username ?? null];
+  if (spaceId) {
+    const [members, memories] = await Promise.all([
+      client.rpc("list_space_members", { p_space: spaceId }),
+      client.rpc("list_shared_memories", { p_space: spaceId }),
+    ]);
+    if (members.error || memories.error) return [null];
+    names.push(...(members.data as { username: string }[]).map((m) => m.username));
+    names.push(...(memories.data as { author_username: string }[]).map((m) => m.author_username));
+  }
+  return names;
 }
 
 export async function enableCompanion(formData: FormData): Promise<void> {
@@ -81,14 +105,15 @@ export async function askCompanion(state: ChatState, formData: FormData): Promis
         history: messages,
         today: sent.success ? sent.data : new Date().toISOString().slice(0, 10),
         store: supabaseDiaryStore(supabase, userId),
-        model: geminiModel(),
+        model: geminiModel(await whoseWords(supabase, userId)),
+        reminders: reminderReader(supabase, { userId }),
       }),
     );
     return {
       messages: [
         ...messages,
         { role: "user", text: parsed.data },
-        { role: "companion", text: answer.reply, sources: answer.sources },
+        { role: "companion", text: answer.reply, sources: answer.sources, proposals: answer.proposals },
       ],
     };
   } catch (error) {
@@ -97,7 +122,7 @@ export async function askCompanion(state: ChatState, formData: FormData): Promis
 }
 
 export type SharedSource = Source & { spreadId: string };
-export type SharedState = { question?: string; reply?: string; sources?: SharedSource[]; error?: string };
+export type SharedState = { question?: string; reply?: string; sources?: SharedSource[]; proposals?: Proposal[]; error?: string };
 
 /** One question about one space. No earlier turns are sent, so withdrawn pages cannot linger. */
 export async function askShared(_state: SharedState, formData: FormData): Promise<SharedState> {
@@ -117,13 +142,16 @@ export async function askShared(_state: SharedState, formData: FormData): Promis
         question: parsed.data,
         today: sent.success ? sent.data : new Date().toISOString().slice(0, 10),
         store,
-        model: geminiModel(),
+        model: geminiModel(await whoseWords(supabase, userId, space.data)),
         persona: SHARED,
+        // In test mode, reminder text is withheld: a former member could have written it.
+        reminders: aiProvider() === "vertex" ? reminderReader(supabase, { spaceId: space.data }) : undefined,
       }),
     );
     return {
       question: parsed.data,
       reply: answer.reply,
+      proposals: answer.proposals,
       sources: answer.sources.map((source) => ({ ...source, spreadId: spreadOf.get(source.id) ?? "" })),
     };
   } catch (error) {
@@ -139,7 +167,7 @@ export async function findEntryDates(_state: DatesState, formData: FormData): Pr
   if (!entry) return { error: "That entry could not be found." };
   if (!allowCall(userId)) return { error: LIMITED };
   try {
-    return { suggestions: await withDeadline(findDates(entry, geminiModel())) };
+    return { suggestions: await withDeadline(findDates(entry, geminiModel(await whoseWords(supabase, userId)))) };
   } catch (error) {
     return { error: failure(error) };
   }
@@ -147,14 +175,15 @@ export async function findEntryDates(_state: DatesState, formData: FormData): Pr
 
 /** Suggests wording or questions for the text the writer sends. Reads no memories, saves nothing. */
 export async function helpWithWriting(task: WritingTask, text: string): Promise<{ suggestion?: WritingSuggestion; error?: string }> {
-  const { userId, enabled } = await companionStatus();
+  const { supabase, userId, enabled } = await companionStatus();
   if (!enabled) return { error: OFF };
   // Arguments arrive from the browser, so their types are checked here.
   const input = z.object({ task: z.enum(WRITING_TASKS), text: z.string().max(60_000) }).safeParse({ task, text });
   if (!input.success) return { error: "That could not be read." };
   if (!allowCall(userId)) return { error: LIMITED };
   try {
-    return { suggestion: await withDeadline(suggestWriting(input.data.task, input.data.text, geminiModel())) };
+    const model = geminiModel(await whoseWords(supabase, userId));
+    return { suggestion: await withDeadline(suggestWriting(input.data.task, input.data.text, model)) };
   } catch (error) {
     return { error: failure(error) };
   }

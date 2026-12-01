@@ -23,4 +23,4 @@ What is built and running. Longer background: [SYSTEM_ARCHITECTURE.md](SYSTEM_AR
 
 ## Not built
 
-Media upload, cleanup worker, reminders, voice, letters, Understanding Cards, semantic search, account deletion.
+Media upload, cleanup worker, voice, letters, Understanding Cards, semantic search, account deletion.

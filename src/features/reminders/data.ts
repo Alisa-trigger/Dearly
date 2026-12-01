@@ -1,0 +1,42 @@
+import "server-only";
+import { requireUser } from "@/lib/auth/require-user";
+import type { Repeat } from "./schemas";
+
+export type Reminder = {
+  id: string;
+  owner_id: string | null;
+  space_id: string | null;
+  created_by: string | null;
+  title: string;
+  notes: string;
+  anchor_local: string;
+  timezone: string;
+  repeat: Repeat;
+  due_at: string;
+  status: "active" | "done";
+  source_entry_id: string | null;
+};
+
+const COLUMNS = "id, owner_id, space_id, created_by, title, notes, anchor_local, timezone, repeat, due_at, status, source_entry_id";
+
+/**
+ * Reminders the signed-in person may see (Row Level Security decides), with each
+ * one's history. `ready` is false until the reminders migration has been applied.
+ */
+export async function listReminders() {
+  const { supabase, userId } = await requireUser();
+  const reminders = await supabase.from("reminders").select(COLUMNS).order("due_at").limit(500);
+  if (reminders.error) {
+    if (reminders.error.code === "42P01" || reminders.error.code === "PGRST205") {
+      return { ready: false as const, userId, items: [] as Reminder[], history: [] };
+    }
+    throw new Error("Could not load your reminders.");
+  }
+  const history = await supabase
+    .from("reminder_events")
+    .select("id, reminder_id, due_at, completed_at, reopened_at")
+    .order("completed_at", { ascending: false })
+    .limit(50);
+  if (history.error) throw new Error("Could not load reminder history.");
+  return { ready: true as const, userId, items: reminders.data as Reminder[], history: history.data };
+}

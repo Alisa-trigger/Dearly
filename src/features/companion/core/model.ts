@@ -1,5 +1,5 @@
 /**
- * Gemini on Vertex AI, using Application Default Credentials (no API key).
+ * Gemini, through Vertex AI by default or the Developer API for test data (provider.ts).
  * Server only: imported by server code and tests, never by client components.
  */
 import {
@@ -9,7 +9,7 @@ import {
   type Content,
   type FunctionDeclaration,
 } from "@google/genai";
-import { hostedGoogleAuth } from "./vercel-auth";
+import { assertProviderAllows, clientOptions } from "./provider";
 
 export type { Content };
 export type ToolDeclaration = FunctionDeclaration;
@@ -41,16 +41,10 @@ export async function withRetry<T>(call: () => Promise<T>): Promise<T> {
   }
 }
 
-export function geminiModel(): ModelClient {
-  const project = process.env.GOOGLE_CLOUD_PROJECT;
-  if (!project) throw new Error("ai_not_configured");
-  const ai = new GoogleGenAI({
-    vertexai: true,
-    project,
-    location: process.env.GOOGLE_CLOUD_LOCATION || "us",
-    httpOptions: { timeout: TIMEOUT_MS },
-    googleAuthOptions: hostedGoogleAuth(),
-  });
+/** `usernames`: the asker and everyone whose words could be sent (see provider.ts). */
+export function geminiModel(usernames: (string | null)[]): ModelClient {
+  assertProviderAllows(usernames);
+  const ai = new GoogleGenAI({ ...clientOptions(), httpOptions: { timeout: TIMEOUT_MS } });
   const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 
   return {

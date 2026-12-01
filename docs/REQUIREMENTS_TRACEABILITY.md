@@ -148,10 +148,10 @@ A feature is done only when its UI and backend work, data persists, permissions 
 | FND-04 | 4.9 | Never invent; say when nothing matches | P0 | No-match test passes | TESTED | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Personal companion |
 | FND-05 | 4.9 | Find pictures from a memory | P2 | Returns source media | NOT STARTED | | | DRY-07 |
 | DAT-01 | 4.10 | Extract birthdays, anniversaries, first meetings, milestones, events as candidates | P0 | Candidates, not facts | IN PROGRESS | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Suggestions only; saving and reminders not built |
-| DAT-02 | 4.10 | Confirm, reject, edit with source shown | P0 | State persists | NOT STARTED | | | |
-| DAT-03 | 4.10 | Schedule reminders | P1 | Fire at due time | NOT STARTED | | | Scheduler |
+| DAT-02 | 4.10 | Confirm, reject, edit with source shown | P0 | State persists | IN PROGRESS | src/features/reminders | Suggestions are confirmed before saving and can be edited | Rejections are not remembered |
+| DAT-03 | 4.10 | Schedule reminders | P1 | Fire at due time | IN PROGRESS | src/features/reminders | Due and overdue from the database; browser notification while open | No notification when the app is closed |
 | DAT-04 | 4.10 | Reminder preferences | P1 | Honoured | NOT STARTED | | | |
-| DAT-05 | 4.10 | Upcoming events view; link to source memories | P1 | Confirmed only | NOT STARTED | | | |
+| DAT-05 | 4.10 | Upcoming events view; link to source memories | P1 | Confirmed only | IMPLEMENTED | src/features/reminders | Local database and unit tests 2026-12-01 | Migration 20261201000000 not applied; no browser or live test |
 | LIF-01 | 4.11 | Surface upcoming dates and relevant old memories | P1 | Source shown | IN PROGRESS | src/features/diary | Old memories only, with link; staging check 2026-11-30 | Upcoming dates need saved dates |
 | LIF-02 | 4.11 | Suggest messages, activities, shared prompts | P2 | Optional and dismissible | NOT STARTED | | | AGT-06 |
 | LIF-03 | 4.11 | No automatic message, invite or external action | P0 | No such path | NOT STARTED | | | |
@@ -174,7 +174,7 @@ A feature is done only when its UI and backend work, data persists, permissions 
 | RIT-01 | 4.14 | Daily and weekly questions, monthly reflections | P2 | Delivered on schedule | NOT STARTED | | | |
 | RIT-02 | 4.14 | Personal and shared answers; memory from completed activity | P2 | Correct visibility | NOT STARTED | | | |
 | RIT-03 | 4.14 | Optional reminders; control of participation | P2 | Can opt out | NOT STARTED | | | |
-| NTF-01 | 4.15 | Notify invitations, shared activity, confirmed dates, resurfacing, reminders | P1 | Created for each type | NOT STARTED | | | |
+| NTF-01 | 4.15 | Notify invitations, shared activity, confirmed dates, resurfacing, reminders | P1 | Created for each type | IN PROGRESS | src/features/reminders | Reminder list and while-open notification only | No invitation, activity or push notifications |
 | NTF-02 | 4.15 | Preferences and disable; no excess or manipulation | P1 | Honoured | NOT STARTED | | | |
 
 ## Stack and cloud
@@ -426,24 +426,24 @@ Separate new requirements; they replace none of the 267.
 
 | ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
 |---|---|---|---|---|---|---|---|---|
-| REM-01 | A | Recurring reminders | P1 | Repeats on schedule across time zones; stoppable | NOT STARTED | | | |
-| REM-02 | A | Link reminders to originating diary entries | P1 | Link opens the entry; visible only to those who may read it | NOT STARTED | | | |
+| REM-01 | A | Recurring reminders | P1 | Repeats on schedule across time zones; stoppable | IMPLEMENTED | src/features/reminders | Local database and unit tests 2026-12-01 | Migration 20261201000000 not applied; no browser or live test |
+| REM-02 | A | Link reminders to originating diary entries | P1 | Link opens the entry; visible only to those who may read it | IMPLEMENTED | src/features/reminders | Local database and unit tests 2026-12-01 | Migration 20261201000000 not applied; no browser or live test |
 | DRY-14 | A | Link diary entries to people | P1 | Add, remove and filter by person; private to the owner | NOT STARTED | | | |
-| REM-03 | A | Automatic date recognition and reminder suggestions | P1 | Suggestions only; consent rules respected | IN PROGRESS | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Suggestions only; saving and reminders not built |
+| REM-03 | A | Automatic date recognition and reminder suggestions | P1 | Suggestions only; consent rules respected | IN PROGRESS | src/features/companion | Find dates and agent proposals; scripted-model tests | No real model run on staging; migration not applied |
 | REM-04 | A | Manual date-discovery action (Find dates) | P1 | Runs on request for the chosen entry | TESTED | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Personal companion |
-| REM-05 | A | User approval before creating inferred reminders | P0 | No reminder or date saved without confirmation | IN PROGRESS | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Suggestions only; saving and reminders not built |
-| REM-06 | A | Better event and milestone management | P1 | Create, edit, delete, list upcoming and past | NOT STARTED | | | |
+| REM-05 | A | User approval before creating inferred reminders | P0 | No reminder or date saved without confirmation | IMPLEMENTED | src/features/reminders | Local database and unit tests 2026-12-01 | Migration 20261201000000 not applied; no browser or live test |
+| REM-06 | A | Better event and milestone management | P1 | Create, edit, delete, list upcoming and past | IMPLEMENTED | src/features/reminders | Local database and unit tests 2026-12-01 | Migration 20261201000000 not applied; no browser or live test |
 
 ## Additions from the audit and final decisions (decision 28)
 
 | ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
 |---|---|---|---|---|---|---|---|---|
-| REM-07 | A | Complete reminders | P1 | Completed state persists; no further alerts | NOT STARTED | | | DAT-03 |
-| REM-08 | A | Edit reminders | P1 | Changes apply to later occurrences | NOT STARTED | | | DAT-03 |
-| REM-09 | A | Delete reminders | P1 | Removed, including future repeats | NOT STARTED | | | DAT-03 |
-| REM-10 | A | Prevent duplicate reminders | P1 | Same event cannot be added twice | NOT STARTED | | | DAT-03 |
-| REM-11 | A | Create reminders on request in conversation | P1 | Confirmed before saving | NOT STARTED | | | CMP-05, DAT-03 |
-| REM-12 | A | Shared reminders | P1 | Members of the space only; history rules apply | NOT STARTED | | | SPC-01, DAT-03 |
+| REM-07 | A | Complete reminders | P1 | Completed state persists; no further alerts | IMPLEMENTED | src/features/reminders | Local database and unit tests 2026-12-01 | Migration 20261201000000 not applied; no browser or live test |
+| REM-08 | A | Edit reminders | P1 | Changes apply to later occurrences | IMPLEMENTED | src/features/reminders | Local database and unit tests 2026-12-01 | Migration 20261201000000 not applied; no browser or live test |
+| REM-09 | A | Delete reminders | P1 | Removed, including future repeats | IMPLEMENTED | src/features/reminders | Local database and unit tests 2026-12-01 | Migration 20261201000000 not applied; no browser or live test |
+| REM-10 | A | Prevent duplicate reminders | P1 | Same event cannot be added twice | IMPLEMENTED | src/features/reminders | Local database and unit tests 2026-12-01 | Migration 20261201000000 not applied; no browser or live test |
+| REM-11 | A | Create reminders on request in conversation | P1 | Confirmed before saving | IN PROGRESS | src/features/companion | propose_reminder tool; scripted-model tests 2026-12-01 | Never run with a real model; migration not applied |
+| REM-12 | A | Shared reminders | P1 | Members of the space only; history rules apply | IMPLEMENTED | src/features/reminders | Local database and unit tests 2026-12-01 | Migration 20261201000000 not applied; no browser or live test |
 | DRY-15 | A | Locations on diary entries | P1 | Add, remove and filter; private | NOT STARTED | | | DRY-01 |
 | DRY-16 | A | Categories for entries | P2 | Assign and filter, separate from tags | NOT STARTED | | | DRY-01 |
 | DRY-17 | A | Suggested tags and organisation | P2 | Suggestions only, applied on approval | NOT STARTED | | | CMP-10 |
