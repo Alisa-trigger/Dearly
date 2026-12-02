@@ -341,3 +341,8 @@ Run locally: `pnpm install`, then `pnpm dev`; `pnpm check` before committing.
 - Staging journey at `a14169e`: 116 passed, 0 failed. Covers account deletion with each screen, wrong password refused, real deletion, login gone, old session closed, audit row, take-over of an ownerless space, space deletion request/notice/cancel/early/wrong name/exact name, recovery link (used and made-up links refused), and the full Understanding Cards, Letters and Events journeys again.
 - Found by the journey: after a wrong password the deletion form emptied itself. It now keeps the person's choices.
 - Not verified: the password-reset request form (the switch stays off because Supabase's built-in email only reaches team addresses). Its attempt limiter has unit tests only. Storage cleanup has no worker; no uploads exist yet.
+
+### 41. Release verification (2026-12-03)
+
+- Deployed app code `2e441a3`. Results, risks and product gaps are in [RELEASE_READINESS.md](RELEASE_READINESS.md).
+- Added `scripts/security-audit.mjs` and `scripts/release-check.mjs`; the live permission suite now runs one file at a time.

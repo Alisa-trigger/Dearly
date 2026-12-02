@@ -1,5 +1,7 @@
 # Implementation status
 
+> **Current status (2026-12-03):** see [RELEASE_READINESS.md](RELEASE_READINESS.md). Older tables below are history and may be out of date.
+
 Per-requirement status, tests and evidence for all 293 requirements: [REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md). `MASTER_SPEC.md` stays as originally written.
 
 Last updated 2026-12-02.
