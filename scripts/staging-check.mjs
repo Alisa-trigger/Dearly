@@ -578,6 +578,74 @@ try {
   check("a used recovery link is refused", await r.at("/auth/error", 30_000));
   await r.go("/auth/confirm?token_hash=garbage&type=recovery");
   check("a made-up recovery link is refused", await r.at("/auth/error", 30_000));
+  // ---- Diary photos, milestones, Memory Lane and the companion, with a fresh account.
+  const pia = await account("Pia");
+  const pageP = await openBrowser(browser, "Pia");
+  const otherP = await openBrowser(browser, "Pia-second-device");
+  await signIn(pageP, pia);
+  const entryP = (await pia.client.from("diary_entries").insert({ title: "Lake day", body_text: "We fed the ducks." }).select("id").single()).data.id;
+  await pia.client.rpc("save_event", { p_id: null, p_space: null, p_title: "We met", p_description: "", p_location: "", p_category: "milestone", p_date: new Date().toISOString().slice(0, 4) + "-03-01", p_time: null, p_timezone: "Asia/Karachi", p_repeat: "none", p_basis: "explicit" });
+
+  await pageP.go(`/diary/${entryP}`);
+  check("an entry offers photos, and says only the owner sees them", (await pageP.has("Only you can see these")) && (await pageP.has("Add photo")));
+  await pageP.evaluate(`(async () => {
+    const c = document.createElement("canvas"); c.width = 640; c.height = 480; const x = c.getContext("2d");
+    x.fillStyle = "#88c"; x.fillRect(0, 0, 640, 480); x.fillStyle = "#fc8"; x.fillRect(100, 100, 300, 200);
+    const blob = await new Promise((r) => c.toBlob(r, "image/png"));
+    const dt = new DataTransfer(); dt.items.add(new File([blob], "lake.png", { type: "image/png" }));
+    const input = document.querySelector('input[type="file"]'); input.files = dt.files; return true; })()`);
+  await pageP.fill('input[maxlength="500"]', "Ducks at the lake");
+  await pageP.click("Add photo");
+  check("a photo uploads and appears on the entry", await pageP.until(`!!document.querySelector(".polaroid img")`, 40_000));
+  await wait(1500);
+  check("the photo really loads, with its caption", (await pageP.evaluate(`document.querySelector(".polaroid img")?.naturalWidth ?? 0`)) > 0 && (await pageP.has("Ducks at the lake")));
+  const stored = (await admin.from("diary_media").select("storage_path, uploaded, size_bytes").eq("owner_id", pia.id)).data ?? [];
+  check("the file is stored privately under the person's own folder", stored.length === 1 && stored[0].uploaded && stored[0].storage_path.startsWith(`${pia.id}/${entryP}/`));
+  check("the photo is not public", (await fetch(`${url}/storage/v1/object/public/diary-media/${stored[0]?.storage_path}`)).status >= 400);
+  check("a real Storage listing shows the file exists", !(await admin.storage.from("diary-media").download(stored[0].storage_path)).error);
+
+  await pageP.go("/memory-lane");
+  check("Memory Lane shows the entry, marked private", (await pageP.has("Lake day")) && (await pageP.has("Private")));
+  check("Memory Lane shows the milestone", (await pageP.has("We met")) && (await pageP.has("Milestone")));
+  await pageP.size(390, 800, true);
+  await pageP.go("/memory-lane");
+  check("Memory Lane fits a phone", (await pageP.evaluate("document.documentElement.scrollWidth - window.innerWidth")) <= 0);
+  await pageP.size(1100, 800);
+
+  await pageP.go("/companion/creator");
+  check("with no companion, the creator invites making one", (await pageP.has("Make your companion")) && (await pageP.has("Meet your companion") || (await pageP.has("Name"))));
+  await pageP.click("Creature");
+  await pageP.evaluate(`[...document.querySelectorAll("button")].find(b => b.innerText.trim() === "Kitten")?.click()`);
+  await pageP.click("Personality");
+  await pageP.evaluate(`[...document.querySelectorAll('[role="radio"]')].find(b => b.innerText.trim() === "Playful")?.click()`);
+  await pageP.click("Name");
+  await pageP.fill('input[maxlength="24"]', "Momo");
+  await pageP.click("Meet your companion");
+  check("saving a companion confirms it", await pageP.has("Saved. Your companion will be there next time", 30_000));
+  const savedRow = (await admin.from("companion_profiles").select("name, species, config").eq("owner_id", pia.id).single()).data;
+  check("the companion is saved to the account exactly as chosen", savedRow?.name === "Momo" && savedRow?.species === "kitten" && savedRow?.config?.traits?.personality === "playful");
+  await pageP.go("/dashboard");
+  check("the companion lives on other pages", await pageP.until(`!!document.querySelector('.companion-body[aria-label^="Momo"]')`, 20_000));
+  await signIn(otherP, pia);
+  check("a second device restores the same companion", await otherP.until(`!!document.querySelector('.companion-body[aria-label^="Momo"]')`, 20_000));
+  await pageP.click("Quiet mode").catch(() => {});
+  await pageP.evaluate(`document.querySelector(".companion-body")?.click()`);
+  await pageP.click("Quiet mode");
+  check("quiet mode silences it", await pageP.until(`!document.querySelector(".companion-bubble")`, 5000));
+  await pageP.go("/our-diary");
+  check("nobody else has a companion by default", (await moe.client.from("companion_profiles").select("name")).data?.length === 0);
+
+  // Removing the photo deletes the record, and the file follows.
+  await pageP.go(`/diary/${entryP}`);
+  await pageP.click("Remove photo");
+  check("removing a photo takes it off the entry", await pageP.until(`!document.querySelector(".polaroid img")`, 30_000));
+  await wait(2500);
+  check("and the stored file is deleted", !!(await admin.storage.from("diary-media").download(stored[0].storage_path)).error);
+
+  await pageP.go("/companion/creator");
+  await pageP.click("Start over");
+  await pageP.click("Remove my companion");
+  check("a companion can be reset", await pageP.has("Your companion was removed", 30_000));
 } catch (error) {
   check(`script error: ${error.message}`, false);
 } finally {

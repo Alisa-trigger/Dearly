@@ -10,5 +10,8 @@
   "20261202010000_events_and_sources.sql",
   "20261203000000_letters.sql",
   "20261203010000_understanding_cards.sql",
-  "20261204000000_account_and_space_lifecycle.sql"
+  "20261204000000_account_and_space_lifecycle.sql",
+  "20261205000000_milestones.sql",
+  "20261206000000_diary_media.sql",
+  "20261207000000_companion_profiles.sql"
 ]
