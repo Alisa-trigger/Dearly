@@ -24,11 +24,25 @@ const check = (name, ok, detail = "") => {
   if (!ok) failures++;
 };
 
+/** Test accounts that may use the free AI tier on staging (AI_SYNTHETIC_USERNAMES on Vercel). */
+const TEST_NAMES = { Amna: "synthetic_amna", Sara: "synthetic_sara" };
+
+// A leftover test account from an interrupted run would own the name; remove only test accounts.
+async function clearLeftovers() {
+  for (const username of Object.values(TEST_NAMES)) {
+    const { data } = await admin.from("profiles").select("id").eq("username", username).maybeSingle();
+    if (!data) continue;
+    const user = (await admin.auth.admin.getUserById(data.id)).data.user;
+    if (!/^e2e-test-/.test(user?.email ?? "")) throw new Error(`@${username} belongs to a real account; not touching it`);
+    await admin.auth.admin.deleteUser(data.id);
+  }
+}
+
 async function account(label) {
   const email = `e2e-test-${randomUUID()}@example.com`, password = `${randomUUID()}Aa1!`;
   const created = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { display_name: label } });
   if (created.error) throw created.error;
-  const person = { label, email, password, id: created.data.user.id, username: `st_${randomUUID().replaceAll("-", "").slice(0, 10)}` };
+  const person = { label, email, password, id: created.data.user.id, username: TEST_NAMES[label] ?? `st_${randomUUID().replaceAll("-", "").slice(0, 10)}` };
   people.push(person);
   const client = createClient(url, key, options);
   await client.auth.signInWithPassword({ email, password });
@@ -124,6 +138,7 @@ try {
   if (stranger.data.user) people.push({ id: stranger.data.user.id });
   check("a direct sign-up request is refused", !!stranger.error && !stranger.data.user);
 
+  await clearLeftovers();
   const amna = await account("Amna");
   const sara = await account("Sara");
 
@@ -303,6 +318,25 @@ try {
   const secret = await ask("What drink did Amna try at Burns Road?");
   // An error message is not a refusal, so a real reply is required here.
   check("Shared Companion cannot reveal the private diary", /^you asked/i.test(secret) && !/lassi/i.test(secret), secret.slice(0, 160));
+
+  // A normal account is not on the test list, so the server must refuse before sending anything.
+  const zed = await account("Zed");
+  const z = await openBrowser(browser, "Zed");
+  await signIn(z, zed);
+  await z.go("/diary/new");
+  await z.fill('input[name="title"]', "Private");
+  await z.fill('textarea[name="body_text"]', "A private thought that must never reach the AI.");
+  await z.click("Save privately");
+  await z.at("/diary", 5000).catch(() => {});
+  await z.go("/companion");
+  await z.evaluate(`document.querySelector('input[name="understood"]').click()`);
+  await z.click("Turn my companion on");
+  await z.until(`!!document.querySelector('textarea[name="question"]')`);
+  await z.fill('textarea[name="question"]', "What did I write?");
+  await z.click("Ask");
+  check("an account not on the test list is refused, and told nothing was sent",
+    await z.has("AI is in test mode and only works with designated test accounts. Nothing was sent.", 30_000));
+  check("and the refusal shows none of its diary", !(await z.has("private thought", 2000)));
 
   const routes = ["/dashboard", "/diary", "/diary/new", entryPath, "/people", `/spaces/${spaceId}`, "/our-diary", `/our-diary/${spaceId}`, "/companion"];
   await a.size(390, 800, true);
