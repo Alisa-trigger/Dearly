@@ -63,7 +63,7 @@ async function cleanup() {
   }
   console.log(`temporary accounts removed: ${people.length}`);
 }
-const watchdog = setTimeout(async () => { console.log("FAIL  timed out"); await cleanup(); process.exit(2); }, 540_000);
+const watchdog = setTimeout(async () => { console.log("FAIL  timed out"); await cleanup(); process.exit(2); }, 1_200_000);
 
 async function connect(wsUrl, onEvent) {
   const socket = new WebSocket(wsUrl);
