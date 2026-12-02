@@ -11,7 +11,7 @@ import { join } from "node:path";
 import EmbeddedPostgres from "embedded-postgres";
 import { Client } from "pg";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { migrationFiles, migrationSql, SCHEMA } from "../local/schema";
+import { migrationFiles, migrationSql } from "../local/schema";
 import { STAND_IN } from "../local/stand-in";
 
 const id = (n: number) => `00000000-0000-4000-8000-0000000000${String(n).padStart(2, "0")}`;
@@ -212,7 +212,7 @@ describe("simultaneous requests (real Postgres)", () => {
     expect(events.rows).toEqual([{ n: 1 }]);
   });
 
-  it.runIf(SCHEMA === "proposed")("a letter sent many times at once makes exactly one copy", async () => {
+  it("a letter sent many times at once makes exactly one copy", async () => {
     const { user, setup, space } = await writerWithPage("letterwriter");
     // A recipient who shares the space.
     const friend = await newUser();

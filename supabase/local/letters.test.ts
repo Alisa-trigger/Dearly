@@ -1,5 +1,5 @@
 /**
- * Letters on local Postgres (migration 20261203000000), against the approved policy in
+ * Letters on local Postgres, against the approved policy in
  * docs/DELETION_AND_LETTERS.md. Fictional accounts: Amna and Sara share a space, Zain is a stranger.
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
