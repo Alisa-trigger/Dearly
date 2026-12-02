@@ -47,6 +47,14 @@ export function CompanionChat() {
                 <SaveSuggestion key={i} suggestion={{ title: p.title, date: p.date, time: p.time, repeat: p.repeat, sourceEntry: p.sourceIds[0] }} />
               ),
             )}
+            {message.cards?.map((card) => (
+              <p key={card.id} className="mt-2 text-sm">
+                <span className="tag">Understanding Card</span>{" "}
+                <Link href={card.from === "you" ? "/understanding" : "/understanding?tab=shared"} className="link">
+                  {card.from === "you" ? "Your card" : `${card.from}'s card`}: {card.prompt}
+                </Link>
+              </p>
+            ))}
             {message.sources && message.sources.length > 0 && (
               <ul className="mt-2 border-l-2 border-line pl-3">
                 {message.sources.map((source) => (

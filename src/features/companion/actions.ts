@@ -9,16 +9,18 @@ import { aiErrorMessage } from "./core/errors";
 import { findDates, type DateSuggestion } from "./core/find-dates";
 import { geminiModel } from "./core/model";
 import { askPersonalAgent, SHARED, type Source, type Turn } from "./core/personal-agent";
+import { suggestPrompts } from "./core/card-prompts";
 import { aiProvider, redact } from "./core/provider";
 import { plannerReader } from "./core/planner-store";
-import type { Proposal } from "./core/planner-tools";
+import type { CardSource, Proposal } from "./core/planner-tools";
 import { sharedMemoryStore } from "./core/shared-store";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { KINDS, type Kind } from "@/features/understanding/schemas";
 import { suggestWriting, WRITING_TASKS, type WritingSuggestion, type WritingTask } from "./core/writing";
 import { companionStatus, CONSENT_VERSION } from "./server/consent";
 import { allowCall } from "./server/limits";
 
-export type Message = Turn & { sources?: Source[]; proposals?: Proposal[] };
+export type Message = Turn & { sources?: Source[]; proposals?: Proposal[]; cards?: CardSource[] };
 export type ChatState = { messages: Message[]; error?: string };
 export type DatesState = { suggestions?: DateSuggestion[]; error?: string };
 
@@ -106,14 +108,14 @@ export async function askCompanion(state: ChatState, formData: FormData): Promis
         today: sent.success ? sent.data : new Date().toISOString().slice(0, 10),
         store: supabaseDiaryStore(supabase, userId),
         model: geminiModel(await whoseWords(supabase, userId)),
-        planner: plannerReader(supabase, { userId }),
+        planner: plannerReader(supabase, { userId }, { sharedWithMe: aiProvider() === "vertex" }),
       }),
     );
     return {
       messages: [
         ...messages,
         { role: "user", text: parsed.data },
-        { role: "companion", text: answer.reply, sources: answer.sources, proposals: answer.proposals },
+        { role: "companion", text: answer.reply, sources: answer.sources, proposals: answer.proposals, cards: answer.cards },
       ],
     };
   } catch (error) {
@@ -122,7 +124,7 @@ export async function askCompanion(state: ChatState, formData: FormData): Promis
 }
 
 export type SharedSource = Source & { spreadId: string };
-export type SharedState = { question?: string; reply?: string; sources?: SharedSource[]; proposals?: Proposal[]; error?: string };
+export type SharedState = { question?: string; reply?: string; sources?: SharedSource[]; proposals?: Proposal[]; cards?: CardSource[]; error?: string };
 
 /** One question about one space. No earlier turns are sent, so withdrawn pages cannot linger. */
 export async function askShared(_state: SharedState, formData: FormData): Promise<SharedState> {
@@ -152,6 +154,7 @@ export async function askShared(_state: SharedState, formData: FormData): Promis
       question: parsed.data,
       reply: answer.reply,
       proposals: answer.proposals,
+      cards: answer.cards,
       sources: answer.sources.map((source) => ({ ...source, spreadId: spreadOf.get(source.id) ?? "" })),
     };
   } catch (error) {
@@ -184,6 +187,20 @@ export async function helpWithWriting(task: WritingTask, text: string): Promise<
   try {
     const model = geminiModel(await whoseWords(supabase, userId));
     return { suggestion: await withDeadline(suggestWriting(input.data.task, input.data.text, model)) };
+  } catch (error) {
+    return { error: failure(error) };
+  }
+}
+
+/** Three possible questions for a card of one kind. Sends only the kind's name. */
+export async function suggestCardQuestions(kind: Kind): Promise<{ questions?: string[]; error?: string }> {
+  const { supabase, userId, enabled } = await companionStatus();
+  if (!enabled) return { error: OFF };
+  if (!KINDS.includes(kind)) return { error: "That could not be read." };
+  if (!allowCall(userId)) return { error: LIMITED };
+  try {
+    const model = geminiModel(await whoseWords(supabase, userId));
+    return { questions: await withDeadline(suggestPrompts(kind, model)) };
   } catch (error) {
     return { error: failure(error) };
   }

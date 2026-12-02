@@ -4,13 +4,13 @@
  * every source it cites is checked against what the tools actually returned.
  */
 import type { DiaryEntry, DiaryStore } from "./diary-store";
-import { makeProposal, PLANNER_RULES, PLANNER_TOOLS, type Planner, type Proposal } from "./planner-tools";
+import { CARD_RULES, CARD_TOOLS, makeProposal, PLANNER_RULES, PLANNER_TOOLS, type CardSource, type Planner, type Proposal } from "./planner-tools";
 import type { Content, ModelClient, ToolDeclaration } from "./model";
 import { questionKeywords, searchEntries, type Order } from "./search";
 
 export type Turn = { role: "user" | "companion"; text: string };
 export type Source = { id: string; title: string; date: string; excerpt: string };
-export type Answer = { reply: string; sources: Source[]; found: boolean; searches: number; proposals?: Proposal[] };
+export type Answer = { reply: string; sources: Source[]; found: boolean; searches: number; proposals?: Proposal[]; cards?: CardSource[] };
 
 export const NOT_FOUND = "I could not find that in your diary.";
 export const SHARED_NOT_FOUND = "I could not find that in your shared memories.";
@@ -106,8 +106,10 @@ export async function askPersonalAgent(input: {
 }): Promise<Answer> {
   const { question, history = [], today, store, model, persona = PERSONAL, planner } = input;
   const proposals: Proposal[] = [];
-  const withProposals = (answer: Answer): Answer => (proposals.length ? { ...answer, proposals } : answer);
-  const tools = planner ? [...TOOLS, ...PLANNER_TOOLS] : TOOLS;
+  const citedCards: CardSource[] = [];
+  const withProposals = (answer: Answer): Answer => ({ ...answer, ...(proposals.length ? { proposals } : {}), ...(citedCards.length ? { cards: citedCards } : {}) });
+  const seenCards = new Map<string, CardSource>();
+  const tools = planner ? [...TOOLS, ...PLANNER_TOOLS, ...(planner.cards ? CARD_TOOLS : [])] : TOOLS;
   const toolNames = tools.map((tool) => tool.name!);
   const seen = new Map<string, DiaryEntry>();
   let searches = 0;
@@ -137,7 +139,7 @@ export async function askPersonalAgent(input: {
   for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
     const last = round === MAX_TOOL_ROUNDS - 1;
     const reply = await model.generate({
-      system: persona.system(today) + (planner ? PLANNER_RULES : ""),
+      system: persona.system(today) + (planner ? PLANNER_RULES : "") + (planner?.cards ? CARD_RULES : ""),
       contents,
       tools,
       allowed: last ? ["answer"] : toolNames,
@@ -158,12 +160,18 @@ export async function askPersonalAgent(input: {
           date: entry.entry_date,
           excerpt: entry.body_text.slice(0, 200),
         }));
+      // A card can be cited only if a tool returned it in this conversation.
+      for (const id of new Set(ids)) {
+        const card = typeof id === "string" ? seenCards.get(id) : undefined;
+        if (card && args.uses_diary === true) citedCards.push(card);
+      }
       const text = typeof args.reply === "string" ? args.reply.trim() : "";
-      // A claim about the diary without a real source is not shown.
-      if (!text || (args.uses_diary === true && !sources.length)) {
+      // A claim about the diary or a card without a real source is not shown.
+      if (!text || (args.uses_diary === true && !sources.length && !citedCards.length)) {
+        citedCards.length = 0;
         return withProposals({ reply: persona.notFound, sources: [], found: false, searches });
       }
-      return withProposals({ reply: text, sources: args.uses_diary === true ? sources : [], found: sources.length > 0 && args.uses_diary === true, searches });
+      return withProposals({ reply: text, sources: args.uses_diary === true ? sources : [], found: (sources.length > 0 || citedCards.length > 0) && args.uses_diary === true, searches });
     }
 
     if (last) break; // no more tool use, even if the model asks for it
@@ -193,6 +201,10 @@ export async function askPersonalAgent(input: {
         response = entry ? { entry: present(entry, MAX_ENTRY_CHARS) } : { error: "No such entry." };
       } else if (call.name === "list_reminders" && planner) {
         response = { reminders: await planner.reminders() };
+      } else if (call.name === "list_understanding_cards" && planner?.cards) {
+        const cards = await planner.cards();
+        for (const card of cards) seenCards.set(card.id, { id: card.id, from: card.from, prompt: card.prompt });
+        response = { cards: cards.map((c) => ({ id: c.id, from: c.from, kind: c.kind, question: c.prompt, answer: c.answer, sharing: c.sharing })) };
       } else if (call.name === "list_events" && planner) {
         response = { events: await planner.events(today) };
       } else if ((call.name === "propose_reminder" || call.name === "propose_event") && planner) {

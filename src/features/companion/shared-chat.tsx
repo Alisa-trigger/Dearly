@@ -43,6 +43,12 @@ export function SharedChat({ spaceId, enabled }: { spaceId: string; enabled: boo
                   <SaveSuggestion key={`${state.question}:${i}`} spaceId={spaceId} suggestion={{ title: p.title, date: p.date, time: p.time, repeat: p.repeat, sourcePages: p.sourceIds }} />
                 ),
               )}
+              {state.cards?.map((card) => (
+                <p key={card.id} className="mt-2 text-sm">
+                  <span className="tag">Understanding Card</span>{" "}
+                  <Link href="/understanding?tab=shared" className="link">{card.from === "you" ? "Your card" : `${card.from}'s card`}: {card.prompt}</Link>
+                </p>
+              ))}
               {state.sources && state.sources.length > 0 && (
                 <ul className="mt-2 border-l-2 border-line pl-3">
                   {state.sources.map((source) => (

@@ -284,6 +284,36 @@ try {
   await a.go(letterHref);
   check("the sender cannot open the recipient's copy", !(await a.has("lake was lovely", 3000)));
 
+  // ---- Understanding Cards
+  await a.go("/understanding");
+  check("the cards page starts empty", await a.has("No cards yet"));
+  await a.fill('textarea[name="answer"]', "Text me first. Please only call if it is urgent.");
+  await a.click("Save card");
+  check("a card saves, private by default", (await a.has("Card saved. It is private")) && (await a.has("Private")));
+  await s.go("/understanding");
+  check("another account cannot see a private card", !(await s.has("Text me first", 3000)));
+  await s.go("/understanding?tab=shared");
+  check("and nothing is shared with them yet", await s.has("Nobody has shared a card with you yet"));
+  await a.go("/understanding");
+  await a.click("Share");
+  await a.fill('input[name="username"]', sara.username);
+  await a.click("Share with them");
+  check("a card can be shared with one person", (await a.has("Shared. You can stop at any time")) && (await a.has(`@${sara.username}`)));
+  await s.go("/understanding?tab=shared");
+  check("that person sees it, named as the author's own words", (await s.has("Text me first")) && (await s.has(`@${amna.username}`)));
+  await a.go("/understanding");
+  await a.click("Stop sharing");
+  check("sharing can be stopped", await a.has("Sharing stopped"));
+  await s.go("/understanding?tab=shared");
+  check("and the person loses it at once", !(await s.has("Text me first", 3000)));
+  await a.go("/understanding");
+  await a.click("Share");
+  await a.setField('select[name="space"]', spaceId);
+  await a.click("Share with the space");
+  check("a card can be shared with a whole space", await a.has("Everyone in Staging check space"));
+  await s.go("/understanding?tab=shared");
+  check("a member of that space sees it", (await s.has("Text me first")) && (await s.has("Shared with Staging check space")));
+
 
   await a.go("/diary/new");
   await a.fill('input[name="title"]', "Burns Road");
@@ -366,6 +396,14 @@ try {
   const secret = await ask("What drink did Amna try at Burns Road?");
   // An error message is not a refusal, so a real reply is required here.
   check("Shared Companion cannot reveal the private diary", /^you asked/i.test(secret) && !/lassi/i.test(secret), secret.slice(0, 160));
+  const cardAnswer = await ask(`How does @${amna.username} like to be reached?`);
+  check("Shared Companion answers from a card shared with the space", /text/i.test(cardAnswer), cardAnswer.slice(0, 160));
+  check("and shows which card it used", await s.until(`!![...document.querySelectorAll('${box} a')].find(x => x.getAttribute("href")?.startsWith("/understanding"))`, 5000));
+  await a.go("/understanding");
+  await a.click("Stop sharing");
+  await a.has("Sharing stopped");
+  const afterRevoke = await ask(`How does @${amna.username} like to be reached?`);
+  check("after the card is no longer shared, the companion cannot use it", !/text me first|only call if it is urgent/i.test(afterRevoke) && !(await s.has("Understanding Card", 1500)), afterRevoke.slice(0, 160));
 
   // A normal account is not on the test list, so the server must refuse before sending anything.
   const zed = await account("Zed");
@@ -386,7 +424,7 @@ try {
     await z.has("AI is in test mode and only works with designated test accounts. Nothing was sent.", 30_000));
   check("and the refusal shows none of its diary", !(await z.has("private thought", 2000)));
 
-  const routes = ["/letters", "/letters/new", "/events", "/dashboard", "/diary", "/diary/new", entryPath, "/people", `/spaces/${spaceId}`, "/our-diary", `/our-diary/${spaceId}`, "/companion"];
+  const routes = ["/understanding", "/letters", "/letters/new", "/events", "/dashboard", "/diary", "/diary/new", entryPath, "/people", `/spaces/${spaceId}`, "/our-diary", `/our-diary/${spaceId}`, "/companion"];
   await a.size(390, 800, true);
   const wide = [];
   for (const route of routes) {

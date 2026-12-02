@@ -9,9 +9,14 @@ import type { ToolDeclaration } from "./model";
 
 export type ReminderItem = { title: string; when: string; repeat: string; status: string };
 export type EventItem = { title: string; next: string | null; time: string | null; category: string; repeat: string; location: string; date_basis: string };
+/** An Understanding Card the asker may read: their own, or one shared with them or their space. */
+export type CardItem = { id: string; from: string; kind: string; prompt: string; answer: string; sharing: string };
+export type CardSource = { id: string; from: string; prompt: string };
 export type Planner = {
   reminders(): Promise<ReminderItem[]>;
   events(today: string): Promise<EventItem[]>;
+  /** Present only for agents that may read Understanding Cards. */
+  cards?(): Promise<CardItem[]>;
 };
 
 const common = {
@@ -47,6 +52,12 @@ export function makeProposal(kind: "reminder" | "event", args: Record<string, un
     : { kind, ...(rest as Omit<EventProposal, "kind" | "sourceIds">), sourceIds };
 }
 
+export const CARD_RULES = `
+- list_understanding_cards shows what people chose to tell others about themselves. Each card is the owner's own words. It lists only cards you are allowed to use: someone's own, or ones they shared on purpose.
+- When you use a card, say whose it is and what it says, then mark anything that is your own idea as a suggestion. Add its id to source_ids.
+- Never diagnose, never guess someone's feelings, personality or intentions, and never treat a missing card as a fact. If nothing relevant is shared, say so.
+- Do not reveal anything beyond what the cards say.`;
+
 export const PLANNER_RULES = `
 - list_reminders and list_events show what is already saved. Use them for questions about what is coming up.
 - To suggest an event or a reminder, or when asked to set one, call propose_event or propose_reminder, then answer. It is only shown to the person, who saves it with a button. Never say it has been saved.
@@ -62,6 +73,10 @@ const base = {
   repeat: { type: "string", enum: [...REPEATS] },
   source_ids: { type: "array", items: { type: "string" }, description: "Ids of every entry or page it came from" },
 };
+
+export const CARD_TOOLS: ToolDeclaration[] = [
+  { name: "list_understanding_cards", description: "List the Understanding Cards you may use, with whose they are.", parametersJsonSchema: { type: "object", properties: {} } },
+];
 
 export const PLANNER_TOOLS: ToolDeclaration[] = [
   { name: "list_reminders", description: "List saved reminders.", parametersJsonSchema: { type: "object", properties: {} } },

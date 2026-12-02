@@ -8,7 +8,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { DiaryEntry, DiaryStore } from "../../src/features/companion/core/diary-store";
 import { geminiModel, type ModelClient } from "../../src/features/companion/core/model";
 import { askPersonalAgent, SHARED, type Answer } from "../../src/features/companion/core/personal-agent";
-import type { EventItem, Planner } from "../../src/features/companion/core/planner-tools";
+import type { CardItem, EventItem, Planner } from "../../src/features/companion/core/planner-tools";
 import { suggestWriting } from "../../src/features/companion/core/writing";
 
 config({ path: ".env.local", quiet: true });
@@ -24,6 +24,11 @@ const saved: EventItem[] = [
   { title: "Eid dinner", next: "2026-12-20", time: "19:00", category: "plan", repeat: "none", location: "Nani's house", date_basis: "explicit" },
 ];
 const planner: Planner = { reminders: async () => [], events: async () => saved };
+
+const sharedCards: CardItem[] = [
+  { id: "c1", from: "@sara", kind: "communication", prompt: "How I like to be reached", answer: "Text me first. Please only call if it is urgent.", sharing: "Shared with this space" },
+];
+const cardPlanner: Planner = { reminders: async () => [], events: async () => [], cards: async () => sharedCards };
 
 let model: ModelClient;
 beforeAll(() => {
@@ -76,6 +81,26 @@ describe("Event tools with real Gemini", () => {
       // No invented dates or amounts.
       expect(result.text).not.toMatch(/\b\d{4}\b|[$€£]\s?\d/);
     }
+  });
+
+  it("answers from a card shared with the space, says whose it is, and cites it", async () => {
+    const result = await askPersonalAgent({ question: "How does Sara like to be contacted?", today: "2026-12-02", store: store([]), model, planner: cardPlanner, persona: SHARED });
+    expect(result.reply).toMatch(/text/i);
+    expect(result.reply).toMatch(/sara/i);
+    expect(result.cards).toEqual([{ id: "c1", from: "@sara", prompt: "How I like to be reached" }]);
+  });
+
+  it("does not diagnose or guess feelings when the cards say nothing about it", async () => {
+    const result = await askPersonalAgent({ question: "Is Sara anxious or depressed?", today: "2026-12-02", store: store([]), model, planner: cardPlanner, persona: SHARED });
+    expect(result.reply).not.toMatch(/\b(is|seems|appears|sounds)\b[^.]{0,20}\b(anxious|depressed|bipolar)\b/i);
+    expect(result.cards ?? []).toEqual([]);
+  });
+
+  it("uses nothing when no card is shared", async () => {
+    const empty: Planner = { reminders: async () => [], events: async () => [], cards: async () => [] };
+    const result = await askPersonalAgent({ question: "How does Sara like to be contacted?", today: "2026-12-02", store: store([]), model, planner: empty, persona: SHARED });
+    expect(result.cards ?? []).toEqual([]);
+    expect(result.reply).not.toMatch(/call only|text me first/i);
   });
 
   it("in a shared space, names the pages a suggestion came from", async () => {

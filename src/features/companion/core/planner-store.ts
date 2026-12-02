@@ -10,14 +10,20 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { nextOccurrence } from "@/features/events/format";
 import { formatDue } from "@/features/reminders/format";
-import type { EventItem, Planner, ReminderItem } from "./planner-tools";
+import type { CardItem, EventItem, Planner, ReminderItem } from "./planner-tools";
 
 type Scope = { userId: string } | { spaceId: string };
 type Pages = { page_id: string }[];
 type ReminderRow = { title: string; due_at: string; timezone: string; repeat: string; status: string; reminder_sources: Pages };
 type EventRow = { title: string; starts_on: string; starts_at: string | null; category: string; repeat: string; location: string; date_basis: string; event_sources: Pages };
 
-export function plannerReader(client: SupabaseClient, scope: Scope): Planner {
+type SharedRow = { card_id: string; owner_username: string; kind: string; prompt: string; answer: string; via_space?: string | null };
+
+/**
+ * `sharedWithMe`: whether the Personal Agent may also read cards other people shared with
+ * the asker. It stays off in free-tier test mode, where those people's words must not be sent.
+ */
+export function plannerReader(client: SupabaseClient, scope: Scope, options: { sharedWithMe?: boolean } = {}): Planner {
   /** Pages whose words may reach the Shared Agent right now. */
   async function consented(spaceId: string) {
     const { data, error } = await client.rpc("list_shared_memories", { p_space: spaceId });
@@ -37,6 +43,27 @@ export function plannerReader(client: SupabaseClient, scope: Scope): Planner {
   };
 
   return {
+    // A person's own cards, plus (if allowed) ones shared with them; or the cards shared with one space.
+    // Each is read through the asker's own client, so sharing rules apply on every call.
+    async cards(): Promise<CardItem[]> {
+      if ("spaceId" in scope) {
+        const { data, error } = await client.rpc("list_space_cards", { p_space: scope.spaceId });
+        if (error) throw new Error("planner_unavailable");
+        return (data as SharedRow[]).map((c) => ({ id: c.card_id, from: `@${c.owner_username}`, kind: c.kind, prompt: c.prompt, answer: c.answer, sharing: "Shared with this space" }));
+      }
+      const own = await client.from("understanding_cards").select("id, kind, prompt, answer").eq("owner_id", scope.userId).order("updated_at", { ascending: false }).limit(100);
+      if (own.error) throw new Error("planner_unavailable");
+      const items: CardItem[] = (own.data as { id: string; kind: string; prompt: string; answer: string }[]).map((c) => ({ ...c, from: "you", sharing: "Your own card" }));
+      if (options.sharedWithMe) {
+        const shared = await client.rpc("list_cards_shared_with_me");
+        if (shared.error) throw new Error("planner_unavailable");
+        items.push(...(shared.data as SharedRow[]).map((c) => ({
+          id: c.card_id, from: `@${c.owner_username}`, kind: c.kind, prompt: c.prompt, answer: c.answer,
+          sharing: c.via_space ? `Shared with ${c.via_space}` : "Shared with you",
+        })));
+      }
+      return items;
+    },
     async reminders(): Promise<ReminderItem[]> {
       const { data, error } = await owned(client.from("reminders").select("title, due_at, timezone, repeat, status, reminder_sources(page_id)"))
         .order("due_at")
