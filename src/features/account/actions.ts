@@ -7,7 +7,8 @@ import { supabaseEnv } from "@/lib/env";
 import { attemptAllowed } from "./limits";
 import { deleteAccountSchema, type Preview } from "./schemas";
 
-export type DeleteState = { error?: string };
+/** What the person had chosen, handed back after a mistake so the form does not empty itself. */
+export type DeleteState = { error?: string; choice?: string; confirm?: string };
 
 /** What deleting this account would do, for the confirmation page. */
 export async function accountPreview(): Promise<Preview | null> {
@@ -24,17 +25,18 @@ export async function accountPreview(): Promise<Preview | null> {
  */
 export async function deleteAccount(_state: DeleteState, formData: FormData): Promise<DeleteState> {
   const { supabase, userId, email } = await requireUser();
+  const kept = { choice: String(formData.get("choice") ?? ""), confirm: String(formData.get("confirm") ?? "") };
   const parsed = deleteAccountSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Check the form." };
-  if (!attemptAllowed(`delete:${userId}`, 5, 3_600_000)) return { error: "Too many attempts. Please wait a while and try again." };
+  if (!parsed.success) return { ...kept, error: parsed.error.issues[0]?.message ?? "Check the form." };
+  if (!attemptAllowed(`delete:${userId}`, 5, 3_600_000)) return { ...kept, error: "Too many attempts. Please wait a while and try again." };
 
   const { url, publishableKey } = supabaseEnv();
   const checker = createPlainClient(url, publishableKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const proof = await checker.auth.signInWithPassword({ email, password: parsed.data.password });
-  if (proof.error || proof.data.user?.id !== userId) return { error: "That password is not right." };
+  if (proof.error || proof.data.user?.id !== userId) return { ...kept, error: "That password is not right." };
 
   const { data, error } = await supabase.rpc("delete_my_account", { p_choice: parsed.data.choice });
-  if (error || data !== "ok") return { error: "Your account could not be deleted, and nothing was changed. Please try again." };
+  if (error || data !== "ok") return { ...kept, error: "Your account could not be deleted, and nothing was changed. Please try again." };
 
   // The account and its sessions are gone; this clears the cookies on this device.
   await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);

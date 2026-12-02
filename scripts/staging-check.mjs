@@ -471,6 +471,100 @@ try {
   check("sign out returns to sign in", await a.at("/login"));
   await a.go("/diary");
   check("after sign out the diary is closed", (await a.path()) === "/login");
+  // ---- Account deletion, space deletion and recovery, with fresh accounts (nothing above is touched).
+  const lia = await account("Lia"), moe = await account("Moe"), gus = await account("Gus");
+  const inviteInto = async (owner, other, name) => {
+    const id = (await owner.client.rpc("create_space", { p_name: name })).data;
+    await owner.client.rpc("send_invitation", { p_space: id, p_username: other.username });
+    const invite = (await other.client.rpc("list_my_invitations")).data[0];
+    await other.client.rpc("respond_invitation", { p_invitation: invite.id, p_accept: true });
+    return id;
+  };
+  const liaSpace = await inviteInto(lia, moe, "Lia lifecycle space");
+  const gusSpace = await inviteInto(gus, moe, "Gus lifecycle space");
+  await gus.client.from("diary_entries").insert({ title: "Gus private", body_text: "to be deleted" });
+  const g = await openBrowser(browser, "Gus"), l = await openBrowser(browser, "Lia"), m = await openBrowser(browser, "Moe");
+  await signIn(g, gus); await signIn(l, lia); await signIn(m, moe);
+
+  // Account deletion
+  await g.go("/account");
+  check("the account page offers password change and deletion", (await g.has("Change password")) && (await g.has("Review and delete")));
+  await g.go("/account/delete");
+  check("the deletion screen says what will be deleted, with counts", (await g.has("1 private diary entry")) && (await g.has("Gus lifecycle space")));
+  check("no shared-space choice is preselected", await g.evaluate(`!document.querySelector('input[name="choice"]:checked')`));
+  await g.evaluate(`document.querySelector('input[name="choice"][value="keep"]').click()`);
+  await g.fill('input[name="password"]', "not-my-password-1A!");
+  await g.fill('input[name="confirm"]', "DELETE");
+  await g.click("Delete my account permanently");
+  check("a wrong password is refused and nothing is deleted", (await g.until(`(document.querySelector('[role="alert"]')?.innerText ?? "").length > 0`)) && !(await admin.auth.admin.getUserById(gus.id)).error);
+  await g.fill('input[name="password"]', gus.password);
+  await g.click("Delete my account permanently");
+  check("deleting with the right password lands on the goodbye page", await g.at("/goodbye", 40_000));
+  check("the login is really gone", !!(await admin.auth.admin.getUserById(gus.id)).error);
+  const again = await createClient(url, key, options).auth.signInWithPassword({ email: gus.email, password: gus.password });
+  check("signing in again is refused", !!again.error);
+  await g.go("/dashboard");
+  check("the old browser session is closed", (await g.path()) === "/login");
+  check("their private diary entries are gone", ((await admin.from("diary_entries").select("id").eq("owner_id", gus.id)).data ?? []).length === 0);
+  const hash = (await import("node:crypto")).createHash("sha256").update(gus.id).digest("hex");
+  check("an audit row was written without a name", ((await admin.from("deletion_audit").select("id").eq("subject", hash)).data ?? []).length === 1);
+  people.splice(people.indexOf(gus), 1);
+
+  // The space their creator left becomes read-only, and a member takes it over.
+  await m.go(`/spaces/${gusSpace}`);
+  check("members of a space whose creator left are told it has no owner", await m.has("has no owner"));
+  await m.click("Take over this space");
+  check("a member can take it over", await m.until(`!document.body.innerText.includes("has no owner")`, 30_000));
+  check("and is now its owner", (await admin.from("shared_spaces").select("owner_id, status").eq("id", gusSpace).single()).data?.owner_id === moe.id);
+  await admin.from("shared_spaces").delete().eq("id", gusSpace);
+
+  // Space deletion
+  await l.go(`/spaces/${liaSpace}`);
+  await l.click("Ask to delete");
+  await l.click("Yes, ask to delete this space");
+  check("the owner can ask to delete the space", await l.has("asked to delete this space") || await l.has("Cancel deletion"));
+  check("it is read-only now, not deleted", (await admin.from("shared_spaces").select("status").eq("id", liaSpace).single()).data?.status === "closing");
+  await m.go(`/spaces/${liaSpace}`);
+  check("another member is told, and has no delete controls", (await m.has("asked to delete this space")) && !(await m.has("Delete this space permanently", 1000)));
+  check("before a week, deleting for good is not offered", !(await l.has("Delete for good", 1000)));
+  await l.click("Cancel deletion");
+  check("the owner can cancel", await l.until(`document.body.innerText.includes("Ask to delete")`, 30_000));
+  check("and the space is open again", (await admin.from("shared_spaces").select("status").eq("id", liaSpace).single()).data?.status === "active");
+  await l.click("Ask to delete");
+  await l.click("Yes, ask to delete this space");
+  await l.until(`document.body.innerText.includes("Cancel deletion")`, 30_000);
+  await admin.from("shared_spaces").update({ deletion_requested_at: new Date(Date.now() - 8 * 86_400_000).toISOString() }).eq("id", liaSpace);
+  await l.go(`/spaces/${liaSpace}`);
+  await l.click("Delete for good");
+  await l.fill('input[name="name"]', "wrong name");
+  await l.click("Delete this space permanently");
+  await l.until(`(document.querySelector('[role="status"], [role="alert"]')?.innerText ?? "").length > 0`);
+  check("a wrong space name deletes nothing", ((await admin.from("shared_spaces").select("id").eq("id", liaSpace)).data ?? []).length === 1);
+  await l.go(`/spaces/${liaSpace}`);
+  await l.click("Delete for good");
+  await l.fill('input[name="name"]', "Lia lifecycle space");
+  await l.click("Delete this space permanently");
+  check("with the exact name, after a week, the space is deleted", await l.at("/people", 40_000));
+  check("it is gone from the database", ((await admin.from("shared_spaces").select("id").eq("id", liaSpace)).data ?? []).length === 0);
+  check("the other member's account is untouched", !(await admin.auth.admin.getUserById(moe.id)).error);
+
+  // Password recovery, without email: a real recovery link made by the admin API.
+  const link = await admin.auth.admin.generateLink({ type: "recovery", email: lia.email });
+  const r = await openBrowser(browser, "Lia-recovery");
+  await r.go(`/auth/confirm?token_hash=${link.data.properties.hashed_token}&type=recovery`);
+  check("a recovery link opens the new-password page", await r.at("/account/update-password", 30_000));
+  const newPassword = `${randomUUID()}Bb2!`;
+  await r.fill('input[name="password"]', newPassword);
+  await r.fill('input[name="confirmPassword"]', newPassword);
+  await r.click("Save password");
+  check("saving the new password signs the person in", await r.at("/dashboard", 30_000));
+  const withNew = await createClient(url, key, options).auth.signInWithPassword({ email: lia.email, password: newPassword });
+  const withOld = await createClient(url, key, options).auth.signInWithPassword({ email: lia.email, password: lia.password });
+  check("the new password works and the old one does not", !withNew.error && !!withOld.error);
+  await r.go(`/auth/confirm?token_hash=${link.data.properties.hashed_token}&type=recovery`);
+  check("a used recovery link is refused", await r.at("/auth/error", 30_000));
+  await r.go("/auth/confirm?token_hash=garbage&type=recovery");
+  check("a made-up recovery link is refused", await r.at("/auth/error", 30_000));
 } catch (error) {
   check(`script error: ${error.message}`, false);
 } finally {
