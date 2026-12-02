@@ -96,6 +96,13 @@ async function openBrowser(browser, who) {
       if (found) await send("Input.insertText", { text });
       return found;
     },
+    // Sets a field the way a person would, for inputs that typing cannot fill (date, select).
+    setField: (selector, value) => evaluate(`(() => {
+      const el = document.querySelector(${q(selector)}); if (!el) return false;
+      const proto = el instanceof HTMLSelectElement ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
+      Object.getOwnPropertyDescriptor(proto, "value").set.call(el, ${q(value)});
+      el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true }));
+      return true; })()`),
     async shot(name) {
       writeFileSync(join(tmpdir(), `staging-${name}.png`), Buffer.from((await send("Page.captureScreenshot", { format: "png" })).data, "base64"));
     },
@@ -177,6 +184,50 @@ try {
   check("accepting adds the space", await s.until(`!!document.querySelector('a[href="/spaces/${spaceId}"]')`));
   await s.go(`/spaces/${spaceId}`);
   check("both people are listed as members", (await s.has(`@${amna.username}`)) && (await s.has(`@${sara.username}`)));
+
+  // ---- Upcoming Events and reminders
+  const inDays = (n) => new Date(Date.now() + n * 86_400_000 + 5 * 3_600_000).toISOString().slice(0, 10);
+  const birthday = inDays(3);
+  await a.go("/events");
+  check("the events page starts empty", await a.has("Nothing coming up"));
+  await a.fill('input[name="title"]', "Hira's birthday");
+  await a.setField('select[name="category"]', "birthday");
+  await a.setField('input[name="date"]', birthday);
+  await a.setField('select[name="repeat"]', "yearly");
+  await a.setField('select[name="remind"]', "day_before");
+  await a.click("Add event");
+  check("an event can be added, with a reminder on request", await a.has("A reminder was added too"));
+  await a.go("/events");
+  check("it is listed with its kind and who it is for", (await a.has("Hira's birthday")) && (await a.has("Birthday")) && (await a.has("Only you")));
+  await a.go("/dashboard");
+  check("the home page shows it under Upcoming events", (await a.has("Upcoming events")) && (await a.has("Hira's birthday")));
+  await a.go("/reminders");
+  check("the event's reminder is in Reminders", await a.has("Hira's birthday (tomorrow)"));
+  await a.go(`/events?view=month&month=${birthday.slice(0, 7)}`);
+  check("the calendar shows it on its day", await a.has("Hira's birthday"));
+  await a.go("/events?category=exam");
+  check("filtering by kind hides other kinds", !(await a.has("Hira's birthday", 3000)));
+
+  await a.go("/events");
+  await a.fill('input[name="title"]', "Our trip");
+  await a.setField('input[name="date"]', inDays(5));
+  await a.setField('select[name="space"]', spaceId);
+  await a.click("Add event");
+  check("a shared event can be added", await a.has("Event saved"));
+  await s.go("/events");
+  check("the other member sees it, named and attributed", (await s.has("Our trip")) && (await s.has(`@${amna.username}`)) && (await s.has("Staging check space")));
+  check("the other member does not see personal events", !(await s.has("Hira's birthday", 2500)));
+  await a.go("/events");
+  await a.click("Delete");
+  await a.until(`!!document.querySelector('details[open] form button, details form button')`, 3000);
+  const gone = await a.evaluate(`(() => { const row = [...document.querySelectorAll("li")].find(li => li.innerText.includes("Hira's birthday")); const b = row && [...row.querySelectorAll("button")].find(x => x.innerText.trim() === "Yes, delete it"); b?.click(); return !!b; })()`);
+  check("deleting an event asks first, and warns about its reminder", gone);
+  await a.at("/events", 15_000);
+  await wait(1500);
+  await a.go("/reminders");
+  check("deleting the event deleted its reminder", !(await a.has("Hira's birthday (tomorrow)", 3000)));
+  await a.go("/dashboard");
+  check("and it left the home page", !(await a.has("Hira's birthday", 3000)));
 
   await a.go("/diary/new");
   await a.fill('input[name="title"]', "Burns Road");

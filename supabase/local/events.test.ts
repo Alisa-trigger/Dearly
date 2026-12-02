@@ -1,6 +1,6 @@
 /**
  * Upcoming Events, event reminders and multiple sources on local Postgres
- * (migration 20261202010000). Fictional accounts only.
+ * Fictional accounts only.
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { AMNA, bookWorld, SARA, ZAIN, type BookWorld } from "./book-world";

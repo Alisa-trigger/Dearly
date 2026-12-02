@@ -86,7 +86,7 @@ describe.skipIf(!applied)("Reminders (live)", () => {
     const page = (await amna.client.rpc("open_page", { p_spread: spread })).data;
     await amna.client.rpc("save_page", { p_page: page, p_update: "eA==", p_body: "Picnic on Friday", p_base_version: 0 });
     await amna.client.rpc("add_to_memories", { p_page: page });
-    expect((await save(sara, "Picnic", { p_space: space, p_source_page: page })).status).toBe("ok");
+    expect((await save(sara, "Picnic", { p_space: space, p_source_pages: [page] })).status).toBe("ok");
     await amna.client.rpc("remove_from_memories", { p_page: page });
     expect((await sara.client.rpc("list_shared_memories", { p_space: space })).data).toEqual([]);
     expect(await titles(sara)).toContain("Picnic");

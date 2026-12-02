@@ -1,4 +1,4 @@
-/** Reminders and their source entry or page: deleted with it unless detached (migration 20261202000000). */
+/** Reminders and their source entry or page: deleted with it unless detached. */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { AMNA, bookWorld, SARA, ZAIN, type BookWorld } from "./book-world";
 import { reminderHelpers } from "./reminder-helpers";
