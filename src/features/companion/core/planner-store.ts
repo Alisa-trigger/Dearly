@@ -91,3 +91,15 @@ export function plannerReader(client: SupabaseClient, scope: Scope, options: { s
     },
   };
 }
+
+/**
+ * What the Shared Agent may read for one space. With Vertex AI it reads reminders, events and
+ * cards. In free-tier test mode it reads cards only: reminder and event text could have been
+ * written by a former member who is not on the test list, while a card is returned only while
+ * its owner is a current member, and test mode already requires every member to be listed.
+ */
+export function spacePlanner(client: SupabaseClient, spaceId: string, provider: "vertex" | "developer"): Planner {
+  const reader = plannerReader(client, { spaceId });
+  if (provider === "vertex") return reader;
+  return { reminders: async () => [], events: async () => [], cards: reader.cards };
+}

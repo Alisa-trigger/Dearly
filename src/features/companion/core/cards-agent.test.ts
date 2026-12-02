@@ -5,7 +5,7 @@ import { suggestPrompts } from "./card-prompts";
 import type { DiaryStore } from "./diary-store";
 import type { Content, ModelClient } from "./model";
 import { askPersonalAgent, NOT_FOUND, SHARED } from "./personal-agent";
-import { plannerReader } from "./planner-store";
+import { plannerReader, spacePlanner } from "./planner-store";
 import type { CardItem, Planner } from "./planner-tools";
 
 const store: DiaryStore = { list: async () => [], get: async () => null };
@@ -112,5 +112,27 @@ describe("suggested questions", () => {
 
   it.each([{}, { questions: [] }, { questions: ["no"] }, "text"])("refuses a malformed reply %#", async (reply) => {
     await expect(suggestPrompts("other", model(reply).model)).rejects.toThrow("ai_bad_response");
+  });
+});
+
+describe("the Shared Agent in free-tier test mode", () => {
+  const space = [{ card_id: "sp1", owner_username: "amna", kind: "communication", prompt: "How", answer: "Text." }];
+
+  it("is given the space's cards, but no reminder or event text", async () => {
+    const db = client({ space });
+    const planner = spacePlanner(db.stub, "space", "developer");
+    expect((await planner.cards!()).map((c) => c.id)).toEqual(["sp1"]);
+    expect(await planner.reminders()).toEqual([]);
+    expect(await planner.events("2026-12-02")).toEqual([]);
+    // Nothing about reminders or events was even requested.
+    expect(db.asked).toEqual(["rpc:list_space_cards"]);
+  });
+
+  it("is given everything with Vertex AI", async () => {
+    const db = client({ space });
+    const planner = spacePlanner(db.stub, "space", "vertex");
+    await planner.reminders();
+    expect(db.asked).toContain("table:reminders");
+    expect(planner.cards).toBeDefined();
   });
 });

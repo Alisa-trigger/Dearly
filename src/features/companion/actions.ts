@@ -11,7 +11,7 @@ import { geminiModel } from "./core/model";
 import { askPersonalAgent, SHARED, type Source, type Turn } from "./core/personal-agent";
 import { suggestPrompts } from "./core/card-prompts";
 import { aiProvider, redact } from "./core/provider";
-import { plannerReader } from "./core/planner-store";
+import { plannerReader, spacePlanner } from "./core/planner-store";
 import type { CardSource, Proposal } from "./core/planner-tools";
 import { sharedMemoryStore } from "./core/shared-store";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -146,8 +146,8 @@ export async function askShared(_state: SharedState, formData: FormData): Promis
         store,
         model: geminiModel(await whoseWords(supabase, userId, space.data)),
         persona: SHARED,
-        // In test mode, reminder and event text is withheld: a former member could have written it.
-        planner: aiProvider() === "vertex" ? plannerReader(supabase, { spaceId: space.data }) : undefined,
+        // In test mode only cards are given; see spacePlanner.
+        planner: spacePlanner(supabase, space.data, aiProvider()),
       }),
     );
     return {
