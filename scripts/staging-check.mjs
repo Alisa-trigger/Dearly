@@ -284,12 +284,6 @@ try {
   await a.go(letterHref);
   check("the sender cannot open the recipient's copy", !(await a.has("lake was lovely", 3000)));
 
-  // Letter drafting help, with the real model for the listed test accounts.
-  await a.go("/letters/new");
-  await a.fill('textarea[name="body"]', "tell Sara the lake was lovely and we fed the ducks");
-  await a.click("Draft from my notes");
-  await a.until(`/Suggestion from your companion/i.test(document.body.innerText) || [...document.querySelectorAll('section[aria-label="Writing help"] [role="alert"]')].some(e => e.innerText)`, 150_000);
-  check("letter drafting help gives a suggestion that is not applied until accepted", (await a.has("Use this draft", 2000)) && (await a.evaluate(`document.querySelector('textarea[name="body"]').value`)) === "tell Sara the lake was lovely and we fed the ducks");
 
   await a.go("/diary/new");
   await a.fill('input[name="title"]', "Burns Road");
@@ -321,6 +315,13 @@ try {
   const answered = await a.has("From your diary", 1000);
   check("Personal Companion answers from the diary with a source", answered && (await a.has("lassi", 5000)),
     await a.evaluate(`document.querySelector('form [role="alert"]')?.innerText ?? ""`));
+
+  // Letter drafting help (the companion is on now), with the real model for the listed test accounts.
+  await a.go("/letters/new");
+  await a.fill('textarea[name="body"]', "tell Sara the lake was lovely and we fed the ducks");
+  await a.click("Draft from my notes");
+  await a.until(`/Suggestion from your companion/i.test(document.body.innerText) || [...document.querySelectorAll('section[aria-label="Writing help"] [role="alert"]')].some(e => e.innerText)`, 150_000);
+  check("letter drafting help gives a suggestion that is not applied until accepted", (await a.has("Use this draft", 2000)) && (await a.evaluate(`document.querySelector('textarea[name="body"]').value`)) === "tell Sara the lake was lovely and we fed the ducks");
 
   // Passes on a suggestion, or on an honest message while the AI service is unavailable.
   const writingHelp = async (page) => {
