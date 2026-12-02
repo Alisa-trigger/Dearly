@@ -83,3 +83,40 @@ export async function leaveSpace(formData: FormData): Promise<void> {
   const { data, error } = await supabase.rpc("leave_space", { p_space: space.data });
   done("/people", error ? "error" : data, "left");
 }
+
+/** Asks to delete a space. It becomes read-only now; nothing is deleted for a week. */
+export async function requestSpaceDeletion(formData: FormData): Promise<void> {
+  const { supabase } = await requireUser();
+  const space = uuid.safeParse(formData.get("spaceId"));
+  if (!space.success) done("/people", "error", "");
+  const { data, error } = await supabase.rpc("request_space_deletion", { p_space: space.data });
+  done(`/spaces/${space.data}`, error || !data ? "not_allowed" : "ok", "deletion_requested");
+}
+
+export async function cancelSpaceDeletion(formData: FormData): Promise<void> {
+  const { supabase } = await requireUser();
+  const space = uuid.safeParse(formData.get("spaceId"));
+  if (!space.success) done("/people", "error", "");
+  const { data, error } = await supabase.rpc("cancel_space_deletion", { p_space: space.data });
+  done(`/spaces/${space.data}`, error ? "error" : data, "deletion_cancelled");
+}
+
+/** Deletes the space for good: only the owner, only a week after asking, only with its exact name. */
+export async function finishSpaceDeletion(formData: FormData): Promise<void> {
+  const { supabase } = await requireUser();
+  const space = uuid.safeParse(formData.get("spaceId"));
+  const name = typeof formData.get("name") === "string" ? (formData.get("name") as string) : "";
+  if (!space.success) done("/people", "error", "");
+  const { data, error } = await supabase.rpc("finish_space_deletion", { p_space: space.data, p_name: name });
+  const status: string = error ? "error" : data;
+  done(status === "ok" ? "/people" : `/spaces/${space.data}`, status, "space_deleted");
+}
+
+/** A member takes over a space with no owner. The first to ask wins. */
+export async function claimSpace(formData: FormData): Promise<void> {
+  const { supabase } = await requireUser();
+  const space = uuid.safeParse(formData.get("spaceId"));
+  if (!space.success) done("/people", "error", "");
+  const { data, error } = await supabase.rpc("claim_closed_space", { p_space: space.data });
+  done(`/spaces/${space.data}`, error ? "error" : data, "claimed");
+}

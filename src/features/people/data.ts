@@ -20,13 +20,25 @@ export const getMyProfile = cache(async (): Promise<MyProfile> => {
   return { displayName: basic.data?.display_name ?? "", username: null, usernamesReady: false };
 });
 
-export type Space = { id: string; name: string; owner_id: string | null };
+export type Space = { id: string; name: string; owner_id: string | null; deletion_requested_at?: string | null };
+
+/** Reads the deletion date too; before the lifecycle migration that column does not exist. */
+async function selectSpaces(supabase: Awaited<ReturnType<typeof requireUser>>["supabase"], id?: string) {
+  const build = (columns: string) => {
+    const query = supabase.from("shared_spaces").select(columns);
+    return id ? query.eq("id", id) : query.order("created_at");
+  };
+  const full = await build("id, name, owner_id, deletion_requested_at");
+  if (!full.error) return full;
+  if (full.error.code !== "42703") return full;
+  return build("id, name, owner_id");
+}
 
 export async function listSpaces() {
   const { supabase, userId } = await requireUser();
-  const { data, error } = await supabase.from("shared_spaces").select("id, name, owner_id").order("created_at");
+  const { data, error } = await selectSpaces(supabase);
   if (error) throw new Error("Could not load your spaces.");
-  return (data as Space[]).map((space) => ({ ...space, mine: space.owner_id === userId }));
+  return (data as unknown as Space[]).map((space) => ({ ...space, mine: space.owner_id === userId }));
 }
 
 export type Invitation = {
@@ -54,12 +66,13 @@ export type Member = { username: string; display_name: string; role: "owner" | "
 /** Returns null for spaces that do not exist or that the caller does not belong to. */
 export async function getSpace(id: string) {
   const { supabase, userId } = await requireUser();
-  const space = await supabase.from("shared_spaces").select("id, name, owner_id").eq("id", id).maybeSingle();
+  const space = await selectSpaces(supabase, id);
   if (space.error) throw new Error("Could not load this space.");
-  if (!space.data) return null;
+  const row = (space.data as unknown as Space[])[0];
+  if (!row) return null;
   const members = await supabase.rpc("list_space_members", { p_space: id });
   if (members.error) throw new Error("Could not load the members.");
-  return { ...(space.data as Space), mine: space.data.owner_id === userId, members: members.data as Member[] };
+  return { ...row, mine: row.owner_id === userId, ownerless: row.owner_id === null, deletableNow: Boolean(row.deletion_requested_at && Date.parse(row.deletion_requested_at) + 7 * 86_400_000 <= Date.now()), members: members.data as Member[] };
 }
 
 export type Lookup =

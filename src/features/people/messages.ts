@@ -12,6 +12,10 @@ const MESSAGES: Record<string, string> = {
   not_pending: "That invitation was already answered or withdrawn.",
   expired: "That invitation has expired.",
   invalid_response: "Choose Accept or Decline.",
+  too_early: "A space can be deleted a week after you asked to.",
+  wrong_name: "That is not the space's exact name.",
+  not_requested: "Ask to delete this space first.",
+  not_available: "That space cannot be taken over.",
 };
 
 export const OK_MESSAGES: Record<string, string> = {
@@ -22,6 +26,10 @@ export const OK_MESSAGES: Record<string, string> = {
   removed: "Member removed.",
   left: "You left the space.",
   created: "Space created.",
+  deletion_requested: "Deletion requested. The space is read-only now and every member can see why. You can cancel at any time.",
+  deletion_cancelled: "Deletion cancelled. The space is open again.",
+  space_deleted: "The space was deleted.",
+  claimed: "You now own this space, and it is open again.",
 };
 
 export const peopleMessage = (code: string) => MESSAGES[code] ?? "Something went wrong. Please try again.";

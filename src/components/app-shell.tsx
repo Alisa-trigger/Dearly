@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Brand } from "@/components/brand";
 import { NavLinks } from "@/components/nav-links";
@@ -15,9 +16,12 @@ export async function AppShell({ children }: Readonly<{ children: React.ReactNod
         <nav className="mx-auto flex max-w-[1040px] flex-wrap items-center justify-between gap-3 px-4 py-3">
           <Brand />
           {/* On a phone, sign out sits beside the name and the areas get their own line. */}
-          <form action={signOut} className="ml-auto text-sm sm:order-3 sm:ml-0">
-            <button className="btn-outline !px-3 !py-1">Sign out</button>
-          </form>
+          <div className="ml-auto flex items-center gap-2 text-sm sm:order-3 sm:ml-0">
+            <Link href="/account" className="btn-outline !px-3 !py-1">Account</Link>
+            <form action={signOut}>
+              <button className="btn-outline !px-3 !py-1">Sign out</button>
+            </form>
+          </div>
           <div className="w-full text-sm sm:order-2 sm:ml-auto sm:w-auto">
             <NavLinks />
           </div>
