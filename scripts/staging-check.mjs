@@ -413,7 +413,7 @@ try {
   await s.click("Ask");
   await s.until(`document.body.innerText.includes("Your companion") || (document.querySelector('form [role="alert"]')?.innerText ?? "") !== ""`, 150_000);
   await wait(1500);
-  check("another person's personal companion does not reach the card", !(await s.has("after 6pm", 2000)) && !(await s.has("Understanding Card", 1500)));
+  check("another person's personal companion does not reach the card", !(await s.has("after 6pm", 2000)) && !(await s.evaluate(`!!document.querySelector('main a[href^="/understanding"]')`)));
 
   // Stop sharing: the shared companion must stop using the card at once.
   await a.go("/understanding");

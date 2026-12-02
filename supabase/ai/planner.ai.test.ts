@@ -35,7 +35,7 @@ beforeAll(() => {
   model = geminiModel(["synthetic"]); // invented data only
 });
 // Stay under the free tier's requests-per-minute limit.
-beforeEach(() => new Promise((resolve) => setTimeout(resolve, 6000)));
+beforeEach(() => new Promise((resolve) => setTimeout(resolve, 12000)));
 
 const ask = (question: string, list = entries, persona?: typeof SHARED): Promise<Answer> =>
   askPersonalAgent({ question, today: "2026-12-02", store: store(list), model, planner, persona });
