@@ -1,11 +1,11 @@
 import { z } from "zod";
 import { REPEATS } from "@/features/reminders/schemas";
 
-export const CATEGORIES = ["birthday", "anniversary", "exam", "deadline", "appointment", "plan", "other"] as const;
+export const CATEGORIES = ["birthday", "anniversary", "exam", "deadline", "appointment", "plan", "milestone", "other"] as const;
 export type Category = (typeof CATEGORIES)[number];
 export const CATEGORY_LABELS: Record<Category, string> = {
   birthday: "Birthday", anniversary: "Anniversary", exam: "Exam", deadline: "Deadline",
-  appointment: "Appointment", plan: "Plan", other: "Other",
+  appointment: "Appointment", plan: "Plan", milestone: "Milestone", other: "Other",
 };
 
 /** When a reminder for an event may be added at the same moment. Never added unless chosen. */

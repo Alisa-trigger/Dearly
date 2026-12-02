@@ -133,10 +133,13 @@ async function signIn(page, person) {
 
 try {
   const settings = await (await fetch(`${url}/auth/v1/settings`, { headers: { apikey: key } })).json();
-  check("registration is closed at Supabase", settings.disable_signup === true);
+  // Registration may be closed or open (the owner's choice). Either way it must never need an email.
+  const open = settings.disable_signup === false;
+  console.log(`      registration is ${open ? "OPEN" : "closed"} at Supabase`);
   const stranger = await createClient(url, key, options).auth.signUp({ email: `e2e-test-${randomUUID()}@example.com`, password: `${randomUUID()}Aa1!` });
   if (stranger.data.user) people.push({ id: stranger.data.user.id });
-  check("a direct sign-up request is refused", !!stranger.error && !stranger.data.user);
+  if (open) check("open registration needs no confirmation email: a session comes back at once", !!stranger.data.session);
+  else check("a direct sign-up request is refused", !!stranger.error && !stranger.data.user);
 
   await clearLeftovers();
   const amna = await account("Amna");
@@ -150,12 +153,22 @@ try {
   const s = await openBrowser(browser, "Sara");
 
   await a.go("/register");
+  const newcomerEmail = `e2e-test-${randomUUID()}@example.com`;
   await a.fill('input[name="username"]', "someone_new");
   await a.fill('input[name="displayName"]', "Someone");
-  await a.fill('input[name="email"]', `e2e-test-${randomUUID()}@example.com`);
+  await a.fill('input[name="email"]', newcomerEmail);
   await a.fill('input[name="password"]', "a-long-password-1A!");
   await a.click("Create account");
-  check("the sign-up page refuses new accounts", await a.has("Sign-up is not available"));
+  if (open) {
+    check("the sign-up page creates an account and goes straight to the dashboard", await a.at("/dashboard", 30_000));
+    const made = (await admin.auth.admin.listUsers({ perPage: 200 })).data.users.find((u) => u.email === newcomerEmail);
+    if (made) people.push({ id: made.id });
+    await a.go("/account/delete");
+    await a.click("Sign out").catch(() => {});
+    await a.go("/login");
+  } else {
+    check("the sign-up page refuses new accounts", await a.has("Sign-up is not available"));
+  }
 
   await a.go("/dashboard");
   check("a signed-out visitor is sent to sign in", (await a.path()) === "/login");
