@@ -1,5 +1,5 @@
 /**
- * Understanding Cards on local Postgres (migration 20261203010000). Fictional accounts:
+ * Understanding Cards on local Postgres. Fictional accounts:
  * Amna and Sara share a space, Zain is a stranger.
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";

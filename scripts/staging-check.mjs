@@ -313,6 +313,14 @@ try {
   check("a card can be shared with a whole space", await a.has("Everyone in Staging check space"));
   await s.go("/understanding?tab=shared");
   check("a member of that space sees it", (await s.has("Text me first")) && (await s.has("Shared with Staging check space")));
+  await a.go("/understanding");
+  await a.click("Edit");
+  check("editing a shared card warns who will see the change", await a.has("They see your changes as soon as you save"));
+  await a.fill('textarea[name="answer"]', "Text me first, and after 6pm is best.");
+  await a.click("Save changes");
+  check("an edited card saves", await a.has("Card saved"));
+  await s.go("/understanding?tab=shared");
+  check("the recipient sees the edit, and not the old words", (await s.has("after 6pm")) && !(await s.has("Please only call if it is urgent", 1500)));
 
 
   await a.go("/diary/new");
@@ -397,13 +405,32 @@ try {
   // An error message is not a refusal, so a real reply is required here.
   check("Shared Companion cannot reveal the private diary", /^you asked/i.test(secret) && !/lassi/i.test(secret), secret.slice(0, 160));
   const cardAnswer = await ask(`How does @${amna.username} like to be reached?`);
-  check("Shared Companion answers from a card shared with the space", /text/i.test(cardAnswer), cardAnswer.slice(0, 160));
+  check("Shared Companion answers from a card shared with the space", /text|6pm/i.test(cardAnswer), cardAnswer.slice(0, 160));
   check("and shows which card it used", await s.until(`!![...document.querySelectorAll('${box} a')].find(x => x.getAttribute("href")?.startsWith("/understanding"))`, 5000));
+  // Sara's personal companion must not reach Amna's card (in test mode it never reads cards shared with her).
+  await s.go("/companion");
+  await s.fill('textarea[name="question"]', `What do you know about how @${amna.username} likes to be reached?`);
+  await s.click("Ask");
+  await s.until(`document.body.innerText.includes("Your companion") || (document.querySelector('form [role="alert"]')?.innerText ?? "") !== ""`, 150_000);
+  await wait(1500);
+  check("another person's personal companion does not reach the card", !(await s.has("after 6pm", 2000)) && !(await s.has("Understanding Card", 1500)));
+
+  // Stop sharing: the shared companion must stop using the card at once.
   await a.go("/understanding");
   await a.click("Stop sharing");
-  await a.has("Sharing stopped");
+  check("sharing is stopped", await a.has("Sharing stopped"));
+  await s.go(`/our-diary/${spaceId}`);
   const afterRevoke = await ask(`How does @${amna.username} like to be reached?`);
-  check("after the card is no longer shared, the companion cannot use it", !/text me first|only call if it is urgent/i.test(afterRevoke) && !(await s.has("Understanding Card", 1500)), afterRevoke.slice(0, 160));
+  check("after the card is no longer shared, the companion cannot use it",
+    !/6pm|text me first/i.test(afterRevoke) && !(await s.until(`!![...document.querySelectorAll('${box} a')].find(x => x.getAttribute("href")?.startsWith("/understanding"))`, 2000)), afterRevoke.slice(0, 160));
+
+  // Delete the card.
+  await a.go("/understanding");
+  await a.click("Delete");
+  await a.evaluate(`(() => { const b = [...document.querySelectorAll("button")].find(x => x.innerText.trim() === "Yes, delete it"); b?.click(); return !!b; })()`);
+  check("a card can be deleted", await a.has("Card deleted"));
+  await a.go("/understanding");
+  check("and it is gone from the list", await a.has("No cards yet"));
 
   // A normal account is not on the test list, so the server must refuse before sending anything.
   const zed = await account("Zed");
@@ -423,6 +450,8 @@ try {
   check("an account not on the test list is refused, and told nothing was sent",
     await z.has("AI is in test mode and only works with designated test accounts. Nothing was sent.", 30_000));
   check("and the refusal shows none of its diary", !(await z.has("private thought", 2000)));
+  await z.go("/understanding?tab=shared");
+  check("an account outside the space sees no cards", await z.has("Nobody has shared a card with you yet"));
 
   const routes = ["/understanding", "/letters", "/letters/new", "/events", "/dashboard", "/diary", "/diary/new", entryPath, "/people", `/spaces/${spaceId}`, "/our-diary", `/our-diary/${spaceId}`, "/companion"];
   await a.size(390, 800, true);
