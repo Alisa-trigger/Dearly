@@ -210,3 +210,12 @@
 .lane-entry .lane-paper:hover { background: var(--color-blush); }
 .lane-event .lane-paper { box-shadow: none; }
 .lane-milestone .lane-paper { background: var(--color-blush); box-shadow: 5px 5px 0 var(--color-plum); }
+
+/* Keepsake photos on a diary entry: prints with a white border, slightly turned, as if laid on the page. */
+.photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 1.25rem; }
+.polaroid { border: 2px solid var(--color-edge); background: #fff; padding: 0.5rem 0.5rem 0.75rem; box-shadow: 3px 3px 0 var(--color-edge); }
+.polaroid img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--color-blush); }
+.polaroid:nth-child(3n + 1) { transform: rotate(-1.2deg); }
+.polaroid:nth-child(3n + 2) { transform: rotate(0.8deg); }
+.polaroid:nth-child(3n) { transform: rotate(-0.4deg); }
+@media (prefers-reduced-motion: reduce) { .polaroid { transform: none; } }

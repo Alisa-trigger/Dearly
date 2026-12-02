@@ -5,7 +5,7 @@
 import { randomUUID } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { config } from "dotenv";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import appliedMigrations from "../applied-migrations.json";
 
 config({ path: ".env.local", quiet: true });
