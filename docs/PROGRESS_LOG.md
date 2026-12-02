@@ -323,3 +323,8 @@ Run locally: `pnpm install`, then `pnpm dev`; `pnpm check` before committing.
 - Staging now answers AI for `synthetic_amna` and `synthetic_sara` only; an unlisted account is refused with nothing sent. Full staging journey: 50 of 50 passed with live AI and zero browser errors.
 - Letters: migration `20261203000000_letters.sql` (NOT applied), pages for received, sent and drafts, envelope and unfolding paper (reduced-motion safe), preview and confirmed send, letter drafting help. Local: 18 database tests, simultaneous-send test, 103 unit tests.
 - Not built: letter attachments, scheduled delivery, milestones, voice, media, Understanding Cards, password reset, account and space deletion, semantic search.
+
+### 38. Letters verified on staging (2026-12-02)
+
+- Owner applied `20261203000000_letters.sql` (check row matched). Live permission suite 53 passed, 1 skipped. Staging journey 67 of 67. Real-model letter drafting passed.
+- A test-ordering mistake (drafting help tried before the companion was on) was fixed in the script, not the app.

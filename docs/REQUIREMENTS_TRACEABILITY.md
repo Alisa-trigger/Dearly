@@ -117,7 +117,7 @@ A feature is done only when its UI and backend work, data persists, permissions 
 | BTW-04 | 4.5 | Optional AI letter editing | P1 | User chooses | NOT STARTED | | | Google Cloud |
 | BTW-05 | 4.5 | Share only after explicit approval; never auto-send | P0 | No send path without user action | NOT STARTED | | | |
 | BTW-06 | 4.5 | Letter history and status | P2 | States and versions visible | NOT STARTED | | | |
-| UNS-01 | 4.6 | Private unsent letters for hard things, with draft saving | P1 | Private by default | IMPLEMENTED | src/features/letters | A letter with no recipient stays a private unsent draft and cannot be sent | Migration not applied |
+| UNS-01 | 4.6 | Private unsent letters for hard things, with draft saving | P1 | Private by default | TESTED | src/features/letters | Local database tests (18) and simultaneous-send test; live permission tests 5/5; staging two-account browser journey 67/67 on 2026-12-02 | Attachments (LTR-03) and scheduled delivery not built; no automated test of the server-side confirmation check on its own |
 | UNS-02 | 4.6 | Emotional writing prompts | P2 | Optional | NOT STARTED | | | |
 | UNS-03 | 4.6 | AI rewriting and tone adjustment | P1 | Original stays recoverable | NOT STARTED | | | Google Cloud |
 | UNS-04 | 4.6 | Optional sharing after approval; no pressure to share | P0 | No nudging to share | NOT STARTED | | | |
@@ -325,10 +325,10 @@ Edge cases and test definitions: [DELETION_AND_LETTERS.md](DELETION_AND_LETTERS.
 | LFT-01 | A | Former member may delete own contributions without regaining access | P0 | LFT-T1, T2, T8 | NOT STARTED | | | |
 | LFT-02 | A | Cannot edit or delete others' contributions; narrow server operation verifying authorship | P0 | LFT-T3, T4, T6 | NOT STARTED | | | |
 | LFT-03 | A | Attachments and derived records handled consistently | P0 | LFT-T5, T7 | NOT STARTED | | | |
-| LTR-01 | A | Sender keeps a private original; sending makes an independent copy | P0 | LTR-T2, T4 | IMPLEMENTED | src/features/letters | Local database tests 2026-12-02 (18) and simultaneous-send test | Migration 20261203000000 not applied; no browser or live test |
-| LTR-02 | A | Recipient cannot access private drafts or originals | P0 | LTR-T3, T5 | IMPLEMENTED | src/features/letters | Local database tests: copy readable only by its recipient, by function; no direct table access | Migration not applied |
+| LTR-01 | A | Sender keeps a private original; sending makes an independent copy | P0 | LTR-T2, T4 | TESTED | src/features/letters | Local database tests (18) and simultaneous-send test; live permission tests 5/5; staging two-account browser journey 67/67 on 2026-12-02 | Attachments (LTR-03) and scheduled delivery not built; no automated test of the server-side confirmation check on its own |
+| LTR-02 | A | Recipient cannot access private drafts or originals | P0 | LTR-T3, T5 | TESTED | src/features/letters | Local database tests (18) and simultaneous-send test; live permission tests 5/5; staging two-account browser journey 67/67 on 2026-12-02 | Attachments (LTR-03) and scheduled delivery not built; no automated test of the server-side confirmation check on its own |
 | LTR-03 | A | Attachments copied independently | P1 | LTR-T6 | NOT STARTED | | | |
-| LTR-04 | A | Explicit confirmation to send | P0 | LTR-T1, T7, T8 | IMPLEMENTED | src/features/letters | Preview step and a confirmation the server checks again; repeated send sends once | Migration not applied; server-side confirmation has no automated test of the action itself |
+| LTR-04 | A | Explicit confirmation to send | P0 | LTR-T1, T7, T8 | TESTED | src/features/letters | Local database tests (18) and simultaneous-send test; live permission tests 5/5; staging two-account browser journey 67/67 on 2026-12-02 | Attachments (LTR-03) and scheduled delivery not built; no automated test of the server-side confirmation check on its own |
 
 ## Final defaults (approved additions, decisions 13 to 19)
 
@@ -341,8 +341,8 @@ Edge cases and test definitions: [DELETION_AND_LETTERS.md](DELETION_AND_LETTERS.
 | OWN-03 | A | Safe closure when nobody accepts, preserving export of permitted data | P0 | OWN-T6 to T10 | NOT STARTED | | | No automatic deletion until export exists (decision 28) |
 | LFT-04 | A | Removed members keep the narrow deletion right | P0 | LFT-T8 | NOT STARTED | | | |
 | LTR-05 | A | Received letter copy survives the sender's account deletion in either choice; original deleted | P0 | LTR-T9 to T12, T15 | NOT STARTED | | | |
-| LTR-06 | A | No edit or recall; copy kept after sender leaves | P0 | LTR-T13, T14 | IMPLEMENTED | src/features/letters | Local database tests: sent original locked; copy kept after the sender leaves; sending afterwards refused | Migration not applied |
-| LTR-07 | A | Send only to people sharing at least one space | P0 | LTR-T7, T14 | IMPLEMENTED | src/features/letters | Local database tests: only self or someone sharing a space, checked at write and at send | Migration not applied |
+| LTR-06 | A | No edit or recall; copy kept after sender leaves | P0 | LTR-T13, T14 | TESTED | src/features/letters | Local database tests (18) and simultaneous-send test; live permission tests 5/5; staging two-account browser journey 67/67 on 2026-12-02 | Attachments (LTR-03) and scheduled delivery not built; no automated test of the server-side confirmation check on its own |
+| LTR-07 | A | Send only to people sharing at least one space | P0 | LTR-T7, T14 | TESTED | src/features/letters | Local database tests (18) and simultaneous-send test; live permission tests 5/5; staging two-account browser journey 67/67 on 2026-12-02 | Attachments (LTR-03) and scheduled delivery not built; no automated test of the server-side confirmation check on its own |
 
 ## Simplified authentication (approved addition, decision 20)
 

@@ -18,3 +18,7 @@ How testing is organised: [TESTING_STRATEGY.md](TESTING_STRATEGY.md). Latest res
 The 6 live failures are all AI answers: Google returns `BILLING_DISABLED`. They are not counted as passing.
 
 Not verified: any real model answer on staging, writing help output, real phones, password reset, email or Google sign-in.
+
+| Staging two-account journey (latest) | `scripts/staging-check.mjs` | 67 passed, 0 failed, including events, letters, live AI and the guard | 2026-12-02 |
+| Live permissions with letters | `pnpm test:rls` | 53 passed, 1 skipped | 2026-12-02 |
+| Real model, event tools and letter drafting | `supabase/ai/planner` | 6 passed | 2026-12-02 |
