@@ -43,4 +43,5 @@ Order set by the owner on 2026-12-01: reminders, letters, voice, Understanding C
 | Agent tools for reminders and events | Implemented, unit-tested with a scripted model | No real model answer yet. Needs a test key (see AI_PROVIDERS.md) or billing |
 | Light brutalist style | Done on shared styles | Full redesign still later |
 | Letters | **Staging verified** (migration applied 2026-12-02; live permissions 5/5; staging journey 67/67; real-model drafting test passed) | Attachments and scheduled delivery not built |
-| Understanding Cards, password reset, account deletion, space deletion, milestones, media, voice, semantic search | Not started | Next, in that order |
+| Understanding Cards | Implemented, locally and real-model verified | Owner applies `20261203010000_understanding_cards.sql`; then deploy, live and browser tests |
+| Password reset, account deletion, space deletion, milestones, media, voice, semantic search | Not started | Next, in that order |

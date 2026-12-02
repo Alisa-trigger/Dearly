@@ -328,3 +328,8 @@ Run locally: `pnpm install`, then `pnpm dev`; `pnpm check` before committing.
 
 - Owner applied `20261203000000_letters.sql` (check row matched). Live permission suite 53 passed, 1 skipped. Staging journey 67 of 67. Real-model letter drafting passed.
 - A test-ordering mistake (drafting help tried before the companion was on) was fixed in the script, not the app.
+
+### 39. Understanding Cards built (2026-12-03)
+
+- Migration `20261203010000_understanding_cards.sql` (NOT applied): two tables, seven functions. Cards page with private/shared status, share with a person or a space, stop sharing, delete; optional question suggestions (kind name only); agent tool `list_understanding_cards` with citation checks.
+- Local: 15 database tests, 124 unit tests. Real model (invented data): attributes a shared card and cites it; declines to diagnose; uses nothing when nothing is shared. Live permission tests and the staging journey are written, not run.

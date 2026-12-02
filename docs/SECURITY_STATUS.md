@@ -30,3 +30,5 @@ Design: [SECURITY_MODEL.md](SECURITY_MODEL.md). This page records what holds now
 | Developer machine holds Google Cloud and Vercel sign-ins | Sign out if the machine is shared |
 
 - Letters (migration not yet applied): the recipient reads only through functions that never return the sender's id; sent originals are locked; sending needs a confirmation the server checks, and repeats send once.
+
+- Understanding Cards (migration not yet applied): private by default; shared only by an explicit act with one person or space; recipients read through functions that never return the owner's id; revoking ends access on the next read; the Shared Agent reads only cards shared with its space and the agent cites only cards a tool returned.

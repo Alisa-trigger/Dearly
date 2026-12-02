@@ -126,12 +126,12 @@ A feature is done only when its UI and backend work, data persists, permissions 
 
 | ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
 |---|---|---|---|---|---|---|---|---|
-| UND-01 | 4.7 | Create and edit cards (communication, appreciation, upset, dislikes, favourites, disagreements, current work, things to understand) | P0 | Persisted | NOT STARTED | | | AUTH-10 |
-| UND-02 | 4.7 | Choose visibility; share with people or spaces | P0 | Only recipients read | NOT STARTED | | | |
-| UND-03 | 4.7 | Revoke sharing | P0 | Access ends immediately | NOT STARTED | | | |
-| UND-04 | 4.7 | AI summary of explicitly shared information only | P0 | Private cards excluded | NOT STARTED | | | AGT-05 |
-| UND-05 | 4.7 | Show source and sharing status | P0 | Visible on card and answer | NOT STARTED | | | |
-| UND-06 | 4.7 | No hidden profiling, diagnosis or emotion assumptions | P0 | Instructions and tests | NOT STARTED | | | |
+| UND-01 | 4.7 | Create and edit cards (communication, appreciation, upset, dislikes, favourites, disagreements, current work, things to understand) | P0 | Persisted | IMPLEMENTED | src/features/understanding | Local database tests (15) and schema tests | Migration 20261203010000 not applied; no browser or live test yet |
+| UND-02 | 4.7 | Choose visibility; share with people or spaces | P0 | Only recipients read | IMPLEMENTED | src/features/understanding | Local database tests: one person or one space, eligibility checked; strangers refused | Migration 20261203010000 not applied; no browser or live test yet |
+| UND-03 | 4.7 | Revoke sharing | P0 | Access ends immediately | IMPLEMENTED | src/features/understanding | Local database tests: revoking ends access on the next read | Migration 20261203010000 not applied; no browser or live test yet |
+| UND-04 | 4.7 | AI summary of explicitly shared information only | P0 | Private cards excluded | IMPLEMENTED | src/features/understanding | Scripted-model tests and real-model tests on invented data (cites only returned cards; says whose) | Migration 20261203010000 not applied; no browser or live test yet |
+| UND-05 | 4.7 | Show source and sharing status | P0 | Visible on card and answer | IMPLEMENTED | src/features/understanding | Card list shows Private or who it is shared with; answers name the card used | Migration 20261203010000 not applied; no browser or live test yet |
+| UND-06 | 4.7 | No hidden profiling, diagnosis or emotion assumptions | P0 | Instructions and tests | IMPLEMENTED | src/features/understanding | Rules in the agent's instructions, plus a real-model test that it declines to diagnose or guess feelings | Migration 20261203010000 not applied; no browser or live test yet |
 
 ## Memory Lane, Memory Finder, dates and life events
 
@@ -451,7 +451,7 @@ Separate new requirements; they replace none of the 267.
 | CMP-10 | A | Personal companion uses the user's own saved diary entries without Add to memories | P0 | Own entries only; drafts excluded; deleted entries excluded | TESTED | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Personal companion |
 | BOOK-16 | A | Shared Memory Agent helps with shared diary writing | P2 | Suggests only; never writes a page | IN PROGRESS | src/features/companion | Own-page suggestions, never writes the page; unit tests 2026-11-30 | No real model answer yet (billing off) |
 | RET-09 | A | Rediscovery of shared memories | P2 | Only consented content the member may read | NOT STARTED | | | RET-06 |
-| UND-07 | A | AI-generated questions and prompts that help people understand each other | P1 | Optional; no profiling; uses no private diary of another person | NOT STARTED | | | UND-01 |
+| UND-07 | A | AI-generated questions and prompts that help people understand each other | P1 | Optional; no profiling; uses no private diary of another person | IMPLEMENTED | src/features/understanding | Suggested questions send only the kind's name; unit tests with a stand-in model | Migration 20261203010000 not applied; no browser or live test yet |
 | SEC-15 | A | Privacy settings screen | P2 | Shows and changes sharing and AI consent | NOT STARTED | | | RET-06 |
 | OWN-04 | A | Shared-space content is preserved, not deleted automatically, until an export and closure process exists | P0 | No automatic deletion path | NOT STARTED | | | SEC-09, OWN-01 |
 | OWN-05 | A | Ownership is never transferred silently or left undefined | P0 | Ownerless space has a defined read-only state | TESTED | supabase/migrations, src/features/people | pnpm test:rls 26/26, test:auth 15/15, 2026-11-29 | |

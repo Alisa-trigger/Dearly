@@ -87,3 +87,7 @@ Both agents share `src/features/companion/core/planner-tools.ts` (tool definitio
 The Shared Agent reads a saved reminder or event only while every source page of it is in memories. Withdrawing any one hides it from the agent (members still see it); giving permission again restores it. Removing any source page deletes the item.
 
 A person's own Personal Agent reads their own reminders and events and no one else's. An unclear date is never proposed: the agent must ask.
+
+## Understanding Cards (2026-12-03)
+
+Tool `list_understanding_cards` is given only to agents built with a card reader (`planner.cards`). Personal Agent: the owner's cards, plus cards shared with them unless in free-tier test mode. Shared Agent: `list_space_cards` for its space only. Every read goes through the asker's own client, so sharing rules and revocation apply on each call. A reply can cite a card only if the tool returned it; a claim that cites an unknown card is refused. The instructions forbid diagnosis and guessing feelings, and a real-model test checks it.
