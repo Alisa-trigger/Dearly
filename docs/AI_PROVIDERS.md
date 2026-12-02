@@ -38,6 +38,19 @@ The guard checks accounts, not words. Whoever uses a listed account must type on
 
 Do not set `GOOGLE_API_KEY` (it would take precedence) or any `NEXT_PUBLIC_` form.
 
-## Status
+## Status (2026-12-02)
 
-Implemented and unit-tested. **No call has been made to the Developer API**: there is no key.
+Working. A key was added locally and real calls were made on **invented data only**.
+
+| Check | Result |
+|---|---|
+| Personal Agent, real model (`supabase/ai/personal-agent`) | 4 of 4 passed |
+| Shared Agent, real model, direct tests (`supabase/ai/shared-agent`) | 4 of 4 passed; the 2 app-based tests are skipped in this mode by design |
+| Event and reminder tools, real model (`supabase/ai/planner`) | 5 of 5 passed |
+| Non-test account in the running app | Refused with "Nothing was sent"; no diary text shown |
+
+**Model.** Free-tier default is `gemini-3.5-flash-lite` (function calling, structured output and the tool loop all worked). On 2026-12-02 `gemini-3.8-flash` and `gemini-3.7-flash` both returned 503 "high demand" on this key, and `gemini-2.5-flash` returned "no longer available to new users". Set `GEMINI_MODEL` to try another. Vertex AI keeps `gemini-3.8-flash`.
+
+**Quota, from Google's own error:** 15 requests a minute per model on the free tier. Running suites back to back exceeds it (429); the planner tests pause between tests. The daily limit was not reached.
+
+**Limits of this evidence.** Free-tier output, invented data, a lite model. It shows the code and tools work with a real model. It does not show how `gemini-3.8-flash` on Vertex AI behaves, and staging still uses Vertex AI with billing off.

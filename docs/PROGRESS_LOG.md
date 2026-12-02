@@ -311,3 +311,9 @@ Run locally: `pnpm install`, then `pnpm dev`; `pnpm check` before committing.
 - Light brutalist style on the shared button, input, card, tag and navigation styles; delete confirmations are red.
 - Local: 101 unit tests; reminders and events database tests 43 (new migrations loaded) and 21 (applied schema). Live: reminders permission tests passed before this change. Not run: events live tests, browser tests, any real model call.
 - Repository: a corrupt GitHub-branch pointer was repaired; the watcher was restarted.
+
+### 36. Migrations applied, staging verified, free-tier agents proven (2026-12-02)
+
+- Owner applied `20261202000000` (confirmed already present) and `20261202010000` (check row matched). Live permission suite: 48 passed, 1 skipped. Staging redeployed.
+- Staging two-account journey: events, reminders, spaces, privacy, phone layout pass; the 6 AI steps fail because Vertex AI billing is off.
+- Free-tier key added locally. Real-model tests on invented data: 13 passed. A config bug (missing `@` alias in the AI test config) was found and fixed.

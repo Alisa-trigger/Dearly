@@ -23,6 +23,14 @@ export function assertProviderAllows(usernames: (string | null | undefined)[], e
   if (!usernames.length || !usernames.every((name) => name && test.has(name))) throw new Error("ai_synthetic_only");
 }
 
+/**
+ * Vertex AI keeps gemini-3.8-flash. The free Developer API defaults to gemini-3.5-flash-lite:
+ * on 2026-12-02 gemini-3.8-flash and gemini-3.7-flash answered "high demand" (503) and
+ * gemini-2.5-flash was closed to new keys. GEMINI_MODEL overrides either.
+ */
+export const defaultModel = (env: Env = process.env) =>
+  env.GEMINI_MODEL || (aiProvider(env) === "developer" ? "gemini-3.5-flash-lite" : "gemini-3.8-flash");
+
 export function clientOptions(env: Env = process.env): GoogleGenAIOptions {
   if (aiProvider(env) === "developer") {
     if (!env.GEMINI_API_KEY) throw new Error("ai_not_configured");

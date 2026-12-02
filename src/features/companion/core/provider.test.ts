@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aiProvider, assertProviderAllows, clientOptions, redact } from "./provider";
+import { aiProvider, assertProviderAllows, clientOptions, defaultModel, redact } from "./provider";
 
 const developer = { AI_PROVIDER: "developer", GEMINI_API_KEY: "k", AI_SYNTHETIC_USERNAMES: "test_amna, test_sara" };
 
@@ -27,5 +27,14 @@ describe("AI provider", () => {
 
   it("removes key-shaped text from messages", () => {
     expect(redact("bad AIzaSyA1234567890abcdef and ?key=abc123&x=1")).toBe("bad [removed] and ?[removed]&x=1");
+  });
+});
+
+describe("default model", () => {
+  it("keeps gemini-3.8-flash on Vertex AI and a lite model on the free tier, unless overridden", () => {
+    expect(defaultModel({})).toBe("gemini-3.8-flash");
+    expect(defaultModel({ AI_PROVIDER: "developer" })).toBe("gemini-3.5-flash-lite");
+    expect(defaultModel({ AI_PROVIDER: "developer", GEMINI_MODEL: "gemini-3.8-flash" })).toBe("gemini-3.8-flash");
+    expect(defaultModel({ GEMINI_MODEL: "other" })).toBe("other");
   });
 });

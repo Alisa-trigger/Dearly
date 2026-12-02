@@ -9,7 +9,7 @@ import {
   type Content,
   type FunctionDeclaration,
 } from "@google/genai";
-import { assertProviderAllows, clientOptions } from "./provider";
+import { assertProviderAllows, clientOptions, defaultModel } from "./provider";
 
 export type { Content };
 export type ToolDeclaration = FunctionDeclaration;
@@ -45,7 +45,7 @@ export async function withRetry<T>(call: () => Promise<T>): Promise<T> {
 export function geminiModel(usernames: (string | null)[]): ModelClient {
   assertProviderAllows(usernames);
   const ai = new GoogleGenAI({ ...clientOptions(), httpOptions: { timeout: TIMEOUT_MS } });
-  const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+  const model = defaultModel();
 
   return {
     async generate({ system, contents, tools, allowed }) {
