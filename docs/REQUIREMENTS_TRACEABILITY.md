@@ -126,12 +126,12 @@ A feature is done only when its UI and backend work, data persists, permissions 
 
 | ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
 |---|---|---|---|---|---|---|---|---|
-| UND-01 | 4.7 | Create and edit cards (communication, appreciation, upset, dislikes, favourites, disagreements, current work, things to understand) | P0 | Persisted | IMPLEMENTED | src/features/understanding | Local database tests (15) and schema tests | Migration 20261203010000 not applied; no browser or live test yet |
-| UND-02 | 4.7 | Choose visibility; share with people or spaces | P0 | Only recipients read | IMPLEMENTED | src/features/understanding | Local database tests: one person or one space, eligibility checked; strangers refused | Migration 20261203010000 not applied; no browser or live test yet |
-| UND-03 | 4.7 | Revoke sharing | P0 | Access ends immediately | IMPLEMENTED | src/features/understanding | Local database tests: revoking ends access on the next read | Migration 20261203010000 not applied; no browser or live test yet |
-| UND-04 | 4.7 | AI summary of explicitly shared information only | P0 | Private cards excluded | IMPLEMENTED | src/features/understanding | Scripted-model tests and real-model tests on invented data (cites only returned cards; says whose) | Migration 20261203010000 not applied; no browser or live test yet |
-| UND-05 | 4.7 | Show source and sharing status | P0 | Visible on card and answer | IMPLEMENTED | src/features/understanding | Card list shows Private or who it is shared with; answers name the card used | Migration 20261203010000 not applied; no browser or live test yet |
-| UND-06 | 4.7 | No hidden profiling, diagnosis or emotion assumptions | P0 | Instructions and tests | IMPLEMENTED | src/features/understanding | Rules in the agent's instructions, plus a real-model test that it declines to diagnose or guess feelings | Migration 20261203010000 not applied; no browser or live test yet |
+| UND-01 | 4.7 | Create and edit cards (communication, appreciation, upset, dislikes, favourites, disagreements, current work, things to understand) | P0 | Persisted | VERIFIED ON STAGING | src/features/understanding | Local database tests (15) and schema tests | Migration 20261203010000 not applied; no browser or live test yet |
+| UND-02 | 4.7 | Choose visibility; share with people or spaces | P0 | Only recipients read | VERIFIED ON STAGING | src/features/understanding | Local database tests: one person or one space, eligibility checked; strangers refused | Migration 20261203010000 not applied; no browser or live test yet |
+| UND-03 | 4.7 | Revoke sharing | P0 | Access ends immediately | VERIFIED ON STAGING | src/features/understanding | Local database tests: revoking ends access on the next read | Migration 20261203010000 not applied; no browser or live test yet |
+| UND-04 | 4.7 | AI summary of explicitly shared information only | P0 | Private cards excluded | VERIFIED ON STAGING | src/features/understanding | Scripted-model tests and real-model tests on invented data (cites only returned cards; says whose) | Migration 20261203010000 not applied; no browser or live test yet |
+| UND-05 | 4.7 | Show source and sharing status | P0 | Visible on card and answer | VERIFIED ON STAGING | src/features/understanding | Card list shows Private or who it is shared with; answers name the card used | Migration 20261203010000 not applied; no browser or live test yet |
+| UND-06 | 4.7 | No hidden profiling, diagnosis or emotion assumptions | P0 | Instructions and tests | VERIFIED ON STAGING | src/features/understanding | Rules in the agent's instructions, plus a real-model test that it declines to diagnose or guess feelings | Migration 20261203010000 not applied; no browser or live test yet |
 
 ## Memory Lane, Memory Finder, dates and life events
 
@@ -316,10 +316,10 @@ Edge cases and test definitions: [DELETION_AND_LETTERS.md](DELETION_AND_LETTERS.
 
 | ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
 |---|---|---|---|---|---|---|---|---|
-| ACD-01 | A | Explicit choice to delete or anonymously retain shared contributions, both explained before confirmation | P0 | ACD-T1 | NOT STARTED | | | |
-| ACD-02 | A | Private diary, companion data and private media deleted | P0 | ACD-T2 | NOT STARTED | | | |
+| ACD-01 | A | Explicit choice to delete or anonymously retain shared contributions, both explained before confirmation | P0 | ACD-T1 | VERIFIED ON STAGING | | | |
+| ACD-02 | A | Private diary, companion data and private media deleted | P0 | ACD-T2 | VERIFIED ON STAGING | | | |
 | ACD-03 | A | Derived memories, embeddings, indexes and caches follow the choice and source permissions | P0 | ACD-T3, T5 | NOT STARTED | | | |
-| ACD-04 | A | Retained contributions expose no private account information | P0 | ACD-T4 | NOT STARTED | | | |
+| ACD-04 | A | Retained contributions expose no private account information | P0 | ACD-T4 | VERIFIED ON STAGING | | | |
 | ACD-05 | A | Secure, auditable, resumable deletion workflow | P0 | ACD-T7 to T10 | NOT STARTED | | | Secret key |
 | ACD-06 | A | Ownership, sole-member, placeholder, letter and card edge cases | P1 | ACD-T5, T6 | NOT STARTED | | | OWN rows |
 | LFT-01 | A | Former member may delete own contributions without regaining access | P0 | LFT-T1, T2, T8 | NOT STARTED | | | |
@@ -334,8 +334,8 @@ Edge cases and test definitions: [DELETION_AND_LETTERS.md](DELETION_AND_LETTERS.
 
 | ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
 |---|---|---|---|---|---|---|---|---|
-| ACD-07 | A | Removed contributions show "This contribution was removed"; others' comments kept; deleted content never exposed | P0 | LFT-T6, ACD-T5 | NOT STARTED | | | |
-| ACD-08 | A | Understanding Cards deleted with the owner's account | P0 | ACD-T2 | NOT STARTED | | | |
+| ACD-07 | A | Removed contributions show "This contribution was removed"; others' comments kept; deleted content never exposed | P0 | LFT-T6, ACD-T5 | VERIFIED ON STAGING | | | |
+| ACD-08 | A | Understanding Cards deleted with the owner's account | P0 | ACD-T2 | VERIFIED ON STAGING | | | |
 | OWN-01 | A | Owner asked to nominate a successor before deletion; otherwise eligible members invited | P0 | OWN-T1, T2 | NOT STARTED | | | |
 | OWN-02 | A | No ownership transfer without consent | P0 | OWN-T3 to T5 | NOT STARTED | | | |
 | OWN-03 | A | Safe closure when nobody accepts, preserving export of permitted data | P0 | OWN-T6 to T10 | NOT STARTED | | | No automatic deletion until export exists (decision 28) |

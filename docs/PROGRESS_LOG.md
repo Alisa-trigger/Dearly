@@ -333,3 +333,11 @@ Run locally: `pnpm install`, then `pnpm dev`; `pnpm check` before committing.
 
 - Migration `20261203010000_understanding_cards.sql` (NOT applied): two tables, seven functions. Cards page with private/shared status, share with a person or a space, stop sharing, delete; optional question suggestions (kind name only); agent tool `list_understanding_cards` with citation checks.
 - Local: 15 database tests, 124 unit tests. Real model (invented data): attributes a shared card and cites it; declines to diagnose; uses nothing when nothing is shared. Live permission tests and the staging journey are written, not run.
+
+### 40. Account deletion, space deletion and recovery verified on staging (2026-12-03)
+
+- Migration `20261204000000_account_and_space_lifecycle.sql` applied by the owner; all six functions, the audit table and the new column confirmed live.
+- Live permission tests 5/5 (bad choice, signed-out refused, own account only, audit row has no id or name, owner-only space deletion with a week's wait and exact name, ten simultaneous deletions give exactly one `ok`). Applied-schema local suite 159/159.
+- Staging journey at `a14169e`: 116 passed, 0 failed. Covers account deletion with each screen, wrong password refused, real deletion, login gone, old session closed, audit row, take-over of an ownerless space, space deletion request/notice/cancel/early/wrong name/exact name, recovery link (used and made-up links refused), and the full Understanding Cards, Letters and Events journeys again.
+- Found by the journey: after a wrong password the deletion form emptied itself. It now keeps the person's choices.
+- Not verified: the password-reset request form (the switch stays off because Supabase's built-in email only reaches team addresses). Its attempt limiter has unit tests only. Storage cleanup has no worker; no uploads exist yet.
