@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import type { z } from "zod";
+import { attemptAllowed } from "@/features/account/limits";
 import { requireUser } from "@/lib/auth/require-user";
 import { isEmailConfirmationDisabled, isSignupAllowed } from "@/lib/auth/signup-policy";
 import { allowUnconfirmedSignups, googleAuthEnabled, passwordResetEnabled, siteUrl } from "@/lib/env";
@@ -61,6 +62,12 @@ export async function requestPasswordReset(_state: AuthState, formData: FormData
   if (!passwordResetEnabled) return { error: "Password reset is not available yet." };
   const input = parse(resetRequestSchema, formData);
   if (!input.data) return { error: input.error };
+
+  // Three requests an hour per address. Over the limit we answer the same way as success,
+  // so the page never reveals whether an address has an account.
+  if (!attemptAllowed(`reset:${input.data.email.toLowerCase()}`, 3, 3_600_000)) {
+    return { message: "If that address has an account, a reset link is on its way." };
+  }
 
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(input.data.email, {

@@ -222,3 +222,14 @@ describe("undo script", () => {
     expect(rows).toEqual([{ t: 0, c: 0, f: 0 }]);
   });
 });
+
+describe("the check query the owner runs", () => {
+  it("reads true, 6, true after the migration and false, 0, false after the undo", async () => {
+    const { w } = await populated();
+    const { readFileSync } = await import("node:fs");
+    const check = readFileSync("supabase/checks/20261204000000_account_and_space_lifecycle.sql", "utf8");
+    expect((await w.db.query(check)).rows).toEqual([{ audit_table: true, functions: 6, deletion_column: true }]);
+    await w.db.exec(readFileSync("supabase/rollback/20261204000000_account_and_space_lifecycle_undo.sql", "utf8"));
+    expect((await w.db.query(check)).rows).toEqual([{ audit_table: false, functions: 0, deletion_column: false }]);
+  });
+});
