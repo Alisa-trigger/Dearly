@@ -244,6 +244,53 @@ try {
   await a.go("/dashboard");
   check("and it left the home page", !(await a.has("Hira's birthday", 3000)));
 
+  // ---- Letters
+  await a.go("/letters");
+  check("the letters page starts empty", await a.has("No letters yet"));
+  await a.go("/letters/new");
+  await a.fill('input[name="to"]', sara.username);
+  await a.click("Check");
+  check("the recipient is checked, and found only because they share a space", await a.has(`Can write to @${sara.username}`));
+  await a.fill('input[name="subject"]', "The lake");
+  await a.fill('textarea[name="body"]', "Dear Sara, the lake was lovely. We should go again.");
+  await a.click("Save draft");
+  check("a letter saves as a private draft", await a.until(`/^\\/letters\\/[0-9a-f-]{36}$/.test(location.pathname)`, 30_000));
+  const draftPath = await a.path();
+  await s.go(draftPath);
+  check("another account cannot open someone's draft", !(await s.has("lake was lovely", 3000)));
+  await a.go(draftPath);
+  check("reopening the draft keeps the recipient and the words", (await a.evaluate(`document.querySelector('input[name="to"]').value`)) === sara.username && (await a.evaluate(`document.querySelector('textarea[name="body"]').value.includes("lake was lovely")`)));
+  await a.click("Preview");
+  check("a preview shows the letter before sending", (await a.has("Preview: this is how it will look")) && (await a.has("The lake")));
+  await a.evaluate(`document.querySelector('input[name="confirm"]').click()`);
+  await a.click("Send letter");
+  check("sending needs confirmation and then sends", await a.has("Your letter was sent"));
+  check("the sender sees it under Sent", await a.has("To @" + sara.username));
+  await a.go(draftPath);
+  check("a sent letter can no longer be changed", !(await a.evaluate(`!!document.querySelector('textarea[name="body"]')`)));
+
+  await s.go("/dashboard");
+  check("the recipient is told a letter is waiting", await s.has("letter waiting"));
+  await s.go("/letters");
+  check("the envelope arrives unopened", (await s.has("New")) && (await s.has(`@${amna.username}`)));
+  check("the words are not on the list page", !(await s.has("lake was lovely", 2000)));
+  const letterHref = await s.evaluate(`document.querySelector('a[href^="/letters/received/"]')?.getAttribute("href")`);
+  await s.go(letterHref);
+  check("the envelope is sealed until it is opened", !(await s.has("lake was lovely", 2000)));
+  await s.click("Open this letter");
+  check("opening shows the letter, from the sender", (await s.has("lake was lovely")) && (await s.has(`@${amna.username}`)));
+  await s.go("/dashboard");
+  check("opening it clears the notice", !(await s.has("letter waiting", 2500)));
+  await a.go(letterHref);
+  check("the sender cannot open the recipient's copy", !(await a.has("lake was lovely", 3000)));
+
+  // Letter drafting help, with the real model for the listed test accounts.
+  await a.go("/letters/new");
+  await a.fill('textarea[name="body"]', "tell Sara the lake was lovely and we fed the ducks");
+  await a.click("Draft from my notes");
+  await a.until(`/Suggestion from your companion/i.test(document.body.innerText) || [...document.querySelectorAll('section[aria-label="Writing help"] [role="alert"]')].some(e => e.innerText)`, 150_000);
+  check("letter drafting help gives a suggestion that is not applied until accepted", (await a.has("Use this draft", 2000)) && (await a.evaluate(`document.querySelector('textarea[name="body"]').value`)) === "tell Sara the lake was lovely and we fed the ducks");
+
   await a.go("/diary/new");
   await a.fill('input[name="title"]', "Burns Road");
   await a.fill('textarea[name="body_text"]', "Today I tried a mango lassi at Burns Road and loved it.");
@@ -338,7 +385,7 @@ try {
     await z.has("AI is in test mode and only works with designated test accounts. Nothing was sent.", 30_000));
   check("and the refusal shows none of its diary", !(await z.has("private thought", 2000)));
 
-  const routes = ["/dashboard", "/diary", "/diary/new", entryPath, "/people", `/spaces/${spaceId}`, "/our-diary", `/our-diary/${spaceId}`, "/companion"];
+  const routes = ["/letters", "/letters/new", "/events", "/dashboard", "/diary", "/diary/new", entryPath, "/people", `/spaces/${spaceId}`, "/our-diary", `/our-diary/${spaceId}`, "/companion"];
   await a.size(390, 800, true);
   const wide = [];
   for (const route of routes) {

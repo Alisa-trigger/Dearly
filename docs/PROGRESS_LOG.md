@@ -317,3 +317,9 @@ Run locally: `pnpm install`, then `pnpm dev`; `pnpm check` before committing.
 - Owner applied `20261202000000` (confirmed already present) and `20261202010000` (check row matched). Live permission suite: 48 passed, 1 skipped. Staging redeployed.
 - Staging two-account journey: events, reminders, spaces, privacy, phone layout pass; the 6 AI steps fail because Vertex AI billing is off.
 - Free-tier key added locally. Real-model tests on invented data: 13 passed. A config bug (missing `@` alias in the AI test config) was found and fixed.
+
+### 37. Staging AI for test accounts; Letters built (2026-12-02)
+
+- Staging now answers AI for `synthetic_amna` and `synthetic_sara` only; an unlisted account is refused with nothing sent. Full staging journey: 50 of 50 passed with live AI and zero browser errors.
+- Letters: migration `20261203000000_letters.sql` (NOT applied), pages for received, sent and drafts, envelope and unfolding paper (reduced-motion safe), preview and confirmed send, letter drafting help. Local: 18 database tests, simultaneous-send test, 103 unit tests.
+- Not built: letter attachments, scheduled delivery, milestones, voice, media, Understanding Cards, password reset, account and space deletion, semantic search.

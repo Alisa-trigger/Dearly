@@ -6,7 +6,9 @@ import { helpWithWriting } from "./actions";
 import type { WritingSuggestion, WritingTask } from "./core/writing";
 
 /** A suggestion is shown beside the writing and changes it only when the writer says so. */
-export function WritingHelp({ enabled, read, apply }: { enabled: boolean; read: () => string; apply?: (text: string) => void }) {
+const LABELS: Record<WritingTask, string> = { polish: "Improve wording", questions: "Ask me questions", draft: "Draft from my notes" };
+
+export function WritingHelp({ enabled, read, apply, tasks = ["polish", "questions"] }: { enabled: boolean; read: () => string; apply?: (text: string) => void; tasks?: WritingTask[] }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<{ sent: string; suggestion: WritingSuggestion } | null>(null);
@@ -40,8 +42,9 @@ export function WritingHelp({ enabled, read, apply }: { enabled: boolean; read: 
   return (
     <section aria-label="Writing help" className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className="btn-outline" disabled={pending} onClick={() => void ask("polish")}>Improve wording</button>
-        <button type="button" className="btn-outline" disabled={pending} onClick={() => void ask("questions")}>Ask me questions</button>
+        {tasks.map((task) => (
+          <button key={task} type="button" className="btn-outline" disabled={pending} onClick={() => void ask(task)}>{LABELS[task]}</button>
+        ))}
         <span className="text-sm text-muted">Sends what is written here to Google&apos;s Gemini.</span>
       </div>
       {pending && <p role="status" className="animate-pulse text-muted">Reading your words...</p>}
@@ -49,7 +52,7 @@ export function WritingHelp({ enabled, read, apply }: { enabled: boolean; read: 
       {result && (
         <div role="status" className="sheet">
           <p className="tag">Suggestion from your companion (AI)</p>
-          {result.suggestion.task === "polish" ? (
+          {result.suggestion.task !== "questions" ? (
             <p className="mt-2 break-words whitespace-pre-wrap">{result.suggestion.text}</p>
           ) : (
             <ul className="mt-2 list-disc pl-5">
@@ -57,9 +60,9 @@ export function WritingHelp({ enabled, read, apply }: { enabled: boolean; read: 
             </ul>
           )}
           <div className="mt-3 flex flex-wrap gap-2">
-            {apply && result.suggestion.task === "polish" && (
-              <button type="button" className="btn" onClick={() => result.suggestion.task === "polish" && use(result.suggestion.text, result.sent)}>
-                Use this wording
+            {apply && result.suggestion.task !== "questions" && (
+              <button type="button" className="btn" onClick={() => result.suggestion.task !== "questions" && use(result.suggestion.text, result.sent)}>
+                {result.suggestion.task === "draft" ? "Use this draft" : "Use this wording"}
               </button>
             )}
             <button type="button" className="btn-outline" onClick={() => setResult(null)}>Dismiss</button>

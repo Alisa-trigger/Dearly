@@ -19,6 +19,13 @@ describe("writing help", () => {
     expect(sent).toEqual(["bettr words"]);
   });
 
+  it("drafts a letter from notes, and refuses to draft from nothing", async () => {
+    const { model, sent } = stand({ text: " Dear Sara, the lake was lovely.\n\nLove, Amna " });
+    expect(await suggestWriting("draft", "lake trip, tell Sara it was lovely", model)).toEqual({ task: "draft", text: "Dear Sara, the lake was lovely.\n\nLove, Amna" });
+    expect(sent).toEqual(["lake trip, tell Sara it was lovely"]);
+    await expect(suggestWriting("draft", "  ", stand({ text: "x" }).model)).rejects.toThrow("writing_empty");
+  });
+
   it("gives at most three questions, also for an empty page", async () => {
     const { model } = stand({ questions: ["a?", "b?", "c?", "d?"] });
     expect(await suggestWriting("questions", "", model)).toEqual({ task: "questions", questions: ["a?", "b?", "c?"] });

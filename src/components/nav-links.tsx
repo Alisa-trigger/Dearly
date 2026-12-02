@@ -7,6 +7,7 @@ const AREAS = [
   { label: "Home", href: "/dashboard" },
   { label: "My Diary", href: "/diary" },
   { label: "Our Diary", href: "/our-diary" },
+  { label: "Letters", href: "/letters" },
   { label: "Events", href: "/events" },
   { label: "Reminders", href: "/reminders" },
   { label: "People", href: "/people", also: "/spaces" },

@@ -9,6 +9,7 @@ import type { DiaryEntry, DiaryStore } from "../../src/features/companion/core/d
 import { geminiModel, type ModelClient } from "../../src/features/companion/core/model";
 import { askPersonalAgent, SHARED, type Answer } from "../../src/features/companion/core/personal-agent";
 import type { EventItem, Planner } from "../../src/features/companion/core/planner-tools";
+import { suggestWriting } from "../../src/features/companion/core/writing";
 
 config({ path: ".env.local", quiet: true });
 
@@ -64,6 +65,17 @@ describe("Event tools with real Gemini", () => {
     const result = await ask("What events do I have coming up?");
     expect(result.reply).toMatch(/eid|dinner/i);
     expect(result.proposals ?? []).toEqual([]);
+  });
+
+  it("drafts a letter from the writer's notes without adding facts", async () => {
+    const result = await suggestWriting("draft", "tell Sara the lake trip was lovely, we fed the ducks, I miss her", model);
+    expect(result.task).toBe("draft");
+    if (result.task === "draft") {
+      expect(result.text).toMatch(/sara/i);
+      expect(result.text).toMatch(/lake|duck/i);
+      // No invented dates or amounts.
+      expect(result.text).not.toMatch(/\b\d{4}\b|[$€£]\s?\d/);
+    }
   });
 
   it("in a shared space, names the pages a suggestion came from", async () => {

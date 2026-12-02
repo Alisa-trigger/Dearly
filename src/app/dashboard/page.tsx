@@ -5,6 +5,7 @@ import { categoryLabel, groupByDay, isCelebration, relativeDay, shiftDate, forma
 import { formatEntryDate } from "@/features/diary/format";
 import { getMyProfile, listInvitations, listSpaces } from "@/features/people/data";
 import { ReceivedInvitation } from "@/features/people/invitation-card";
+import { listReceived } from "@/features/letters/data";
 import { listReminders } from "@/features/reminders/data";
 import { formatDue, groupReminders } from "@/features/reminders/format";
 import { ReminderNotifier } from "@/features/reminders/notifier";
@@ -33,6 +34,8 @@ export default async function DashboardPage() {
   const now = new Date();
   const todayDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi" }).format(now);
   const events = await listOccurrences(todayDate, shiftDate(todayDate, 30));
+  const letters = await listReceived();
+  const unopenedLetters = letters.items.filter((letter) => !letter.opened_at).length;
   const reminders = await listReminders();
   const { overdue, upcoming } = groupReminders(reminders.items, now);
   const next = [...overdue, ...upcoming.filter((item) => Date.parse(item.due_at) - now.getTime() < 14 * 86_400_000)].slice(0, 5);
@@ -60,6 +63,11 @@ export default async function DashboardPage() {
             ))}
           </ul>
           <p className="mt-4"><Link href="/people" className="link">Create a space or invite someone</Link></p>
+          {letters.ready && unopenedLetters > 0 && (
+            <p role="status" className="notice mt-6">
+              You have {unopenedLetters === 1 ? "a letter" : `${unopenedLetters} letters`} waiting. <Link href="/letters" className="link">Open {unopenedLetters === 1 ? "it" : "them"}</Link>
+            </p>
+          )}
           {events.ready && (
             <section aria-label="Upcoming events" className="mt-8">
               <h2>Upcoming events</h2>

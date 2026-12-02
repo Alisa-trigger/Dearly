@@ -212,6 +212,25 @@ describe("simultaneous requests (real Postgres)", () => {
     expect(events.rows).toEqual([{ n: 1 }]);
   });
 
+  it.runIf(SCHEMA === "proposed")("a letter sent many times at once makes exactly one copy", async () => {
+    const { user, setup, space } = await writerWithPage("letterwriter");
+    // A recipient who shares the space.
+    const friend = await newUser();
+    const friendClient = await connect(friend);
+    await call(friendClient, "public.set_username('letterfriend')");
+    await call(setup, "public.send_invitation($1, 'letterfriend', true)", [space]);
+    const invite = (await friendClient.query("select id from public.list_my_invitations() where status = 'pending'")).rows[0].id;
+    await call(friendClient, "public.respond_invitation($1, true)", [invite]);
+
+    const draft = (await setup.query("select * from public.save_letter(null, 'letterfriend', 'Once', 'Only one copy.')")).rows[0];
+    const clients = await Promise.all(Array.from({ length: 12 }, () => connect(user)));
+    const results = await Promise.all(clients.map((c) => call(c, "public.send_letter($1)", [draft.id])));
+    expect(results.filter((r) => r === "ok")).toHaveLength(1);
+    expect(results.filter((r) => r === "already_sent")).toHaveLength(11);
+    const copies = await admin.query("select count(*)::int n from public.sent_letters where recipient_id = $1", [friend]);
+    expect(copies.rows).toEqual([{ n: 1 }]);
+  });
+
   it("30 notes added at once give exactly 20", async () => {
     const { user, page } = await writerWithPage("noter");
     const clients = await Promise.all(Array.from({ length: 30 }, () => connect(user)));

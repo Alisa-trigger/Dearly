@@ -135,3 +135,64 @@
     padding-bottom: 1px;
   }
 }
+
+/* Letters: an envelope that opens, and paper that unfolds. Motion is skipped when the
+   person asks for less of it. */
+.envelope {
+  position: relative;
+  max-width: 28rem;
+  min-height: 11rem;
+  background: var(--color-blush);
+  border: 2px solid var(--color-edge);
+  box-shadow: 5px 5px 0 var(--color-edge);
+}
+.envelope-front {
+  position: relative;
+  z-index: 2;
+  padding: 3.25rem 1.25rem 1.25rem;
+}
+.envelope-flap {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4.5rem;
+  z-index: 3;
+  background: var(--color-paper);
+  border-bottom: 2px solid var(--color-edge);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top;
+  transition: transform 450ms ease;
+}
+.envelope-open .envelope-flap {
+  transform: rotateX(180deg);
+  z-index: 1;
+}
+.envelope-seal {
+  position: absolute;
+  z-index: 4;
+  top: 3.4rem;
+  left: calc(50% - 0.9rem);
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 9999px;
+  background: var(--color-rose-ink);
+  border: 2px solid var(--color-edge);
+}
+.letter-paper {
+  background: var(--color-paper);
+  border: 2px solid var(--color-edge);
+  box-shadow: 5px 5px 0 var(--color-edge);
+  padding: 1.5rem;
+  max-width: 40rem;
+}
+.letter-unfold {
+  transform-origin: top;
+  animation: unfold 600ms ease both;
+}
+@keyframes unfold {
+  from { transform: scaleY(0.05); opacity: 0; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .envelope-flap { transition: none; }
+  .letter-unfold { animation: none; }
+}

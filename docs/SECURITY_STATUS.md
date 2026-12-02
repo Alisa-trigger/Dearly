@@ -28,3 +28,5 @@ Design: [SECURITY_MODEL.md](SECURITY_MODEL.md). This page records what holds now
 | Media cleanup not running | Removed files would stay stored (none exist yet) |
 | A removed member may get a cached copy of a file already downloaded | Documented limitation |
 | Developer machine holds Google Cloud and Vercel sign-ins | Sign out if the machine is shared |
+
+- Letters (migration not yet applied): the recipient reads only through functions that never return the sender's id; sent originals are locked; sending needs a confirmation the server checks, and repeats send once.
