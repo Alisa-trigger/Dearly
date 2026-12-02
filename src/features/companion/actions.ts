@@ -10,8 +10,8 @@ import { findDates, type DateSuggestion } from "./core/find-dates";
 import { geminiModel } from "./core/model";
 import { askPersonalAgent, SHARED, type Source, type Turn } from "./core/personal-agent";
 import { aiProvider, redact } from "./core/provider";
-import { reminderReader } from "./core/reminder-store";
-import type { Proposal } from "./core/reminder-tools";
+import { plannerReader } from "./core/planner-store";
+import type { Proposal } from "./core/planner-tools";
 import { sharedMemoryStore } from "./core/shared-store";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { suggestWriting, WRITING_TASKS, type WritingSuggestion, type WritingTask } from "./core/writing";
@@ -106,7 +106,7 @@ export async function askCompanion(state: ChatState, formData: FormData): Promis
         today: sent.success ? sent.data : new Date().toISOString().slice(0, 10),
         store: supabaseDiaryStore(supabase, userId),
         model: geminiModel(await whoseWords(supabase, userId)),
-        reminders: reminderReader(supabase, { userId }),
+        planner: plannerReader(supabase, { userId }),
       }),
     );
     return {
@@ -144,8 +144,8 @@ export async function askShared(_state: SharedState, formData: FormData): Promis
         store,
         model: geminiModel(await whoseWords(supabase, userId, space.data)),
         persona: SHARED,
-        // In test mode, reminder text is withheld: a former member could have written it.
-        reminders: aiProvider() === "vertex" ? reminderReader(supabase, { spaceId: space.data }) : undefined,
+        // In test mode, reminder and event text is withheld: a former member could have written it.
+        planner: aiProvider() === "vertex" ? plannerReader(supabase, { spaceId: space.data }) : undefined,
       }),
     );
     return {

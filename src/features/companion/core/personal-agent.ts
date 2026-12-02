@@ -4,7 +4,7 @@
  * every source it cites is checked against what the tools actually returned.
  */
 import type { DiaryEntry, DiaryStore } from "./diary-store";
-import { proposal, REMINDER_RULES, REMINDER_TOOLS, type Proposal, type ReminderReader } from "./reminder-tools";
+import { makeProposal, PLANNER_RULES, PLANNER_TOOLS, type Planner, type Proposal } from "./planner-tools";
 import type { Content, ModelClient, ToolDeclaration } from "./model";
 import { questionKeywords, searchEntries, type Order } from "./search";
 
@@ -101,13 +101,13 @@ export async function askPersonalAgent(input: {
   store: DiaryStore;
   model: ModelClient;
   persona?: Persona;
-  /** Gives the agent its reminder tools. It can read and propose, never save. */
-  reminders?: ReminderReader;
+  /** Gives the agent its reminder and event tools. It can read and propose, never save. */
+  planner?: Planner;
 }): Promise<Answer> {
-  const { question, history = [], today, store, model, persona = PERSONAL, reminders } = input;
+  const { question, history = [], today, store, model, persona = PERSONAL, planner } = input;
   const proposals: Proposal[] = [];
   const withProposals = (answer: Answer): Answer => (proposals.length ? { ...answer, proposals } : answer);
-  const tools = reminders ? [...TOOLS, ...REMINDER_TOOLS] : TOOLS;
+  const tools = planner ? [...TOOLS, ...PLANNER_TOOLS] : TOOLS;
   const toolNames = tools.map((tool) => tool.name!);
   const seen = new Map<string, DiaryEntry>();
   let searches = 0;
@@ -137,7 +137,7 @@ export async function askPersonalAgent(input: {
   for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
     const last = round === MAX_TOOL_ROUNDS - 1;
     const reply = await model.generate({
-      system: persona.system(today) + (reminders ? REMINDER_RULES : ""),
+      system: persona.system(today) + (planner ? PLANNER_RULES : ""),
       contents,
       tools,
       allowed: last ? ["answer"] : toolNames,
@@ -191,17 +191,19 @@ export async function askPersonalAgent(input: {
         const entry = typeof args.id === "string" ? await store.get(args.id) : null;
         if (entry) seen.set(entry.id, entry);
         response = entry ? { entry: present(entry, MAX_ENTRY_CHARS) } : { error: "No such entry." };
-      } else if (call.name === "list_reminders" && reminders) {
-        response = { reminders: await reminders.list() };
-      } else if (call.name === "propose_reminder" && reminders) {
-        const made = proposal(args, (id) => seen.has(id));
-        // Without its source, a later withdrawal could not reach the words taken from a page.
-        const untraceable = Boolean(made && persona.sourceRequired && seen.size && !made.sourceId);
+      } else if (call.name === "list_reminders" && planner) {
+        response = { reminders: await planner.reminders() };
+      } else if (call.name === "list_events" && planner) {
+        response = { events: await planner.events(today) };
+      } else if ((call.name === "propose_reminder" || call.name === "propose_event") && planner) {
+        const made = makeProposal(call.name === "propose_event" ? "event" : "reminder", args, (id) => seen.has(id));
+        // Without its sources, a later withdrawal could not reach the words taken from a page.
+        const untraceable = Boolean(made && persona.sourceRequired && seen.size && made.sourceIds.length === 0);
         if (made && !untraceable && proposals.length < 5) proposals.push(made);
         response = !made
-          ? { error: "Not shown: give a title, a real date (YYYY-MM-DD), a time (HH:MM) and a valid repeat." }
+          ? { error: "Not shown: give a title, a real date (YYYY-MM-DD), a time (HH:MM) if any, a valid repeat and, for an event, a category and basis. If the day is unclear, ask the person instead." }
           : untraceable
-            ? { error: "Not shown: give source_id, the id of the page this came from." }
+            ? { error: "Not shown: give source_ids, the ids of the pages this came from." }
             : { status: "Shown to the person to confirm. It is NOT saved yet." };
       } else {
         response = { error: "Unknown tool." };

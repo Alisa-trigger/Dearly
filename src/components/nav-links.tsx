@@ -7,6 +7,7 @@ const AREAS = [
   { label: "Home", href: "/dashboard" },
   { label: "My Diary", href: "/diary" },
   { label: "Our Diary", href: "/our-diary" },
+  { label: "Events", href: "/events" },
   { label: "Reminders", href: "/reminders" },
   { label: "People", href: "/people", also: "/spaces" },
   { label: "Companion", href: "/companion" },
@@ -32,7 +33,7 @@ export function NavLinks() {
             <Link
               href={href}
               aria-current={current ? "page" : undefined}
-              className={`border-b-2 pb-0.5 ${current ? "border-rose font-semibold text-plum-dark" : "border-transparent text-muted hover:text-plum"}`}
+              className={`inline-block border-2 border-edge px-2.5 py-1 text-sm font-bold ${current ? "bg-plum text-white shadow-[3px_3px_0_var(--color-edge)]" : "bg-paper text-edge hover:bg-blush"}`}
             >
               {label}
             </Link>

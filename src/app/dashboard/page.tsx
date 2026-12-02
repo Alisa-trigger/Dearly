@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { lookBack } from "@/features/diary/data";
+import { listOccurrences } from "@/features/events/data";
+import { categoryLabel, groupByDay, isCelebration, relativeDay, shiftDate, formatTime } from "@/features/events/format";
 import { formatEntryDate } from "@/features/diary/format";
 import { getMyProfile, listInvitations, listSpaces } from "@/features/people/data";
 import { ReceivedInvitation } from "@/features/people/invitation-card";
@@ -14,7 +16,7 @@ function Book({ href, title, note, tone }: { href: string; title: string; note: 
     <li>
       <Link
         href={href}
-        className={`flex h-48 w-36 flex-col justify-between rounded-l-sm rounded-r-lg p-4 text-ivory shadow-[inset_8px_0_0_#0000002a,0_10px_16px_-10px_#0008] transition-transform hover:-translate-y-1 ${tone}`}
+        className={`flex h-48 w-36 flex-col justify-between border-2 border-edge p-4 text-ivory shadow-[inset_8px_0_0_#0000002a,5px_5px_0_var(--color-edge)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 ${tone}`}
       >
         <span className="font-display text-xl leading-tight font-semibold break-words">{title}</span>
         <span className="text-sm opacity-85">{note}</span>
@@ -29,6 +31,8 @@ export default async function DashboardPage() {
     ? await Promise.all([listSpaces(), listInvitations()])
     : [[], []];
   const now = new Date();
+  const todayDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi" }).format(now);
+  const events = await listOccurrences(todayDate, shiftDate(todayDate, 30));
   const reminders = await listReminders();
   const { overdue, upcoming } = groupReminders(reminders.items, now);
   const next = [...overdue, ...upcoming.filter((item) => Date.parse(item.due_at) - now.getTime() < 14 * 86_400_000)].slice(0, 5);
@@ -56,6 +60,34 @@ export default async function DashboardPage() {
             ))}
           </ul>
           <p className="mt-4"><Link href="/people" className="link">Create a space or invite someone</Link></p>
+          {events.ready && (
+            <section aria-label="Upcoming events" className="mt-8">
+              <h2>Upcoming events</h2>
+              {events.items.length === 0 && (
+                <p className="mt-2 text-muted">
+                  No events in the next 30 days. <Link href="/events" className="link">Add your first event</Link>: a birthday, an exam, a plan.
+                </p>
+              )}
+              {groupByDay(events.items.slice(0, 40)).slice(0, 6).map((day) => (
+                <div key={day.date} className="mt-3">
+                  <p className="tag">{relativeDay(day.date, todayDate)}</p>
+                  {day.items.map((event) => (
+                    <div key={`${event.event_id}:${event.on_date}`} className="rule-row">
+                      <Link href="/events" className="link break-words">
+                        {isCelebration(event.category) ? "🎂 " : ""}{event.title}
+                      </Link>
+                      <span className="flex flex-wrap gap-1">
+                        <span className="tag">{formatTime(event.starts_at)}</span>
+                        <span className="tag">{categoryLabel(event.category)}</span>
+                        <span className="tag">{event.space_id ? event.space_name ?? "Shared" : "Only you"}</span>
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ))}
+              <p className="mt-2"><Link href="/events" className="link">All events and calendar</Link></p>
+            </section>
+          )}
           {memories.length > 0 && (
             <section aria-label="Look back" className="mt-8">
               <h2>Look back</h2>

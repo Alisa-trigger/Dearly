@@ -16,7 +16,7 @@ export async function AppShell({ children }: Readonly<{ children: React.ReactNod
           <Brand />
           {/* On a phone, sign out sits beside the name and the areas get their own line. */}
           <form action={signOut} className="ml-auto text-sm sm:order-3 sm:ml-0">
-            <button className="link cursor-pointer">Sign out</button>
+            <button className="btn-outline !px-3 !py-1">Sign out</button>
           </form>
           <div className="w-full text-sm sm:order-2 sm:ml-auto sm:w-auto">
             <NavLinks />

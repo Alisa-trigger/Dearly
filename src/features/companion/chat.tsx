@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useEffect, useRef } from "react";
+import { SaveEventSuggestion } from "@/features/events/suggestion";
 import { SaveSuggestion } from "@/features/reminders/suggestion";
 import { askCompanion, type ChatState } from "./actions";
 
@@ -35,9 +36,17 @@ export function CompanionChat() {
           <div key={index}>
             <p className="tag">{message.role === "user" ? "You asked" : "Your companion"}</p>
             <p className="mt-1 break-words whitespace-pre-wrap">{message.text}</p>
-            {message.proposals?.map((p, i) => (
-              <SaveSuggestion key={i} suggestion={{ title: p.title, date: p.date, time: p.time, repeat: p.repeat, sourceEntry: p.sourceId }} />
-            ))}
+            {message.proposals?.map((p, i) =>
+              p.kind === "event" ? (
+                <SaveEventSuggestion
+                  key={i}
+                  suggestion={{ title: p.title, date: p.date, time: p.time ?? undefined, category: p.category, repeat: p.repeat, basis: p.basis, sourceEntries: p.sourceIds }}
+                />
+              ) : (
+                // A personal reminder links one entry; the first source is kept.
+                <SaveSuggestion key={i} suggestion={{ title: p.title, date: p.date, time: p.time, repeat: p.repeat, sourceEntry: p.sourceIds[0] }} />
+              ),
+            )}
             {message.sources && message.sources.length > 0 && (
               <ul className="mt-2 border-l-2 border-line pl-3">
                 {message.sources.map((source) => (

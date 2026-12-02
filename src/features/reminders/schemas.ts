@@ -22,8 +22,12 @@ export const reminderSchema = z.object({
   timezone: z.string().min(1).max(64),
   repeat: z.enum(REPEATS),
   source_entry: optionalId,
-  source_page: optionalId,
+  source_pages: z.array(z.uuid()).max(20).default([]),
+  event: optionalId,
 });
+
+/** A form can carry several source pages under one name. */
+export const reminderForm = (formData: FormData) => ({ ...Object.fromEntries(formData), source_pages: formData.getAll("source_pages") });
 
 /** What the database functions answer, in words for the person. */
 export const REMINDER_MESSAGES: Record<string, string> = {

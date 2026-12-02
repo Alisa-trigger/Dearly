@@ -2,7 +2,7 @@
 
 Per-requirement status, tests and evidence for all 293 requirements: [REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md). `MASTER_SPEC.md` stays as originally written.
 
-Last updated 2026-12-01.
+Last updated 2026-12-02.
 
 Order set by the owner on 2026-12-01: reminders, letters, voice, Understanding Cards, semantic search, Find dates, media, cleanup, password reset, space deletion, account deletion.
 
@@ -32,3 +32,14 @@ Order set by the owner on 2026-12-01: reminders, letters, voice, Understanding C
 | Clear messages when AI is off or over its limit | Implemented, unit-tested |
 | Usage limits | Per server instance, in memory. Durable limits need a migration |
 | Usage tracking | Not built |
+
+## Updated 2026-12-02
+
+| Item | State | What is missing |
+|---|---|---|
+| Reminders and recurrence | Live in the database (migration 1). Follow-up `20261202000000` pending | Owner applies it; then deploy and browser tests |
+| Upcoming Events | Implemented, locally verified | Owner applies `20261202010000` (after `20261202000000`); then deploy, live and browser tests. Milestones not built |
+| Several sources per event or reminder | Implemented, locally verified | Same migration |
+| Agent tools for reminders and events | Implemented, unit-tested with a scripted model | No real model answer yet. Needs a test key (see AI_PROVIDERS.md) or billing |
+| Light brutalist style | Done on shared styles | Full redesign still later |
+| Letters, voice, Understanding Cards, semantic search, media, cleanup, password reset, space deletion, account deletion | Not started | Next, in that order |

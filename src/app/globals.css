@@ -13,6 +13,9 @@
   --color-blush: #efd9da;
   --color-line: #e4d5c6;
   --color-taupe: #7c6a58;
+  /* Heavy outlines and hard shadows: controls should look like controls. */
+  --color-edge: #24151f;
+  --color-danger: #b3261e;
   --font-display: var(--font-cormorant), Georgia, serif;
   --font-sans: var(--font-nunito), system-ui, sans-serif;
 }
@@ -37,43 +40,94 @@
     @apply text-xl;
   }
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-rose;
+    outline: 3px solid var(--color-edge);
+    outline-offset: 3px;
   }
 }
 
 @layer components {
+  /* Cards: a thick edge and a hard shadow. */
   .sheet {
-    @apply border border-line bg-paper p-6;
-    box-shadow: 0 10px 22px -18px #4a2a4266;
+    @apply bg-paper p-6;
+    border: 2px solid var(--color-edge);
+    box-shadow: 5px 5px 0 var(--color-edge);
   }
+  /* Buttons look raised, and press down when clicked. */
   .btn,
   .btn-outline {
-    @apply inline-flex cursor-pointer items-center justify-center rounded-[3px] px-5 py-2 text-sm font-semibold transition-colors disabled:cursor-wait disabled:opacity-60;
+    @apply inline-flex cursor-pointer items-center justify-center px-5 py-2 text-sm font-bold;
+    border: 2px solid var(--color-edge);
+    border-radius: 0;
+    box-shadow: 3px 3px 0 var(--color-edge);
+    transition: transform 80ms, box-shadow 80ms, background-color 80ms;
   }
+  .btn:hover,
+  .btn-outline:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--color-edge);
+  }
+  .btn:active,
+  .btn-outline:active {
+    transform: translate(3px, 3px);
+    box-shadow: 0 0 0 var(--color-edge);
+  }
+  .btn:disabled,
+  .btn-outline:disabled {
+    @apply cursor-wait opacity-60;
+    transform: none;
+    box-shadow: none;
+  }
+  /* The main action of a screen: solid colour. */
   .btn {
-    @apply bg-plum text-white hover:bg-plum-dark;
+    @apply bg-plum text-white;
   }
+  .btn:hover {
+    @apply bg-plum-dark;
+  }
+  /* A quieter action: same shape, light fill, so it is still clearly a button. */
   .btn-outline {
-    @apply border border-plum text-plum hover:bg-blush;
+    @apply bg-paper text-edge;
   }
-  /* A line to write on, rather than a box. */
+  .btn-outline:hover {
+    @apply bg-blush;
+  }
+  /* Anything that confirms a deletion or removal lives in a dropdown form. */
+  details form .btn {
+    background-color: var(--color-danger);
+  }
+  details form .btn:hover {
+    background-color: #8f1d17;
+  }
+  /* A box to write in. */
   .input {
-    @apply w-full border-b border-plum bg-transparent px-0.5 py-2 font-normal focus:border-rose;
+    @apply w-full bg-paper px-3 py-2 font-normal;
+    border: 2px solid var(--color-edge);
+    border-radius: 0;
+  }
+  .input:focus {
+    box-shadow: 3px 3px 0 var(--color-rose);
+    outline: none;
   }
   textarea.input {
-    @apply border border-line bg-paper p-3;
+    @apply p-3;
   }
+  /* Links are always underlined, so they cannot be mistaken for plain text. */
   .link {
-    @apply font-semibold text-rose-ink underline-offset-4 hover:underline;
+    @apply font-bold text-rose-ink underline decoration-2 underline-offset-4 hover:bg-blush;
   }
+  /* A label or a status, as a small stamped chip. */
   .tag {
-    @apply text-xs font-semibold tracking-widest text-rose-ink uppercase;
+    @apply inline-block bg-blush px-1.5 py-0.5 text-xs font-bold tracking-wider text-edge uppercase;
+    border: 1.5px solid var(--color-edge);
   }
   .notice {
-    @apply border-l-2 border-rose bg-blush px-4 py-2;
+    @apply bg-blush px-4 py-2 font-semibold;
+    border: 2px solid var(--color-edge);
+    box-shadow: 3px 3px 0 var(--color-edge);
   }
   .rule-row {
-    @apply flex flex-wrap items-center justify-between gap-3 border-b border-line py-4;
+    @apply flex flex-wrap items-center justify-between gap-3 py-4;
+    border-bottom: 2px solid var(--color-edge);
   }
   .ruled {
     background-image: repeating-linear-gradient(transparent 0 31px, #e9dccd 31px 32px);

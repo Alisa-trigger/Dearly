@@ -25,8 +25,8 @@ export function CompanionPrivacyNotice() {
           entries needed are sent to Google&apos;s Gemini models. Google&apos;s terms apply to how it handles that text.
         </li>
         <li>
-          <strong>It can read your saved reminders</strong> to tell you what is coming up, and sends them to the AI when
-          it does.
+          <strong>It can read your saved reminders and events</strong> to tell you what is coming up, and sends them to the AI
+          when it does.
         </li>
         <li>
           <strong>Writing help sends what you are writing,</strong> even before you save it, and only when you press

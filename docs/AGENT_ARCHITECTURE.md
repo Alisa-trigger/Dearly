@@ -79,3 +79,11 @@ Both agents have `list_reminders` and `propose_reminder`. Neither can save.
 
 A suggestion made after the Shared Agent has been shown pages must name its source page.
 A private diary entry works the same way: deleting it deletes the reminders linked to it. A reminder survives only if the owner detaches it first ("Keep it independently"), which also lets it outlive a shared page.
+
+## Planner tools (2026-12-02)
+
+Both agents share `src/features/companion/core/planner-tools.ts` (tool definitions and proposal checks) and `planner-store.ts` (what they may read). Tools: `list_reminders`, `list_events`, `propose_reminder`, `propose_event`. Proposals carry every source id the tools returned; ids a tool did not return are dropped.
+
+The Shared Agent reads a saved reminder or event only while every source page of it is in memories. Withdrawing any one hides it from the agent (members still see it); giving permission again restores it. Removing any source page deletes the item.
+
+A person's own Personal Agent reads their own reminders and events and no one else's. An unclear date is never proposed: the agent must ask.

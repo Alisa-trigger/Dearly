@@ -207,6 +207,7 @@ describe("undo scripts", () => {
   it("remove everything the loaded reminder migrations added", async () => {
     // Newest first, and only for migrations that are loaded.
     for (const [migration, undo] of [
+      ["20261202010000_events_and_sources.sql", "20261202010000_events_and_sources_undo.sql"],
       ["20261202000000_reminder_source_links.sql", "20261202000000_reminder_source_links_undo.sql"],
       ["20261201000000_reminders.sql", "20261201000000_reminders_undo.sql"],
     ]) {

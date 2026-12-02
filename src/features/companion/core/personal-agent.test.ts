@@ -99,12 +99,32 @@ describe("personal agent guards", () => {
       generate: async () => call("answer", {}),
       json: async () => ({
         items: [
-          { label: "Monal", kind: "event", date: "2026-03-12", quote: "went to  Monal" },
-          { label: "Invented", kind: "birthday", date: "2026-01-01", quote: "my cousin was born" },
-          { label: "Bad", kind: "party", date: null, quote: "raining" },
+          { label: "Monal", category: "plan", date: "2026-03-12", basis: "explicit", quote: "went to  Monal" },
+          { label: "Invented", category: "birthday", date: "2026-01-01", basis: "explicit", quote: "my cousin was born" },
+          { label: "Bad", category: "party", date: null, basis: "explicit", quote: "raining" },
         ],
       }),
     };
     expect((await findDates(entries[0], model)).map((s) => s.label)).toEqual(["Monal"]);
+  });
+
+  it("calls a date stated only when the quoted words state it, and allows an unclear date", async () => {
+    const e = entry("e3", "2026-03-10", "Plans", "My sister's birthday is March 12. My DSA presentation is next Friday. We should celebrate soon.");
+    const model: ModelClient = {
+      generate: async () => call("answer", {}),
+      json: async () => ({
+        items: [
+          { label: "Sister's birthday", category: "birthday", date: "2027-03-12", basis: "explicit", quote: "birthday is March 12" },
+          { label: "DSA presentation", category: "exam", date: "2026-03-13", basis: "explicit", quote: "presentation is next Friday" },
+          { label: "Celebration", category: "plan", date: null, basis: "inferred", quote: "should celebrate soon" },
+        ],
+      }),
+    };
+    const found = await findDates(e, model);
+    expect(found.map((s) => [s.label, s.date, s.basis])).toEqual([
+      ["Sister's birthday", "2027-03-12", "explicit"],
+      ["DSA presentation", "2026-03-13", "inferred"], // relative words: worked out, whatever the model said
+      ["Celebration", null, "inferred"],
+    ]);
   });
 });

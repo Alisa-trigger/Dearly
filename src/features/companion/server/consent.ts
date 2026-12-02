@@ -2,7 +2,7 @@ import "server-only";
 import { requireUser } from "@/lib/auth/require-user";
 
 /** Raise this when what the companion does with data changes, so people are asked again. */
-export const CONSENT_VERSION = 3; // 2: writing help sends unsaved text. 3: reads saved reminders
+export const CONSENT_VERSION = 4; // 2: writing help sends unsaved text. 3: reads saved reminders. 4: also events
 
 /**
  * Whether this person turned the companion on. Read fresh from the auth server,

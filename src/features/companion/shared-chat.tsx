@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useEffect, useRef } from "react";
+import { SaveEventSuggestion } from "@/features/events/suggestion";
 import { SaveSuggestion } from "@/features/reminders/suggestion";
 import { askShared, type SharedState } from "./actions";
 
@@ -30,10 +31,18 @@ export function SharedChat({ spaceId, enabled }: { spaceId: string; enabled: boo
               <p className="break-words">{state.question}</p>
               <p className="tag mt-3">Companion</p>
               <p className="break-words whitespace-pre-wrap">{state.reply}</p>
-              {state.proposals?.map((p, i) => (
-                // The source page travels with it, so history access applies to the reminder too.
-                <SaveSuggestion key={`${state.question}:${i}`} spaceId={spaceId} suggestion={{ title: p.title, date: p.date, time: p.time, repeat: p.repeat, sourcePage: p.sourceId }} />
-              ))}
+              {state.proposals?.map((p, i) =>
+                // Every source page travels with it, so history and consent rules apply to what is saved.
+                p.kind === "event" ? (
+                  <SaveEventSuggestion
+                    key={`${state.question}:${i}`}
+                    spaceId={spaceId}
+                    suggestion={{ title: p.title, date: p.date, time: p.time ?? undefined, category: p.category, repeat: p.repeat, basis: p.basis, sourcePages: p.sourceIds }}
+                  />
+                ) : (
+                  <SaveSuggestion key={`${state.question}:${i}`} spaceId={spaceId} suggestion={{ title: p.title, date: p.date, time: p.time, repeat: p.repeat, sourcePages: p.sourceIds }} />
+                ),
+              )}
               {state.sources && state.sources.length > 0 && (
                 <ul className="mt-2 border-l-2 border-line pl-3">
                   {state.sources.map((source) => (

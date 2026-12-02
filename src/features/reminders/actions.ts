@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth/require-user";
-import { reminderMessage, reminderSchema } from "./schemas";
+import { reminderForm, reminderMessage, reminderSchema } from "./schemas";
 
 export type ReminderState = { error?: string; saved?: boolean };
 
@@ -16,7 +16,7 @@ const refresh = () => {
 /** Creates or changes a reminder. The database decides whether this person may. */
 export async function saveReminder(_state: ReminderState, formData: FormData): Promise<ReminderState> {
   const { supabase } = await requireUser();
-  const parsed = reminderSchema.safeParse(Object.fromEntries(formData));
+  const parsed = reminderSchema.safeParse(reminderForm(formData));
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Check the form." };
   const input = parsed.data;
   const { data, error } = await supabase.rpc("save_reminder", {
@@ -28,7 +28,8 @@ export async function saveReminder(_state: ReminderState, formData: FormData): P
     p_timezone: input.timezone,
     p_repeat: input.repeat,
     p_source_entry: input.source_entry,
-    p_source_page: input.source_page,
+    p_source_pages: input.source_pages.length ? input.source_pages : null,
+    p_event: input.event,
   });
   const status: string = error ? "error" : (data?.[0]?.status ?? "error");
   if (status !== "ok") return { error: reminderMessage(status) };

@@ -42,6 +42,7 @@ export default async function EntryPage({
       </article>
       <div className="mt-4 flex flex-wrap items-start gap-4">
         <Link href={`/diary/${entry.id}/edit`} className="btn">Edit</Link>
+        <Link href={`/events?entry=${entry.id}`} className="btn-outline">Add an event</Link>
         <Link href={`/reminders?from=${entry.id}`} className="btn-outline">Add a reminder</Link>
         <details>
           <summary className="btn-outline list-none">Delete</summary>

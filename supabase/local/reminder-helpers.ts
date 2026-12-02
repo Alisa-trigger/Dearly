@@ -1,12 +1,23 @@
 import type { BookWorld } from "./book-world";
 
-export type Extra = { id?: string | null; space?: string | null; zone?: string; repeat?: string; entry?: string | null; page?: string | null; notes?: string };
+export type Extra = {
+  id?: string | null; space?: string | null; zone?: string; repeat?: string; entry?: string | null;
+  page?: string | null; pages?: string[]; event?: string | null; notes?: string;
+};
 
 /** Small wrappers for the reminder functions, bound to a world that is created in beforeAll. */
 export function reminderHelpers(world: () => BookWorld) {
+  // Once the events migration is loaded, save_reminder takes a list of source pages and an event.
+  let multi: boolean | null = null;
+  const takesPageList = async () =>
+    (multi ??= (await world().db.query("select 1 from pg_proc where proname = 'save_reminder' and pronargs = 10")).rows.length > 0);
+
   async function save(user: string, title: string, local: string, x: Extra = {}) {
-    const rows = await world().as(user, "select * from public.save_reminder($1, $2, $3, $4, $5::timestamp, $6, $7, $8, $9)",
-      [x.id ?? null, x.space ?? null, title, x.notes ?? "", local, x.zone ?? "Asia/Karachi", x.repeat ?? "none", x.entry ?? null, x.page ?? null]);
+    const head = [x.id ?? null, x.space ?? null, title, x.notes ?? "", local, x.zone ?? "Asia/Karachi", x.repeat ?? "none", x.entry ?? null];
+    const rows = (await takesPageList())
+      ? await world().as(user, "select * from public.save_reminder($1, $2, $3, $4, $5::timestamp, $6, $7, $8, $9::uuid[], $10)",
+          [...head, x.pages ?? (x.page ? [x.page] : null), x.event ?? null])
+      : await world().as(user, "select * from public.save_reminder($1, $2, $3, $4, $5::timestamp, $6, $7, $8, $9)", [...head, x.page ?? null]);
     return rows[0] as { status: string; id: string };
   }
   const get = async (id: string) =>

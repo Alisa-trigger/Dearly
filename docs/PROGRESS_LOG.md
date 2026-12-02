@@ -303,3 +303,11 @@ Run locally: `pnpm install`, then `pnpm dev`; `pnpm check` before committing.
 - Provider switch (Vertex default; Developer API only for listed test accounts). No Developer API call made.
 - Local tests found a permission hole in the first draft (a member could edit another's shared reminder); fixed before commit.
 - Not deployed: waiting for the migration.
+
+### 35. Upcoming Events, multiple sources, agent planner tools, brutalist styling (2026-12-02)
+
+- Reminders migration `20261201000000` confirmed live (tables and four functions). Follow-up `20261202000000` (delete with entry, detach) written, not yet applied. New `20261202010000_events_and_sources.sql` (events, event reminders, every source kept) written, not applied.
+- Built: Events page (coming up, calendar, past, filters), home-page section, event forms, Find Dates saving events with stated-versus-worked-out dates, agent tools `list_events`, `propose_event`, `list_reminders`, `propose_reminder` with all sources and consent filtering. Consent version 4.
+- Light brutalist style on the shared button, input, card, tag and navigation styles; delete confirmations are red.
+- Local: 101 unit tests; reminders and events database tests 43 (new migrations loaded) and 21 (applied schema). Live: reminders permission tests passed before this change. Not run: events live tests, browser tests, any real model call.
+- Repository: a corrupt GitHub-branch pointer was repaired; the watcher was restarted.

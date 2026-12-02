@@ -457,3 +457,18 @@ Separate new requirements; they replace none of the 267.
 | OWN-05 | A | Ownership is never transferred silently or left undefined | P0 | Ownerless space has a defined read-only state | TESTED | supabase/migrations, src/features/people | pnpm test:rls 26/26, test:auth 15/15, 2026-11-29 | |
 | DEP-03 | A | Close public sign-up on the demo while account deletion is unavailable | P0 | Direct API sign-up refused | NOT STARTED | | | DEP-01 |
 | SEC-16 | A | Clear privacy notice that the Personal AI Companion can access the private diary, shown before the user enables it; companion off until enabled | P0 | Notice precedes an explicit enable action; no diary processing before it | TESTED | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Personal companion |
+
+## Upcoming Events (approved addition, decision 38)
+
+| ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
+|---|---|---|---|---|---|---|---|---|
+| EVT-01 | A | Personal upcoming events in chronological order | P0 | Own events only, repeats expanded, today first | IMPLEMENTED | src/features/events, src/app/events | Local database and unit tests 2026-12-02 | Migration 20261202010000 not applied; no browser test |
+| EVT-02 | A | Create, edit and delete events with title, description, date, time, location and category | P0 | All fields kept; birthdays, anniversaries, exams, deadlines, appointments, plans | IMPLEMENTED | src/features/events | Local database tests | Migration not applied |
+| EVT-03 | A | Past events; filter by category, whose, and date (agenda, calendar month) | P1 | Past listed; filters work | IMPLEMENTED | src/app/events | Local database and unit tests | Migration not applied |
+| EVT-04 | A | Open the diary memory an event came from | P1 | Link opens the entry; deleted with it unless detached | IMPLEMENTED | src/features/events | Local database tests | Migration not applied |
+| EVT-05 | A | Shared events: members only, creator shown, membership, history and consent rules | P0 | Outsiders, removed members and members without history see nothing; private events never shown | IMPLEMENTED | src/features/events | Local database tests | Migration not applied; no live test yet |
+| EVT-06 | A | AI event recognition by both agents: explicit or inferred, source shown, confirm before saving, no duplicates, never invented | P0 | Suggestion only; unclear date asks | IN PROGRESS | src/features/companion | Scripted-model unit tests | No real model run; billing off or test key not added |
+| EVT-07 | A | Events, reminders and milestones are separate; an event can have reminders only with confirmation | P0 | Own tables; reminders added on request | IN PROGRESS | src/features/events | Local database tests | Milestones not built (EVT-10) |
+| EVT-08 | A | Home screen: next events, today, soon, birthdays and anniversaries, shared distinct, agenda and calendar, empty state | P0 | Visible on the home page and /events | IMPLEMENTED | src/app/dashboard, src/app/events | Type check, build; no browser test yet | Migration not applied |
+| EVT-09 | A | Every source of an event or reminder kept; withdrawing any source stops AI use; deleting any source page deletes it | P0 | Several pages per item | IMPLEMENTED | supabase/migrations | Local database and unit tests | Migration not applied |
+| EVT-10 | A | Milestones as their own concept, optionally linked to an event | P1 | Separate from events and reminders | NOT STARTED | | | Needs a migration |

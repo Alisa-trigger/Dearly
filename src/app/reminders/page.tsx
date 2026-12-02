@@ -47,11 +47,12 @@ export default async function RemindersPage({ searchParams }: { searchParams: Pr
         {item.source_entry_id && (
           <> · <Link href={`/diary/${item.source_entry_id}`} className="link">From your diary</Link></>
         )}
-        {item.source_page_id && " · From a shared page"}
+        {item.source_page_ids.length > 0 && ` · From ${item.source_page_ids.length === 1 ? "a shared page" : `${item.source_page_ids.length} shared pages`}`}
+        {item.event_id && <> · <Link href="/events" className="link">For an event</Link></>}
       </p>
-      {(item.source_entry_id || item.source_page_id) && (
+      {(item.source_entry_id || item.source_page_ids.length > 0) && (
         <p className="text-sm text-muted">
-          Deleted with {item.source_entry_id ? "that entry" : "that page"}.
+          Deleted with {item.source_entry_id ? "that entry" : item.source_page_ids.length === 1 ? "that page" : "any of those pages"}.
           {canManage(item) && (
             <form action={detachReminder} className="ml-1 inline">
               <input type="hidden" name="id" value={item.id} />

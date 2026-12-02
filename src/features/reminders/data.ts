@@ -15,10 +15,14 @@ export type Reminder = {
   due_at: string;
   status: "active" | "done";
   source_entry_id: string | null;
-  source_page_id: string | null;
+  event_id: string | null;
+  /** Every shared page it came from. */
+  source_page_ids: string[];
 };
 
-const COLUMNS = "id, owner_id, space_id, created_by, title, notes, anchor_local, timezone, repeat, due_at, status, source_entry_id, source_page_id";
+const COLUMNS = "id, owner_id, space_id, created_by, title, notes, anchor_local, timezone, repeat, due_at, status, source_entry_id, event_id, reminder_sources(page_id)";
+
+type Raw = Omit<Reminder, "source_page_ids"> & { reminder_sources: { page_id: string }[] };
 
 /**
  * Reminders the signed-in person may see (Row Level Security decides), with each
@@ -39,7 +43,8 @@ export async function listReminders() {
     .order("completed_at", { ascending: false })
     .limit(50);
   if (history.error) throw new Error("Could not load reminder history.");
-  return { ready: true as const, userId, items: reminders.data as Reminder[], history: history.data };
+  const items = (reminders.data as unknown as Raw[]).map(({ reminder_sources, ...rest }) => ({ ...rest, source_page_ids: reminder_sources.map((s) => s.page_id) }));
+  return { ready: true as const, userId, items, history: history.data };
 }
 
 /** How many reminders would be deleted together with this diary entry. */

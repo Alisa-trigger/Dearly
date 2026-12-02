@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
-import { SaveSuggestion } from "@/features/reminders/suggestion";
+import { SaveEventSuggestion } from "@/features/events/suggestion";
+import { categoryLabel } from "@/features/events/format";
 import { findEntryDates, type DatesState } from "./actions";
 
 export function FindDatesPanel({ entryId }: { entryId: string }) {
@@ -25,19 +26,20 @@ export function FindDatesPanel({ entryId }: { entryId: string }) {
                 {state.suggestions.map((s, index) => (
                   <li key={index} className="border-b border-line py-3">
                     <p>
-                      <strong>{s.label}</strong> <span className="tag">{s.kind} · {s.date ?? "date unclear"}</span>
+                      <strong>{s.label}</strong> <span className="tag">{categoryLabel(s.category)}</span>
                     </p>
-                    <p className="text-sm text-muted">“{s.quote}”</p>
-                    {s.date && (
-                      <SaveSuggestion
-                        suggestion={{ title: s.label, date: s.date, time: "09:00", repeat: s.kind === "birthday" || s.kind === "anniversary" ? "yearly" : "none", sourceEntry: entryId }}
-                      />
-                    )}
+                    <p className="text-sm text-muted">The entry says: “{s.quote}”</p>
+                    <SaveEventSuggestion
+                      suggestion={{
+                        title: s.label, date: s.date, category: s.category, basis: s.basis, sourceEntries: [entryId],
+                        repeat: s.category === "birthday" || s.category === "anniversary" ? "yearly" : "none",
+                      }}
+                    />
                   </li>
                 ))}
               </ul>
               <p className="mt-2 text-sm text-muted">
-                Suggestions only. Nothing is saved unless you press Save reminder.
+                Suggestions only. Nothing is saved unless you press Save event. A date marked “worked out” was calculated from words like “next Friday”, so check it.
               </p>
             </>
           )}
