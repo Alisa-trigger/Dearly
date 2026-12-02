@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { listSpaces } from "@/features/people/data";
-import { completeReminder, deleteReminder, reopenReminder } from "@/features/reminders/actions";
+import { completeReminder, deleteReminder, detachReminder, reopenReminder } from "@/features/reminders/actions";
 import { listReminders, type Reminder } from "@/features/reminders/data";
 import { formatDue, groupReminders, splitLocal } from "@/features/reminders/format";
 import { ReminderNotifier } from "@/features/reminders/notifier";
@@ -11,6 +11,7 @@ import { SubmitButton } from "@/components/submit-button";
 
 const DONE_MESSAGES: Record<string, string> = {
   saved: "Reminder saved.", completed: "Marked as done.", reopened: "Reopened.", deleted: "Reminder deleted.",
+  detached: "Detached. It now stays even if the original is deleted.",
 };
 
 type Search = { edit?: string; from?: string; ok?: string; problem?: string };
@@ -46,7 +47,19 @@ export default async function RemindersPage({ searchParams }: { searchParams: Pr
         {item.source_entry_id && (
           <> · <Link href={`/diary/${item.source_entry_id}`} className="link">From your diary</Link></>
         )}
+        {item.source_page_id && " · From a shared page"}
       </p>
+      {(item.source_entry_id || item.source_page_id) && (
+        <p className="text-sm text-muted">
+          Deleted with {item.source_entry_id ? "that entry" : "that page"}.
+          {canManage(item) && (
+            <form action={detachReminder} className="ml-1 inline">
+              <input type="hidden" name="id" value={item.id} />
+              <button className="link cursor-pointer">Keep it independently</button>
+            </form>
+          )}
+        </p>
+      )}
       {item.notes && <p className="mt-1 text-sm break-words whitespace-pre-wrap">{item.notes}</p>}
       <div className="mt-2 flex flex-wrap items-center gap-3">
         {item.status === "active" ? (

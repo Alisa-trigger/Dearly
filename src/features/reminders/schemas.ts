@@ -33,6 +33,6 @@ export const REMINDER_MESSAGES: Record<string, string> = {
   not_allowed: "You cannot add a reminder there.",
   not_found: "That reminder is not available to change.",
   stale: "This reminder had already changed. The list is now up to date.",
-  nothing: "There is nothing to reopen.",
+  nothing: "There is nothing to change.",
 };
 export const reminderMessage = (status: string) => REMINDER_MESSAGES[status] ?? "That did not work. Please try again.";

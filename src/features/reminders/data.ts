@@ -15,9 +15,10 @@ export type Reminder = {
   due_at: string;
   status: "active" | "done";
   source_entry_id: string | null;
+  source_page_id: string | null;
 };
 
-const COLUMNS = "id, owner_id, space_id, created_by, title, notes, anchor_local, timezone, repeat, due_at, status, source_entry_id";
+const COLUMNS = "id, owner_id, space_id, created_by, title, notes, anchor_local, timezone, repeat, due_at, status, source_entry_id, source_page_id";
 
 /**
  * Reminders the signed-in person may see (Row Level Security decides), with each
@@ -39,4 +40,16 @@ export async function listReminders() {
     .limit(50);
   if (history.error) throw new Error("Could not load reminder history.");
   return { ready: true as const, userId, items: reminders.data as Reminder[], history: history.data };
+}
+
+/** How many reminders would be deleted together with this diary entry. */
+export async function countLinkedReminders(entryId: string): Promise<number> {
+  const { supabase, userId } = await requireUser();
+  const { count, error } = await supabase
+    .from("reminders")
+    .select("id", { count: "exact", head: true })
+    .eq("owner_id", userId)
+    .eq("source_entry_id", entryId);
+  // Before the reminders migration there is nothing to count.
+  return error ? 0 : (count ?? 0);
 }

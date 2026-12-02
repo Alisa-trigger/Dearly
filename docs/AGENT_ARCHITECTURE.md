@@ -78,4 +78,4 @@ Both agents have `list_reminders` and `propose_reminder`. Neither can save.
 | The page is removed | Deleted | Nothing |
 
 A suggestion made after the Shared Agent has been shown pages must name its source page.
-Private diary entries are different: deleting one keeps the reminder and removes the link.
+A private diary entry works the same way: deleting it deletes the reminders linked to it. A reminder survives only if the owner detaches it first ("Keep it independently"), which also lets it outlive a shared page.

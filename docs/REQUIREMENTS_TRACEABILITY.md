@@ -427,7 +427,7 @@ Separate new requirements; they replace none of the 267.
 | ID | § | Requirement | Pri | Acceptance criteria | Status | Modules | Evidence | Depends / blocker |
 |---|---|---|---|---|---|---|---|---|
 | REM-01 | A | Recurring reminders | P1 | Repeats on schedule across time zones; stoppable | IMPLEMENTED | src/features/reminders | Local database and unit tests 2026-12-01 | Migration 20261201000000 not applied; no browser or live test |
-| REM-02 | A | Link reminders to originating diary entries | P1 | Link opens the entry; visible only to those who may read it | IMPLEMENTED | src/features/reminders | Local database and unit tests 2026-12-01 | Migration 20261201000000 not applied; no browser or live test |
+| REM-02 | A | Link reminders to originating diary entries | P1 | Link opens the entry; visible only to those who may read it | IMPLEMENTED | src/features/reminders | Local database tests 2026-12-02: deleted with its entry, kept only if detached | Migration 20261201000000 not applied; no browser or live test |
 | DRY-14 | A | Link diary entries to people | P1 | Add, remove and filter by person; private to the owner | NOT STARTED | | | |
 | REM-03 | A | Automatic date recognition and reminder suggestions | P1 | Suggestions only; consent rules respected | IN PROGRESS | src/features/companion | Find dates and agent proposals; scripted-model tests | No real model run on staging; migration not applied |
 | REM-04 | A | Manual date-discovery action (Find dates) | P1 | Runs on request for the chosen entry | TESTED | src/features/companion | pnpm test:ai 9/9 (real Gemini), 2026-11-29 | Personal companion |

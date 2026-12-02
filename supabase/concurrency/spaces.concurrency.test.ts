@@ -196,7 +196,7 @@ describe("simultaneous requests (real Postgres)", () => {
     return { user, setup, space, page };
   }
 
-  it.runIf(SCHEMA === "proposed")("a reminder saved and completed many times at once is saved once and completed once", async () => {
+  it("a reminder saved and completed many times at once is saved once and completed once", async () => {
     const user = await newUser();
     const clients = await Promise.all(Array.from({ length: 12 }, () => connect(user)));
     const save = (c: Client) =>

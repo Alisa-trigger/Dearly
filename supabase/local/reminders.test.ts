@@ -1,7 +1,9 @@
-/** Reminders on local Postgres: access, recurrence, history, duplicates and deletion. */
+/** Reminders on local Postgres: access, recurrence, history, duplicates and shared rules. */
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { AMNA, bookWorld, SARA, ZAIN, type BookWorld } from "./book-world";
+import { reminderHelpers, type Extra } from "./reminder-helpers";
+import { migrationFiles } from "./schema";
 
 let w: BookWorld;
 beforeAll(async () => {
@@ -10,20 +12,7 @@ beforeAll(async () => {
 afterAll(() => w.db.close());
 beforeEach(() => w.db.exec("delete from public.reminders"));
 
-type Extra = { id?: string | null; space?: string | null; zone?: string; repeat?: string; entry?: string | null; page?: string | null; notes?: string };
-async function save(user: string, title: string, local: string, x: Extra = {}) {
-  const rows = await w.as(user, "select * from public.save_reminder($1, $2, $3, $4, $5::timestamp, $6, $7, $8, $9)",
-    [x.id ?? null, x.space ?? null, title, x.notes ?? "", local, x.zone ?? "Asia/Karachi", x.repeat ?? "none", x.entry ?? null, x.page ?? null]);
-  return rows[0] as { status: string; id: string };
-}
-const get = async (id: string) =>
-  (await w.db.query<{ due: string; status: string; occurrence: number; title: string }>(
-    "select to_char(due_at at time zone timezone, 'YYYY-MM-DD HH24:MI') as due, status, occurrence, title from public.reminders where id = $1", [id])).rows[0];
-const complete = async (user: string, id: string) => {
-  const { due_at } = (await w.db.query<{ due_at: string }>("select due_at::text from public.reminders where id = $1", [id])).rows[0];
-  return w.call(user, "public.complete_reminder($1, $2::timestamptz)", [id, due_at]);
-};
-const seen = async (user: string) => (await w.as(user, "select title from public.reminders order by title")).map((r) => r.title);
+const { save, get, complete, seen } = reminderHelpers(() => w);
 
 describe("personal reminders", () => {
   it("belong to one person only, and are written only through the functions", async () => {
@@ -118,14 +107,13 @@ describe("personal reminders", () => {
     expect((await w.db.query("select 1 from public.reminder_events where reminder_id = $1", [id])).rows).toEqual([]);
   });
 
-  it("links only your own diary entry, and survives that entry's deletion", async () => {
+  it("links only your own diary entry", async () => {
     const entry = (await w.as(AMNA, "insert into public.diary_entries (body_text) values ('mine') returning id"))[0].id as string;
     expect(await save(SARA, "steal", "2030-01-01 09:00", { entry })).toMatchObject({ status: "not_allowed" });
     expect(await save(AMNA, "share", "2030-01-01 09:00", { entry, space: w.space })).toMatchObject({ status: "not_allowed" });
-    const { id } = await save(AMNA, "From diary", "2030-01-01 09:00", { entry });
-    await w.as(AMNA, "delete from public.diary_entries where id = $1", [entry]);
-    expect((await w.db.query("select source_entry_id from public.reminders where id = $1", [id])).rows).toEqual([{ source_entry_id: null }]);
+    expect(await save(AMNA, "mine", "2030-01-01 09:00", { entry })).toMatchObject({ status: "ok" });
   });
+
 });
 
 describe("shared reminders", () => {
@@ -215,10 +203,15 @@ describe("shared reminders", () => {
     expect((await w.db.query("select 1 from public.reminders")).rows).toEqual([]);
   });
 });
-
-describe("undo script", () => {
-  it("removes everything the migration added", async () => {
-    await w.db.exec(readFileSync("supabase/rollback/20261201000000_reminders_undo.sql", "utf8"));
+describe("undo scripts", () => {
+  it("remove everything the loaded reminder migrations added", async () => {
+    // Newest first, and only for migrations that are loaded.
+    for (const [migration, undo] of [
+      ["20261202000000_reminder_source_links.sql", "20261202000000_reminder_source_links_undo.sql"],
+      ["20261201000000_reminders.sql", "20261201000000_reminders_undo.sql"],
+    ]) {
+      if (migrationFiles().includes(migration)) await w.db.exec(readFileSync(`supabase/rollback/${undo}`, "utf8"));
+    }
     const { rows } = await w.db.query(
       "select (select count(*)::int from pg_tables where tablename like 'reminder%') t, (select count(*)::int from pg_proc p where p.pronamespace::regnamespace::text in ('public','private') and p.proname like '%reminder%') f",
     );

@@ -59,6 +59,12 @@ export async function reopenReminder(formData: FormData): Promise<void> {
   await act("reopen_reminder", { p_id: input.data }, "reopened");
 }
 
+export async function detachReminder(formData: FormData): Promise<void> {
+  const input = id.safeParse(formData.get("id"));
+  if (!input.success) redirect("/reminders?problem=error");
+  await act("detach_reminder_source", { p_id: input.data }, "detached");
+}
+
 export async function deleteReminder(formData: FormData): Promise<void> {
   const input = id.safeParse(formData.get("id"));
   if (!input.success) redirect("/reminders?problem=error");

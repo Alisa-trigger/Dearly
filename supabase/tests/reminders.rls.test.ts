@@ -15,6 +15,8 @@ const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
 const admin = createClient(url, process.env.SUPABASE_SECRET_KEY!, options);
 const applied = appliedMigrations.includes("20261201000000_reminders.sql");
+// The deletion-with-source rule and the detach action come from the second migration.
+const linked = appliedMigrations.includes("20261202000000_reminder_source_links.sql");
 
 type Person = { id: string; name: string; client: SupabaseClient };
 const people: Person[] = [];
@@ -53,6 +55,20 @@ describe.skipIf(!applied)("Reminders (live)", () => {
   afterAll(async () => {
     if (space) await admin.from("shared_spaces").delete().eq("id", space);
     for (const p of people) await admin.auth.admin.deleteUser(p.id);
+  });
+
+  it.runIf(linked)("is deleted with its diary entry unless detached", async () => {
+    const entry = async (body: string) => (await amna.client.from("diary_entries").insert({ body_text: body }).select("id").single()).data!.id as string;
+    const [gone, kept] = [await entry("temporary words"), await entry("more temporary words")];
+    const linked = await save(amna, "Goes with the entry", { p_source_entry: gone });
+    const detached = await save(amna, "Stays on its own", { p_source_entry: kept });
+    expect((await sara.client.rpc("detach_reminder_source", { p_id: detached.id })).data).toBe("not_found");
+    expect((await amna.client.rpc("detach_reminder_source", { p_id: detached.id })).data).toBe("ok");
+    for (const id of [gone, kept]) await amna.client.from("diary_entries").delete().eq("id", id);
+    const left = await titles(amna);
+    expect(left).toContain("Stays on its own");
+    expect(left).not.toContain("Goes with the entry");
+    expect(linked.status).toBe("ok");
   });
 
   it("keeps personal reminders private, also against direct requests", async () => {

@@ -4,6 +4,7 @@ import { FindDatesPanel } from "@/features/companion/find-dates-panel";
 import { companionStatus } from "@/features/companion/server/consent";
 import { deleteEntry } from "@/features/diary/actions";
 import { getEntry } from "@/features/diary/data";
+import { countLinkedReminders } from "@/features/reminders/data";
 import { formatEntryDate } from "@/features/diary/format";
 
 export const maxDuration = 300;
@@ -18,7 +19,7 @@ export default async function EntryPage({
   const [{ id }, { saved, failed }] = await Promise.all([params, searchParams]);
   const entry = await getEntry(id);
   if (!entry) notFound();
-  const { enabled } = await companionStatus();
+  const [{ enabled }, linked] = await Promise.all([companionStatus(), countLinkedReminders(entry.id)]);
 
   return (
     <>
@@ -47,6 +48,13 @@ export default async function EntryPage({
           <form action={deleteEntry} className="sheet mt-3">
             <input type="hidden" name="id" value={entry.id} />
             <p className="mb-3">Delete this entry for good? This cannot be undone.</p>
+            {linked > 0 && (
+              <p className="mb-3 text-sm">
+                {linked === 1 ? "1 reminder" : `${linked} reminders`} linked to this entry will be deleted too.
+                To keep {linked === 1 ? "it" : "them"}, choose &ldquo;Keep it independently&rdquo; on the{" "}
+                <Link href="/reminders" className="link">reminders page</Link> first.
+              </p>
+            )}
             <button className="btn">Yes, delete it</button>
           </form>
         </details>
