@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { disableCompanion, enableCompanion } from "@/features/companion/actions";
 import { CompanionChat } from "@/features/companion/chat";
 import { CompanionPrivacyNotice } from "@/features/companion/privacy-notice";
@@ -12,6 +13,7 @@ export default async function CompanionPage({ searchParams }: { searchParams: Pr
   return (
     <div className="mx-auto max-w-2xl">
       <h1>Companion</h1>
+      <p className="mt-1"><Link href="/companion/creator" className="link">Make or change your companion&apos;s look and personality</Link></p>
       {problem === "confirm" && <p role="alert" className="mt-2 text-red-700">Tick the box to turn your companion on.</p>}
       {problem === "save" && <p role="alert" className="mt-2 text-red-700">That could not be saved. Please try again.</p>}
 

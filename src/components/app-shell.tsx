@@ -3,12 +3,18 @@ import { redirect } from "next/navigation";
 import { Brand } from "@/components/brand";
 import { NavLinks } from "@/components/nav-links";
 import { signOut } from "@/features/auth/actions";
+import { CompanionDock } from "@/features/creature/dock";
+import { getCompanion, upcomingCounts } from "@/features/creature/data";
+import { shiftDate } from "@/features/events/format";
 import { getMyProfile } from "@/features/people/data";
 
 /** Navigation and width shared by all signed-in areas. */
 export async function AppShell({ children }: Readonly<{ children: React.ReactNode }>) {
   const profile = await getMyProfile();
   if (profile.usernamesReady && !profile.username) redirect("/welcome/username");
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi" }).format(new Date());
+  const { companion } = await getCompanion().catch(() => ({ companion: null }));
+  const soon = companion ? await upcomingCounts(today, shiftDate(today, 1)).catch(() => ({ today: 0, tomorrow: 0 })) : { today: 0, tomorrow: 0 };
 
   return (
     <>
@@ -28,6 +34,7 @@ export async function AppShell({ children }: Readonly<{ children: React.ReactNod
         </nav>
       </header>
       <main className="mx-auto max-w-[1040px] px-4 py-8">{children}</main>
+      {companion && <CompanionDock companion={companion} soon={soon} />}
     </>
   );
 }

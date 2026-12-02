@@ -219,3 +219,24 @@
 .polaroid:nth-child(3n + 2) { transform: rotate(0.8deg); }
 .polaroid:nth-child(3n) { transform: rotate(-0.4deg); }
 @media (prefers-reduced-motion: reduce) { .polaroid { transform: none; } }
+
+/* Companion creature: soft idle motion. All of it is off for people who ask for less motion. */
+.creature-svg { overflow: visible; display: block; }
+.creature-svg.animated .creature-bob { animation: creature-bob 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center bottom; }
+.creature-svg.animated .creature-eyes { animation: creature-blink 5.5s infinite; transform-box: fill-box; transform-origin: center; }
+.creature-svg.animated .creature-zzz { animation: creature-zzz 2.4s ease-in-out infinite; }
+@keyframes creature-bob { 0%, 100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-3px) scale(1.015, 0.985); } }
+@keyframes creature-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@keyframes creature-zzz { 0%, 100% { opacity: 0.3; transform: translateY(2px); } 50% { opacity: 1; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) {
+  .creature-svg.animated .creature-bob, .creature-svg.animated .creature-eyes, .creature-svg.animated .creature-zzz { animation: none; }
+}
+
+/* The companion in the corner: out of the way, never covering the page's own controls for long. */
+.companion-dock { position: fixed; right: 0.75rem; bottom: 0.75rem; z-index: 30; display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; pointer-events: none; }
+.companion-dock > * { pointer-events: auto; }
+.companion-body { background: transparent; border: 0; padding: 0; cursor: pointer; }
+.companion-body:focus-visible { outline: 3px solid var(--color-plum); outline-offset: 2px; }
+.companion-bubble { max-width: 15rem; border: 2px solid var(--color-edge); background: var(--color-paper); padding: 0.5rem 0.75rem; font-size: 0.9rem; box-shadow: 3px 3px 0 var(--color-edge); }
+.companion-menu { display: flex; flex-direction: column; gap: 0.35rem; border: 2px solid var(--color-edge); background: var(--color-paper); padding: 0.6rem 0.8rem; box-shadow: 3px 3px 0 var(--color-edge); }
+@media print { .companion-dock { display: none; } }
