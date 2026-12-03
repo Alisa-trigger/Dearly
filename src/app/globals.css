@@ -22,8 +22,10 @@
 
 @layer base {
   body {
-    @apply min-h-screen bg-ivory font-sans text-ink antialiased;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .2 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    @apply min-h-screen font-sans text-ink antialiased;
+    background-color: #fff;
+    background-image: linear-gradient(#6b5a6610 1px, transparent 1px), linear-gradient(90deg, #6b5a6610 1px, transparent 1px);
+    background-size: 32px 32px;
   }
   h1,
   h2,
@@ -249,3 +251,67 @@
 /* The shared diary lies open: two pages side by side on wide screens. */
 .demo-book { display: grid; gap: 1rem; }
 @media (min-width: 640px) { .demo-book { grid-template-columns: 1fr 1fr; border: 3px solid var(--color-edge); background: var(--color-taupe); padding: 0.75rem; } }
+
+/* Shell: five places across the top; on a phone they move to a bar at the bottom. */
+.shell-head { background: #fffffff2; border-bottom: 1px solid #ececec; }
+.places { display: flex; flex: 1; gap: 0.35rem; }
+.places a { border-radius: 10px; padding: 0.4rem 0.85rem; font-size: 0.9rem; font-weight: 700; }
+.places a:hover { background: #f3f1f4; }
+.places a[aria-current] { background: var(--color-plum); color: #fff; }
+.places-icon { display: none; }
+.rooms { order: 5; display: flex; width: 100%; gap: 1.25rem; overflow-x: auto; font-size: 0.85rem; font-weight: 600; color: var(--color-muted); white-space: nowrap; }
+.rooms a { padding-bottom: 0.2rem; border-bottom: 2px solid transparent; }
+.rooms a[aria-current] { color: var(--color-ink); border-color: var(--color-plum); }
+@media (max-width: 719px) {
+  .places { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; justify-content: space-around; background: #fff; border-top: 1px solid #e6e2e8; padding: 0.35rem 0.25rem calc(0.35rem + env(safe-area-inset-bottom)); gap: 0; }
+  .places a { display: flex; flex-direction: column; align-items: center; padding: 0.3rem 0.35rem; font-size: 0.7rem; }
+  .places-icon { display: block; font-size: 1.1rem; }
+  .shell-main { padding-bottom: 9rem; }
+  .companion-dock { bottom: 4.6rem; }
+  .companion-body svg { width: 56px; height: auto; }
+}
+
+/* Today: an open ring-bound book. */
+.today { display: grid; gap: 1rem; }
+.today-rail { display: flex; gap: 0.5rem; overflow-x: auto; }
+.today-date { display: flex; min-width: 4.5rem; flex-direction: column; align-items: center; border: 1px solid transparent; border-radius: 12px; padding: 0.4rem; font-size: 0.7rem; color: #8f8a92; }
+.today-date b { font-size: 1.2rem; line-height: 1.3; color: #333; }
+.today-date.on { background: #fff; border-color: #ececec; box-shadow: 0 2px 8px #0000000f; }
+a.today-date:hover { background: #f4f9fe; }
+.today-book { position: relative; display: grid; gap: 0.5rem; border-radius: 20px; background: #cfeafd; box-shadow: 0 0 16px 4px #a9dcfb80, 0 14px 30px #0000001a; padding: 0.5rem; }
+.today-page { display: flex; min-width: 0; flex-direction: column; gap: 1.1rem; border: 1px solid #e3e8ec; border-radius: 15px; background: linear-gradient(150deg, #fdfefe, #f7f8f9); box-shadow: inset 0 0 22px #00000008; padding: 1.5rem; }
+.today-rings { display: none; }
+.today-muted { font-size: 0.85rem; color: #77727a; }
+.today-sun { font-size: 2.6rem; line-height: 1; color: #fbbf24; }
+.today-frame { align-self: center; width: 14rem; border-radius: 9px; background: #fff; padding: 9px; box-shadow: 0 6px 20px #0000001f; }
+.today-frame svg, .today-frame img { display: block; width: 100%; aspect-ratio: 207 / 255; object-fit: cover; border-radius: 3px; }
+.today-week { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 0.7rem; color: #8f8a92; }
+.today-week span:not(.sr-only) { display: block; width: 2rem; height: 2rem; margin: 0.2rem auto 0; border-radius: 50%; font-size: 0.9rem; line-height: 2rem; color: #444; }
+.today-week .done span:not(.sr-only) { background: #e0f2fe; }
+.today-week .now span:not(.sr-only) { background: #0284c7; color: #fff; font-weight: 700; }
+.today-card { border: 1px solid #e9e9f0; border-radius: 18px; background: linear-gradient(115deg, #f4f4f8, #eeeef6 60%, #f6f4ee); box-shadow: 0 6px 18px #00000014; padding: 1.1rem 1.25rem; text-align: center; }
+.today-prompt { margin: 1rem 0; font-size: 1.1rem; font-weight: 700; line-height: 1.45; }
+.today-quiet { cursor: pointer; color: #55505a; font-weight: 600; }
+.today-quiet:hover { text-decoration: underline; }
+.today-lines { flex: 1; min-height: 16rem; width: 100%; resize: none; border: 0; background: repeating-linear-gradient(transparent 0 31px, #e6e6ea 31px 32px); line-height: 32px; background-attachment: local; }
+.today-lines::placeholder { color: #8d8891; font-style: italic; }
+.today-save { cursor: pointer; border-radius: 10px; background: var(--color-plum); color: #fff; font-weight: 700; font-size: 0.9rem; padding: 0.55rem 1.1rem; }
+.today-save:disabled { opacity: 0.6; }
+.today-tray { display: grid; gap: 1rem; margin-top: 1.75rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.today-slip { min-width: 0; border: 1px solid #e9e7ec; border-radius: 16px; background: #fff; box-shadow: 0 4px 14px #0000000d; padding: 1.1rem 1.25rem; }
+@media (min-width: 900px) {
+  .today { grid-template-columns: 5.5rem 1fr; }
+  .today-rail { flex-direction: column; overflow: visible; }
+  .today-book { grid-template-columns: 1fr 1fr; }
+  .today-page { min-height: 43rem; }
+  .today-page:first-of-type { padding-right: 2.25rem; }
+  .today-page:last-of-type { padding-left: 2.25rem; }
+  .today-rings { position: absolute; display: block; top: 0; bottom: 0; left: 50%; width: 46px; transform: translateX(-50%); }
+  .today-rings i { position: absolute; left: 0; right: 0; height: 12px; background: linear-gradient(#161616, #161616) center / 22px 4px no-repeat; }
+  .today-rings i::before, .today-rings i::after { content: ""; position: absolute; top: 0; width: 19px; height: 12px; border: 3.5px solid #161616; border-radius: 8px; background: #fff; }
+  .today-rings i::before { left: 0; }
+  .today-rings i::after { right: 0; }
+  .today-rings i:nth-child(1) { top: 6%; }
+  .today-rings i:nth-child(2) { top: 49%; }
+  .today-rings i:nth-child(3) { bottom: 6%; }
+}

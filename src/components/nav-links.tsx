@@ -3,47 +3,41 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const AREAS = [
-  { label: "Home", href: "/dashboard" },
-  { label: "My Diary", href: "/diary" },
-  { label: "Our Diary", href: "/our-diary" },
-  { label: "Memory Lane", href: "/memory-lane" },
-  { label: "Understanding", href: "/understanding" },
-  { label: "Letters", href: "/letters" },
-  { label: "Events", href: "/events" },
-  { label: "Reminders", href: "/reminders" },
-  { label: "People", href: "/people", also: "/spaces" },
-  { label: "Companion", href: "/companion" },
-  { label: "✦ Try Dearly AI", href: "/try-ai", highlight: true },
+type Page = { label: string; href: string };
+/** The five places. Every area of Dearly lives under one of them. */
+const PLACES: { label: string; icon: string; pages: Page[]; also?: string[] }[] = [
+  { label: "Today", icon: "☀", pages: [{ label: "Today", href: "/dashboard" }] },
+  { label: "My Diary", icon: "📔", pages: [{ label: "Pages", href: "/diary" }, { label: "Letters", href: "/letters" }, { label: "Memory Lane", href: "/memory-lane" }] },
+  { label: "Us", icon: "🤝", pages: [{ label: "Our Diary", href: "/our-diary" }, { label: "People", href: "/people" }, { label: "Understanding", href: "/understanding" }], also: ["/spaces"] },
+  { label: "Plans", icon: "🗓", pages: [{ label: "Events", href: "/events" }, { label: "Reminders", href: "/reminders" }] },
+  { label: "Companion", icon: "🐥", pages: [{ label: "Talk", href: "/companion" }, { label: "Look and personality", href: "/companion/creator" }, { label: "Try Dearly AI", href: "/try-ai" }] },
 ];
 
-/** Areas without an address are not built yet, so they are not links. */
+const under = (pathname: string, base: string) => pathname === base || pathname.startsWith(`${base}/`);
+
 export function NavLinks() {
   const pathname = usePathname();
+  const place = PLACES.find((p) => [...p.pages.map((page) => page.href), ...(p.also ?? [])].some((base) => under(pathname, base)));
+  // The most specific match, so the creator does not also light up "Talk".
+  const page = place?.pages.filter((p) => under(pathname, p.href)).sort((a, b) => b.href.length - a.href.length)[0];
 
   return (
-    <ul className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:gap-x-5">
-      {AREAS.map(({ label, href, also, highlight }) => {
-        if (!href) {
-          return (
-            <li key={label} className="text-muted">
-              {label} <span className="tag">soon</span>
-            </li>
-          );
-        }
-        const current = pathname.startsWith(href) || (also ? pathname.startsWith(also) : false);
-        return (
-          <li key={label}>
-            <Link
-              href={href}
-              aria-current={current ? "page" : undefined}
-              className={`inline-block border-2 border-edge px-2.5 py-1 text-sm font-bold ${current ? "bg-plum text-white shadow-[3px_3px_0_var(--color-edge)]" : highlight ? "bg-blush text-edge shadow-[3px_3px_0_var(--color-edge)] hover:bg-paper" : "bg-paper text-edge hover:bg-blush"}`}
-            >
-              {label}
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
+    <>
+      <nav aria-label="Main" className="places">
+        {PLACES.map((p) => (
+          <Link key={p.label} href={p.pages[0].href} aria-current={p === place ? "page" : undefined}>
+            <span className="places-icon" aria-hidden="true">{p.icon}</span>
+            {p.label}
+          </Link>
+        ))}
+      </nav>
+      {place && place.pages.length > 1 && (
+        <nav aria-label={place.label} className="rooms">
+          {place.pages.map((p) => (
+            <Link key={p.href} href={p.href} aria-current={p === page ? "page" : undefined}>{p.label}</Link>
+          ))}
+        </nav>
+      )}
+    </>
   );
 }

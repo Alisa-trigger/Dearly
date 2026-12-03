@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Brand } from "@/components/brand";
 import { NavLinks } from "@/components/nav-links";
 import { signOut } from "@/features/auth/actions";
 import { CompanionDock } from "@/features/creature/dock";
@@ -18,22 +17,19 @@ export async function AppShell({ children }: Readonly<{ children: React.ReactNod
 
   return (
     <>
-      <header className="border-b border-line bg-paper">
-        <nav className="mx-auto flex max-w-[1040px] flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <Brand />
-          {/* On a phone, sign out sits beside the name and the areas get their own line. */}
-          <div className="ml-auto flex items-center gap-2 text-sm sm:order-3 sm:ml-0">
-            <Link href="/account" className="btn-outline !px-3 !py-1">Account</Link>
+      <header className="shell-head">
+        <div className="mx-auto flex max-w-[1120px] flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
+          <Link href="/dashboard" className="font-display text-3xl text-plum italic">Dearly</Link>
+          <div className="ml-auto flex items-center gap-4 text-sm font-semibold sm:order-3">
+            <Link href="/account">Account</Link>
             <form action={signOut}>
-              <button className="btn-outline !px-3 !py-1">Sign out</button>
+              <button className="cursor-pointer">Sign out</button>
             </form>
           </div>
-          <div className="w-full text-sm sm:order-2 sm:ml-auto sm:w-auto">
-            <NavLinks />
-          </div>
-        </nav>
+          <NavLinks />
+        </div>
       </header>
-      <main className="mx-auto max-w-[1040px] px-4 py-8">{children}</main>
+      <main className="shell-main mx-auto max-w-[1120px] px-4 py-6">{children}</main>
       {companion && <CompanionDock companion={companion} soon={soon} />}
     </>
   );
