@@ -1,0 +1,86 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dearly: Today (design mockup)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.4 Inter,system-ui,sans-serif;color:#222;background:#fcfcfc}
+.app{position:relative;width:1200px;height:797px;margin:0 auto}
+.a{position:absolute;white-space:nowrap}
+.muted{color:#8a8a8a}.faint{color:#c4c4c4;font-style:italic}
+.logo{left:36px;top:15px;display:flex;gap:9px;align-items:center;font:italic 700 17px Inter}
+.badge{width:30px;height:30px;border-radius:8px;background:#f1ede6;display:grid;place-items:center;font-size:16px}
+.nav{left:212px;top:22px;display:flex;gap:36px;font-weight:500;font-size:13px}
+.me{right:42px;top:15px;display:flex;gap:22px;align-items:center;font-size:13px;font-weight:500}
+.rail{left:34px;top:62px;width:88px}
+.d{height:73px;text-align:center;color:#a8a8a8;font-size:11px;padding-top:7px;line-height:1.35}
+.d b{display:block;font-size:19px;color:#333}
+.d.on{background:#fff;border:1px solid #ececec;border-radius:10px;box-shadow:0 2px 8px #0000000d;margin-bottom:6px;height:75px}
+.glow{left:142px;top:63px;width:1019px;height:712px;border-radius:20px;background:#cfeafd;box-shadow:0 0 16px 4px #a9dcfb99,0 14px 30px #0000001a}
+.page{top:71px;width:498px;height:695px;border-radius:15px;background:linear-gradient(150deg,#fbfcfc,#f7f8f9);border:1px solid #e3e8ec;box-shadow:inset 0 0 22px #00000008}
+.ring{left:626px;width:46px;height:12px}
+.ring i{position:absolute;top:0;width:19px;height:12px;border:3.5px solid #161616;border-radius:8px;background:#fff}
+.ring i+i{right:0}.ring:after{content:"";position:absolute;left:15px;right:15px;top:4px;height:4px;background:#161616;border-radius:3px}
+.tool{left:563px;top:106px;width:36px;height:36px;border-radius:9px;background:#eceef0;display:grid;place-items:center}
+.frame{left:287px;top:230px;width:225px;height:273px;background:#fff;border-radius:9px;padding:9px;box-shadow:0 6px 20px #0000001f}
+.frame svg{display:block;width:207px;height:255px;border-radius:3px}
+.center{left:148px;width:498px;text-align:center}
+.day{width:43px;top:630px;text-align:center;font-size:11px;color:#b4b4b4}
+.day b{display:block;margin:3px auto 0;width:30px;height:30px;border-radius:50%;line-height:30px;font-size:14px;font-weight:500;color:#555}
+.day.on b{background:#38bdf8;color:#fff;font-weight:700}
+.card{left:700px;top:108px;width:400px;height:238px;border-radius:18px;background:linear-gradient(115deg,#f4f4f8,#eeeef6 60%,#f6f4ee);border:1px solid #e9e9f0;box-shadow:0 6px 18px #00000014}
+.line{left:700px;width:400px;height:1px;background:#ececec}
+.hint{left:700px;font-size:13.5px}
+svg.ic{width:17px;height:17px;fill:none;stroke:#555;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:1199px){.app{zoom:.325}}
+</style>
+<div class="app">
+ <div class="a logo"><span class="badge">🐥</span>Dearly</div>
+ <div class="a nav"><span>Today</span><span>My Diary</span><span>Us</span><span>Plans</span><span>Companion</span></div>
+ <div class="a me"><span>☼</span><span class="badge">🐥</span><span style="margin-left:-12px">Mira ⌄</span></div>
+ <div class="a rail">
+  <div class="d on">Today<b>3</b>Dec</div><div class="d">Wed<b>2</b>Dec</div><div class="d">Mon<b>30</b>Nov</div><div class="d">Fri<b>27</b>Nov</div><div class="d">Sun<b>22</b>Nov</div><div class="d">Sat<b>14</b>Nov</div><div class="d">2025<b>11</b>Dec</div>
+ </div>
+ <div class="a glow"></div>
+ <div class="a page" style="left:148px"></div><div class="a page" style="left:653px"></div>
+ <div class="a ring" style="top:102px"><i></i><i></i></div><div class="a ring" style="top:411px"><i></i><i></i></div><div class="a ring" style="top:721px"><i></i><i></i></div>
+
+ <svg class="a" style="left:192px;top:102px" width="46" height="46" viewBox="0 0 46 46"><g stroke="#fbbf24" stroke-width="4" stroke-linecap="round"><path d="M23 3v6M23 37v6M3 23h6M37 23h6M9 9l4 4M33 33l4 4M37 9l-4 4M9 37l4-4"/></g><circle cx="23" cy="23" r="10" fill="#fcd34d"/></svg>
+ <div class="a muted" style="left:248px;top:108px;line-height:1.5">Thursday<br>Dec 3, 2026</div>
+ <div class="a tool"><svg class="ic" viewBox="0 0 24 24"><path d="M6 4v16M12 4v16M18 4v16M3 9h6M9 15h6M15 8h6"/></svg></div>
+
+ <div class="a frame"><svg viewBox="0 0 207 255" preserveAspectRatio="none" aria-label="Original illustration: someone in a flower field under a big cloud">
+  <defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5b9fe0"/><stop offset="1" stop-color="#bfe0f5"/></linearGradient></defs>
+  <rect width="207" height="255" fill="url(#s)"/>
+  <g fill="#fff"><circle cx="118" cy="62" r="38"/><circle cx="150" cy="92" r="36"/><circle cx="95" cy="100" r="34"/><circle cx="124" cy="118" r="38"/><circle cx="68" cy="124" r="22"/><circle cx="170" cy="126" r="24"/></g>
+  <rect y="136" width="207" height="30" fill="#3f86c4"/><path d="M0 164Q60 148 120 162T207 156V255H0Z" fill="#5f8a3c"/>
+  <g id="f"></g>
+  <path d="M96 150q6-6 10 0l8 30q-12 6-24 0Z" fill="#e8806a"/><circle cx="101" cy="142" r="7" fill="#f3c9a8"/><path d="M95 141q2-12 13-6l7 9-8-2Z" fill="#6b3b28"/>
+ </svg></div>
+ <div class="a center muted" style="top:524px;font-size:13px">Somewhere the whole world is flowers</div>
+
+ <div class="a day" style="left:296px">Mon<b>30</b></div><div class="a day" style="left:339px">Tue<b>1</b></div><div class="a day" style="left:382px">Wed<b>2</b></div><div class="a day on" style="left:425px">Thu<b>3</b></div><div class="a day" style="left:468px">Fri<b>4</b></div><div class="a day" style="left:511px">Sat<b>5</b></div><div class="a day" style="left:554px">Sun<b>6</b></div>
+ <div class="a center" style="top:692px;font-weight:700">4 Day Streak</div>
+ <div class="a center muted" style="top:713px;font-size:13px">You're on fire! Keep the flame lit every day!</div>
+
+ <div class="a card"></div>
+ <div class="a muted" style="left:724px;top:131px;color:#666">🎧&nbsp; Savor the Moment</div><div class="a" style="right:124px;top:131px;color:#666">10:00 PM</div>
+ <div class="a" style="left:700px;width:400px;top:176px;text-align:center;font:700 17px/1.5 Inter">I slow down to notice the small<br>kind things people do for me<br>and keep one of them.</div>
+ <div class="a" style="left:850px;top:300px;display:flex;gap:20px">
+  <svg class="ic" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+  <svg class="ic" viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.500A4 4 0 0 1 12 7a4 4 0 0 1 8 2.5C20 15 12 20 12 20Z"/></svg>
+  <svg class="ic" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M6 12H5v8h14v-8h-1"/></svg>
+ </div>
+
+ <div class="a hint faint" style="top:390px">✍️ Use the card's prompt to take a small action, make a</div>
+ <div class="a hint faint" style="top:421px">decision, affirm a belief, or reflect on an idea, and write it</div>
+ <div class="a hint faint" style="top:452px">down:</div>
+ <div class="a hint faint" style="top:476px">Feel free to journal your current thoughts or anything else</div>
+ <div class="a hint faint" style="top:506px">you'd like...</div>
+ <div class="a line" style="top:413px"></div><div class="a line" style="top:444px"></div><div class="a line" style="top:473px"></div><div class="a line" style="top:500px"></div><div class="a line" style="top:530px"></div><div class="a line" style="top:561px"></div><div class="a line" style="top:592px"></div><div class="a line" style="top:623px"></div><div class="a line" style="top:654px"></div>
+ <div class="a faint" style="left:700px;top:716px;font-size:13px">◎&nbsp; Where are you right now...</div>
+</div>
+<script>
+// flowers
+let h="",r=7;const n=()=>(r=(r*16807)%2147483647)/2147483647;
+for(let i=0;i<420;i++){const y=165+n()*90,x=n()*207,s=.8+(y-165)/40;h+=`<circle cx="${x}" cy="${y}" r="${s}" fill="${n()<.8?'#fbd23c':'#fff3b0'}"/>`}
+document.getElementById("f").innerHTML=h;
+</script>
