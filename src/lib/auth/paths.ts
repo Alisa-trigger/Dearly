@@ -1,4 +1,4 @@
-const PROTECTED = ["/dashboard", "/account", "/diary", "/people", "/spaces", "/welcome", "/companion", "/our-diary", "/reminders", "/events", "/letters", "/understanding"];
+const PROTECTED = ["/dashboard", "/account", "/diary", "/people", "/spaces", "/welcome", "/companion", "/our-diary", "/reminders", "/events", "/letters", "/understanding", "/try-ai"];
 const GUEST_ONLY = ["/login", "/register"];
 
 const matches = (pathname: string, bases: string[]) =>

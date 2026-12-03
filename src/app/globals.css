@@ -240,3 +240,12 @@
 .companion-bubble { max-width: 15rem; border: 2px solid var(--color-edge); background: var(--color-paper); padding: 0.5rem 0.75rem; font-size: 0.9rem; box-shadow: 3px 3px 0 var(--color-edge); }
 .companion-menu { display: flex; flex-direction: column; gap: 0.35rem; border: 2px solid var(--color-edge); background: var(--color-paper); padding: 0.6rem 0.8rem; box-shadow: 3px 3px 0 var(--color-edge); }
 @media print { .companion-dock { display: none; } }
+
+/* "Try Dearly AI": the sample memory world. */
+.demo-note { border: 2px solid var(--color-edge); background: var(--color-blush); padding: 1rem 1.25rem; box-shadow: 4px 4px 0 var(--color-edge); }
+.demo-answer { border: 2px solid var(--color-edge); background: #fff; padding: 1rem; box-shadow: 3px 3px 0 var(--color-plum); }
+.demo-page { border: 2px solid var(--color-edge); background: var(--color-paper); padding: 0.9rem 1rem; box-shadow: 3px 3px 0 var(--color-edge); scroll-margin-top: 1rem; }
+.demo-page:target { background: var(--color-blush); box-shadow: 6px 6px 0 var(--color-plum); }
+/* The shared diary lies open: two pages side by side on wide screens. */
+.demo-book { display: grid; gap: 1rem; }
+@media (min-width: 640px) { .demo-book { grid-template-columns: 1fr 1fr; border: 3px solid var(--color-edge); background: var(--color-taupe); padding: 0.75rem; } }

@@ -44,6 +44,19 @@ export async function withRetry<T>(call: () => Promise<T>): Promise<T> {
 /** `usernames`: the asker and everyone whose words could be sent (see provider.ts). */
 export function geminiModel(usernames: (string | null)[]): ModelClient {
   assertProviderAllows(usernames);
+  return connect();
+}
+
+/**
+ * For "Try Dearly AI" only. It skips the test-account check because everything that demo
+ * sends is invented (features/demo). Never use it where a real person's words could be sent;
+ * features/demo/ask.test.ts fails if anything else imports it.
+ */
+export function fictionalSampleModel(): ModelClient {
+  return connect();
+}
+
+function connect(): ModelClient {
   const ai = new GoogleGenAI({ ...clientOptions(), httpOptions: { timeout: TIMEOUT_MS } });
   const model = defaultModel();
 
