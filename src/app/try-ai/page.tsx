@@ -4,6 +4,8 @@ import { PRIVATE_PAGES, SAMPLE_EVENTS, SHARED_CARDS, SHARED_PAGES } from "@/feat
 import { requireUser } from "@/lib/auth/require-user";
 
 export const metadata: Metadata = { title: "Try Dearly AI" };
+// Model calls can take a while.
+export const maxDuration = 300;
 
 const day = (date: string) =>
   new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`));
