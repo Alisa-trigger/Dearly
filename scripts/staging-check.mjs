@@ -480,6 +480,7 @@ try {
   await a.go("/dashboard");
   await a.shot("desktop-home");
 
+  await a.evaluate(`document.querySelector('[aria-label="Profile"]')?.click()`);
   await a.click("Sign out");
   check("sign out returns to sign in", await a.at("/login"));
   await a.go("/diary");
