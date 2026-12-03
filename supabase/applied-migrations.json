@@ -13,5 +13,6 @@
   "20261204000000_account_and_space_lifecycle.sql",
   "20261205000000_milestones.sql",
   "20261206000000_diary_media.sql",
-  "20261207000000_companion_profiles.sql"
+  "20261207000000_companion_profiles.sql",
+  "20261208000000_demo_limits.sql"
 ]
