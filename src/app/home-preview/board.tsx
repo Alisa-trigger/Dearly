@@ -15,13 +15,13 @@ const NAV: { href: string; label: string; icon: keyof typeof ICONS }[] = [
 
 // Made-up week, for the design only.
 const WEEK = [
-  { day: "Mon", date: 30, tone: "pink", lines: ["slow start", "called Ammi"], sticker: "flower" },
-  { day: "Tue", date: 1, tone: "blue", lines: ["first tea outside"], picture: "tea" },
-  { day: "Wed", date: 2, tone: "yellow", lines: ["cardamom bread", "it actually rose!"], sticker: "cherry" },
-  { day: "Thu", date: 3, tone: "lilac", lines: ["write to Noor", "evening walk"], sticker: "cat", today: true },
-  { day: "Fri", date: 4, tone: "mint", lines: ["dinner at 8"], picture: "window" },
-  { day: "Sat", date: 5, tone: "peach", lines: ["market steps", "buy film"], sticker: "sun" },
-  { day: "Sun", date: 6, tone: "pink", lines: ["rest. really."], picture: "hills" },
+  { day: "mon", date: "nov 30", title: "slow start, called Ammi", tag: "page", sticker: "flower" },
+  { day: "tue", date: "dec 1", title: "first tea outside", tag: "photo", picture: "tea" },
+  { day: "wed", date: "dec 2", title: "the cardamom bread actually rose", tag: "page", sticker: "cherry" },
+  { day: "thu", date: "dec 3", title: "write to Noor, evening walk", tag: "today", sticker: "cat", today: true },
+  { day: "fri", date: "dec 4", title: "dinner at 8", tag: "plan", picture: "window" },
+  { day: "sat", date: "dec 5", title: "market steps, buy film", tag: "plan", sticker: "sun" },
+  { day: "sun", date: "dec 6", title: "rest. really.", tag: "plan", picture: "hills" },
 ] as const;
 
 const INKS = ["#3b3350", "#e0527a", "#4a7fd4", "#e9a21d"];
@@ -56,12 +56,6 @@ function Note({ tone, tilt, title, move, children }: { tone: string; tilt: numbe
       {children}
     </section>
   );
-}
-
-/** On a phone the week is swiped, so it opens on today. */
-function showToday(day: HTMLLIElement | null) {
-  const week = day?.parentElement;
-  if (week && week.scrollWidth > week.clientWidth) week.scrollLeft = day.offsetLeft - week.offsetLeft - (week.clientWidth - day.offsetWidth) / 2;
 }
 
 export function Board() {
@@ -137,31 +131,25 @@ export function Board() {
           </p>
         </div>
 
-        <ol className={s.week} aria-label="This week">
-          {WEEK.map((d) => (
-            <li key={d.day} className={"today" in d ? s.now : undefined} ref={"today" in d ? showToday : undefined}>
-              <p className={s.dayHead}>
-                <span>{d.day}</span>
-                <b className={s[d.tone]}>{d.date}</b>
-              </p>
-              <ul>
-                {d.lines.map((text) => (
-                  <li key={text}>{text}</li>
-                ))}
-              </ul>
-              {"picture" in d && (
-                <span className={s.photo}>
-                  <Picture of={d.picture} />
-                </span>
-              )}
-              {"sticker" in d && (
-                <span className={s.sticker}>
-                  <Sticker kind={d.sticker} />
-                </span>
-              )}
-            </li>
-          ))}
-        </ol>
+        <div className={s.spread}>
+        <section className={s.week} aria-label="This week">
+          <header>
+            <h2>this week</h2>
+            <Link href="/memory-lane">view all</Link>
+          </header>
+          <ol>
+            {WEEK.map((d) => (
+              <li key={d.day} className={"today" in d ? s.now : undefined}>
+                <div>
+                  <p className={s.entry}>{d.title}</p>
+                  <p className={s.when}>{d.day} · {d.date}</p>
+                </div>
+                <span className={s.pill}>{d.tag}</span>
+                <span className={s.thumb}>{"picture" in d ? <Picture of={d.picture} /> : <Sticker kind={d.sticker} />}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
 
         <div className={s.notes}>
           <Note tone="yellow" tilt={-2} title="This week I want to" move={!drawing}>
@@ -189,6 +177,8 @@ export function Board() {
             <small><time dateTime="2025-12-03">Wednesday, 3 December 2025</time></small>
             <Doodle kind="swirl" className={s.swirl} />
           </Note>
+        </div>
+
         </div>
 
         <svg

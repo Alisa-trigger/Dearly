@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { Caveat, Fraunces } from "next/font/google";
+import { Delius, Fraunces } from "next/font/google";
 import { Board } from "./board";
 
-const script = Caveat({ subsets: ["latin"], variable: "--font-note" });
+const script = Delius({ subsets: ["latin"], weight: "400", variable: "--font-note" });
 const title = Fraunces({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-title" });
 
 export const metadata: Metadata = { title: "Home preview · Dearly" };
