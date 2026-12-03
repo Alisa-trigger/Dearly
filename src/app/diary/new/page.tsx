@@ -8,7 +8,7 @@ export default async function NewEntryPage() {
 
   return (
     <>
-      <h1 className="text-plum-dark">New entry</h1>
+      <h1 className="text-center">New entry</h1>
       <EntryForm assistant={enabled} />
     </>
   );

@@ -1,0 +1,121 @@
+/* The diary as objects: a closed book, a ring binder, a lined page and a curve of memories.
+   Each follows its own reference picture. */
+
+.stage { border-radius: 28px; padding: 2rem 1rem; text-align: center; box-shadow: inset 0 1px 0 #ffffff1f, 0 24px 50px -26px #14182659; }
+.stage h1 { color: #fff; }
+.rounds { display: flex; justify-content: center; gap: 0.8rem; margin-top: 1.4rem; }
+.round { display: grid; width: 2.9rem; height: 2.9rem; place-items: center; border-radius: 50%; background: #e9e8ee; color: #26242c; font-size: 1.35rem; cursor: pointer; box-shadow: 0 8px 18px -6px #00000059; transition: transform 0.25s var(--ease); }
+.round:hover { transform: translateY(-3px); }
+
+/* Closed book on muted purple-grey, with its soft offset shadow. */
+.stage-cover { background: linear-gradient(170deg, #6f6d87, #5d5b76); color: #e8e6f2; perspective: 1400px; }
+.cover { position: relative; display: block; width: min(13rem, 56vw); aspect-ratio: 13 / 19; margin: 1.8rem auto 1rem; transform-style: preserve-3d; transition: transform 0.4s var(--ease); }
+.cover:hover { transform: translateY(-6px) rotate(-0.6deg); }
+.cover::before { content: ""; position: absolute; inset: 0; transform: translate(18px, 26px); border-radius: 6px 16px 16px 6px; background: #2c2b5266; filter: blur(7px); }
+.cover-pages { position: absolute; inset: 5px 3px 5px 10px; border-radius: 4px 10px 10px 4px; background: repeating-linear-gradient(90deg, #fbfaf6 0 3px, #e7e4dc 3px 4px); }
+.cover-front { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 1rem 1rem 1rem 2.2rem; border-radius: 6px 16px 16px 6px; background: linear-gradient(90deg, #1c1c1e 0 16px, #4a4a4d 16px 17px, #333336 17px); color: #e9e9ec; transform-origin: left; transition: transform 0.55s var(--ease); backface-visibility: hidden; }
+.cover-play { border-style: solid; border-width: 1.5rem 0 1.5rem 2.4rem; border-color: transparent transparent transparent #d9d9dc; }
+.cover-name { font-family: var(--font-hand); font-size: 1.15rem; line-height: 1.25; overflow-wrap: anywhere; }
+.opening .cover-front { transform: rotateY(-155deg); }
+.cover-count { font-size: 0.85rem; }
+
+/* The pages underneath, as small lined leaves. */
+.leaves { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr)); gap: 1.1rem; margin-top: 0.8rem; }
+.leaf { display: flex; height: 100%; min-width: 0; flex-direction: column; gap: 0.2rem; border-radius: 6px 14px 14px 6px; background: #fffefb; padding: 1rem 1.1rem 1rem 1.4rem; box-shadow: inset 5px 0 0 #6f6d87, var(--shadow-soft); transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease); overflow-wrap: anywhere; }
+.leaf:hover { transform: translateY(-4px); box-shadow: inset 5px 0 0 #6f6d87, 0 18px 30px -16px #1d142059; }
+.leaf-date { font-size: 0.75rem; color: var(--color-muted); }
+.leaf-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-family: var(--font-hand); color: #5a5560; }
+
+/* Reading: a dark ring binder on slate blue. */
+.stage-binder { background: #51647c; padding: 1.25rem 0.75rem 2rem; perspective: 2200px; }
+.binder-close { display: inline-block; margin-bottom: 1rem; border-radius: 999px; background: #e9e8ee; color: #26242c; padding: 0.45rem 1.1rem; font-size: 0.85rem; font-weight: 700; box-shadow: 0 8px 18px -8px #00000080; }
+.binder { position: relative; display: grid; gap: 0.5rem; border-radius: 16px; background: linear-gradient(160deg, #3a3a3e, #1d1d20); padding: 0.7rem; text-align: left; box-shadow: 0 2px 3px #00000059, 0 28px 40px -18px #0b1220b3; animation: binder-open 0.7s var(--ease) backwards; transition: transform 0.5s var(--ease), opacity 0.5s; }
+@keyframes binder-open { from { opacity: 0; transform: rotateX(14deg) scale(0.9); } }
+.closing .binder { transform: scale(0.88) rotateX(12deg); opacity: 0; }
+.leaf-page { min-width: 0; border-radius: 8px; background: repeating-linear-gradient(transparent 0 31px, #e4e6ea 31px 32px) #fcfcfa; padding: 1.4rem 1.25rem; overflow-wrap: anywhere; }
+.binder-right h1 { color: #333; font-family: var(--font-hand); font-weight: 400; font-size: 1.9rem; margin-top: 0.8rem; }
+.hand-lines { margin-top: 0.8rem; white-space: pre-wrap; font-family: var(--font-hand); font-size: 1.25rem; line-height: 32px; color: #3d3b42; }
+.clip-head { position: relative; border-bottom: 1px solid #cfd2d8; padding: 0.4rem 0 0.4rem 1.8rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #55525c; background: #fff; }
+.clip-head::before { content: ""; position: absolute; left: 0.5rem; top: -0.9rem; width: 0.65rem; height: 2.2rem; border: 2px solid #8d929b; border-radius: 999px; }
+.binder-rings { display: none; }
+.binder-lid { display: none; }
+.snaps { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.4rem 0.9rem; }
+.polaroid { position: relative; width: min(100%, 11rem); background: #fff; padding: 0.5rem 0.5rem 0.6rem; box-shadow: 0 2px 3px #0000001f, 0 12px 20px -10px #00000059; text-align: center; font-family: var(--font-hand); transition: transform 0.3s var(--ease); }
+.polaroid::before { content: ""; position: absolute; top: -0.6rem; left: 50%; width: 4rem; height: 1.2rem; transform: translateX(-50%) rotate(-3deg); background: #d9d2bdb3; }
+.polaroid img, .polaroid svg { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.polaroid:nth-child(odd) { transform: rotate(-2.2deg); }
+.polaroid:nth-child(even) { transform: rotate(1.8deg); }
+.polaroid:first-child:nth-last-child(odd) { width: 100%; max-width: 20rem; }
+.polaroid:hover { transform: rotate(0) scale(1.03); z-index: 2; }
+.snap-art { margin: 0.8rem auto 0; width: min(100%, 15rem); }
+.snap-art svg { aspect-ratio: 207 / 255; }
+.snap-remove { cursor: pointer; font-family: var(--font-sans); font-size: 0.72rem; color: var(--color-muted); text-decoration: underline; }
+.scrap { display: table; margin: 1.5rem auto 0; transform: rotate(-3deg); background: #eeece6; padding: 0.6rem 1.1rem; font-family: var(--font-hand); font-size: 1.15rem; box-shadow: 0 8px 14px -8px #00000066; }
+@media (min-width: 760px) {
+  .stage-binder { padding: 1.25rem 2rem 2.5rem; }
+  .binder { grid-template-columns: 1fr 1fr; gap: 3px; min-height: clamp(24rem, calc(100dvh - 15rem), 38rem); }
+  .binder-left { padding-right: 2.2rem; }
+  .binder-right { padding-left: 2.2rem; }
+  .binder-rings { position: absolute; display: block; top: 0.7rem; bottom: 0.7rem; left: 50%; width: 3.4rem; transform: translateX(-50%); z-index: 3; pointer-events: none; }
+  .binder-rings i { position: absolute; left: 0; right: 0; height: 0.8rem; border-radius: 999px; background: linear-gradient(#f4f5f7, #8b909a 55%, #d5d8de); box-shadow: 0 4px 6px #00000059; }
+  .binder-rings i:nth-child(1) { top: 16%; }
+  .binder-rings i:nth-child(2) { top: 50%; }
+  .binder-rings i:nth-child(3) { top: 82%; }
+  /* The front cover swings open over the right-hand page. */
+  .binder-lid { position: absolute; display: block; top: 0; bottom: 0; left: 50%; right: 0; z-index: 4; border-radius: 0 16px 16px 0; background: linear-gradient(160deg, #404045, #1d1d20); transform-origin: left; backface-visibility: hidden; pointer-events: none; animation: lid-open 0.9s var(--ease) 0.15s both; }
+  @keyframes lid-open { to { transform: rotateY(-180deg); visibility: hidden; } }
+  .closing .binder-lid { animation: lid-close 0.5s var(--ease) both; }
+  @keyframes lid-close { from { transform: rotateY(-150deg); visibility: visible; } to { transform: none; visibility: visible; } }
+}
+
+/* Writing: a white lined journal page with a thin dated header. */
+.journal { display: flex; max-width: 44rem; margin: 1rem auto 0; flex-direction: column; gap: 1rem; border: 1px solid #ececef; border-radius: 8px; background: #fff; padding: clamp(1rem, 4vw, 2.2rem); box-shadow: 0 1px 2px #0000000f, 0 22px 40px -22px #1d142059; }
+.journal-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; border-bottom: 1px solid #d8d8de; padding-bottom: 0.5rem; font-size: 0.85rem; color: #6a6670; }
+.journal-head input { background: transparent; }
+.journal-head ol { display: flex; gap: 0.25rem; font-size: 0.7rem; }
+.journal-head li { display: grid; width: 1.35rem; height: 1.35rem; place-items: center; border-radius: 50%; transition: background-color 0.3s; }
+.journal-head li.on { background: #f4b6b2; color: #5b1f2b; font-weight: 700; }
+.journal-title input { width: 100%; border-bottom: 1px solid #e6e6ea; background: transparent; padding-bottom: 0.3rem; font-family: var(--font-hand); font-size: 1.6rem; outline: none; }
+.journal-lines { display: block; width: 100%; min-height: 20rem; resize: vertical; background: repeating-linear-gradient(transparent 0 31px, #e6e6ea 31px 32px); background-attachment: local; font-family: var(--font-hand); font-size: 1.25rem; line-height: 32px; outline: none; }
+.journal-title:focus-within input { border-color: var(--color-plum); }
+.stickers { display: flex; flex-wrap: wrap; gap: 0.4rem; border-radius: 4px; background: #fdf1f3; padding: 0.75rem; transform: rotate(-0.3deg); box-shadow: 0 8px 16px -12px #00000066; }
+.stickers legend { float: left; width: 100%; font-family: var(--font-hand); font-size: 1.05rem; }
+.stickers button { width: 2.4rem; height: 2.4rem; cursor: pointer; border-radius: 50%; background: #fff; font-size: 1.25rem; box-shadow: 0 3px 8px -3px #00000040; transition: transform 0.25s var(--ease); }
+.stickers button:hover { transform: scale(1.2) rotate(-8deg); }
+
+/* Memory Lane: pages standing in a curve on dark navy. */
+.stage-lane { background: radial-gradient(120% 90% at 50% 20%, #3b4666, #232a43 70%); color: #c9cfe3; overflow: hidden; padding-inline: 0; }
+.stage-lane > p { font-size: 0.85rem; padding-inline: 1rem; }
+.years { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; margin-top: 0.9rem; }
+.years a { border-radius: 999px; background: #ffffff14; padding: 0.3rem 0.9rem; font-size: 0.85rem; font-weight: 700; transition: background-color 0.2s; }
+.years a[aria-current] { background: #fff; color: #232a43; }
+.curve { --card: min(19rem, 70vw); display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 2rem calc(50% - var(--card) / 2); margin-top: 0.5rem; perspective: 1200px; }
+.curve::-webkit-scrollbar { display: none; }
+.memory { position: relative; flex: 0 0 var(--card); height: min(26rem, 58dvh); min-height: 19rem; scroll-snap-align: center; padding-inline: 0.35rem; transform: rotateY(calc(var(--off, 0) * -26deg)) scale(calc(1 - var(--far, 0) * 0.1)); filter: brightness(calc(1 - var(--far, 0) * 0.18)); }
+.memory > * { display: flex; height: 100%; flex-direction: column; align-items: center; gap: 0.7rem; overflow: hidden; border-radius: 16px; background: #fffdf8; padding: 1.5rem 1.25rem; color: #33303a; box-shadow: 0 26px 34px -18px #000000a6; overflow-wrap: anywhere; }
+.memory strong { font-family: var(--font-display); font-size: 1.6rem; line-height: 1.15; }
+.memory-date { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #8b8794; }
+.memory-text { flex: 1; font-family: var(--font-hand); font-size: 1.2rem; line-height: 1.45; }
+.memory-event > * { background: #e7edfb; }
+.memory-milestone > * { background: #fbe9ec; }
+
+/* Short laptop screens: each object is sized from the window so it is seen whole. */
+@media (min-width: 760px) {
+  .stage-cover { padding-block: 1rem 1.25rem; }
+  .cover { width: clamp(8.5rem, calc((100dvh - 26rem) * 0.68), 13rem); margin-top: 1rem; }
+  .cover-name { font-size: 1rem; }
+  .stage-cover .rounds { margin-top: 0.75rem; }
+  .stage-binder { padding-block: 0.75rem 1.5rem; }
+  .binder-close { margin-bottom: 0.75rem; }
+  .binder { min-height: clamp(24rem, calc(100dvh - 12rem), 38rem); }
+  .snaps .polaroid:first-child:nth-last-child(odd), .snap-art { width: clamp(9rem, calc((100dvh - 21rem) * 0.7), 15rem); }
+  .stage-lane { padding-block: 1.25rem; }
+  .curve { padding-block: 1.25rem; margin-top: 0; }
+  .stage-lane .rounds { margin-top: 0.25rem; }
+  .memory { height: clamp(14rem, calc(100dvh - 25rem), 26rem); min-height: 0; }
+  .journal-lines { min-height: clamp(9rem, calc(100dvh - 32rem), 22rem); }
+}
+
+@media (min-width: 760px) {
+  .binder .snap-art.polaroid { width: clamp(9rem, calc((100dvh - 21rem) * 0.7), 15rem); }
+}

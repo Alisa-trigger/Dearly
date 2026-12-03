@@ -12,7 +12,7 @@ export default async function EditEntryPage({ params }: { params: Promise<{ id: 
 
   return (
     <>
-      <h1 className="text-plum-dark">Edit entry</h1>
+      <h1 className="text-center">Edit entry</h1>
       <EntryForm
         assistant={enabled}
         entry={{
