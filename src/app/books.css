@@ -119,3 +119,20 @@
 @media (min-width: 760px) {
   .binder .snap-art.polaroid { width: clamp(9rem, calc((100dvh - 21rem) * 0.7), 15rem); }
 }
+
+/* Us: "my life into folders", stacked on warm charcoal. */
+.stage-folders { background: #433c39; color: #d9d2cc; padding: 2rem 0 0; overflow: hidden; }
+.stage-folders > p { padding-inline: 1rem; font-size: 0.9rem; }
+.folder-card { display: table; margin: 1.2rem auto 0; transform: rotate(-1.5deg); background: #fdfaf2; color: #3b353b; padding: 0.8rem 1.2rem !important; font-family: var(--font-hand); box-shadow: 0 10px 20px -10px #000000a6; }
+.folders { margin-top: 2.5rem; text-align: left; }
+.folders li { position: relative; margin-top: -2.4rem; --folder: #d9d2c4; }
+.folders li:first-child { margin-top: 0; }
+.folders li:nth-child(4n + 2) { --folder: #cbbfae; }
+.folders li:nth-child(4n + 3) { --folder: #dfc2c0; }
+.folders li:nth-child(4n) { --folder: #c2d0dc; }
+.folder { display: block; transition: transform 0.35s var(--ease); }
+.folder:hover, .folder:focus-visible { transform: translateY(-0.8rem); }
+.folder-tab { position: relative; display: inline-block; min-width: min(15rem, 62%); max-width: 80%; margin-left: 1rem; border-radius: 12px 28px 0 0; background: var(--folder); padding: 0.7rem 1.4rem 0.4rem; color: #3b353b; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; overflow-wrap: anywhere; }
+.folders li:nth-child(even) .folder { text-align: right; }
+.folders li:nth-child(even) .folder-tab { margin: 0 1rem 0 0; border-radius: 28px 12px 0 0; text-align: left; }
+.folder-body { display: block; min-height: 6.5rem; border-radius: 14px 14px 0 0; background: var(--folder); padding: 1rem 1.6rem 2rem; color: #4d464b; font-family: var(--font-hand); font-size: 1.15rem; text-align: left; box-shadow: 0 -10px 18px -10px #00000066, inset 0 1px 0 #ffffff80; }

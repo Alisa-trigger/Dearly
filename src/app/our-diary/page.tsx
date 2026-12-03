@@ -3,31 +3,29 @@ import { listSpaces } from "@/features/people/data";
 
 export default async function OurDiaryPage() {
   const spaces = await listSpaces();
+  // Each space is a folder, and so is everything else that belongs to "us".
+  const folders = [
+    ...spaces.map((space) => ({ href: `/our-diary/${space.id}`, tab: space.name, note: "Open the book" })),
+    { href: "/understanding", tab: "Understanding cards", note: "How to care for each other" },
+    { href: "/letters", tab: "Letters", note: "Said, and not yet said" },
+    { href: "/people", tab: "People", note: spaces.length ? "Invitations and spaces" : "Create a space or answer an invitation" },
+  ];
 
   return (
-    <>
+    <div className="stage stage-folders">
       <h1>Our Diary</h1>
-      <p className="text-muted">A shared book for each of your spaces.</p>
-      {spaces.length === 0 ? (
-        <div className="sheet mt-6">
-          <p>You have no shared spaces yet.</p>
-          <p className="mt-3"><Link href="/people" className="link">Create a space or answer an invitation</Link></p>
-        </div>
-      ) : (
-        <ul className="mt-6 flex flex-wrap gap-5">
-          {spaces.map((space) => (
-            <li key={space.id}>
-              <Link
-                href={`/our-diary/${space.id}`}
-                className="flex h-48 w-36 flex-col justify-between rounded-l-sm rounded-r-lg bg-rose-ink p-4 text-ivory shadow-[inset_8px_0_0_#0000002a,0_10px_16px_-10px_#0008] transition-transform hover:-translate-y-1"
-              >
-                <span className="font-display text-xl leading-tight font-semibold break-words">{space.name}</span>
-                <span className="text-sm opacity-85">Open the book</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </>
+      <p>A shared book for each of your spaces.</p>
+      {spaces.length === 0 && <p className="folder-card">You have no shared spaces yet.</p>}
+      <ul className="folders">
+        {folders.map((folder) => (
+          <li key={folder.href}>
+            <Link href={folder.href} className="folder">
+              <span className="folder-tab">{folder.tab}</span>
+              <span className="folder-body">{folder.note}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

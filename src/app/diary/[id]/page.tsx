@@ -41,7 +41,7 @@ export default async function EntryPage({
                   <li key={p.id} className="polaroid">
                     {/* A signed, short-lived link to the person's own file. */}
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={p.url} alt={p.caption || "A photo on this entry"} loading="lazy" />
+                    <img src={p.url} alt={p.caption || "A photo on this entry"} />
                     {p.caption && <p>{p.caption}</p>}
                     <form action={deleteDiaryPhoto}>
                       <input type="hidden" name="id" value={p.id} />

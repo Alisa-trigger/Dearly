@@ -5,6 +5,7 @@ import { useState } from "react";
 import { WritingHelp } from "@/features/companion/writing-help";
 import { formatEntryDate } from "@/features/diary/format";
 import { useBook, type PageView, type SaveState } from "./use-book";
+import { Opening } from "./opening";
 
 const SAVE_LABEL: Record<SaveState, string> = {
   saved: "Saved",
@@ -64,7 +65,7 @@ export function OpenBook(props: { spaceId: string; spaceName: string; userId: st
   const [phonePage, setPhonePage] = useState<string | null>(null);
   const [showHistory, setShowHistory] = useState(false);
 
-  if (book.access === "loading") return <p role="status" className="sheet animate-pulse text-muted">Opening the book...</p>;
+  if (book.access === "loading") return <Opening />;
   if (book.access === "none") {
     return (
       <div className="sheet">
