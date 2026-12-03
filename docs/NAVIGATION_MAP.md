@@ -1,6 +1,6 @@
 # Dearly: proposed page hierarchy and navigation map
 
-**Proposal for approval. Nothing here is built.** Every current address keeps working.
+**Five places approved on 3 December 2026. The redesign is not built.** Every current address keeps working.
 
 ## The five places
 
@@ -26,7 +26,7 @@ My Diary
     Read one             /diary/[id]         binder spread, read-only
     Rewrite              /diary/[id]/edit    same page as Write
   Memory Lane            /memory-lane        curved carousel of pages
-  Unsent letters         /letters?tab=drafts
+  Letters                /letters            drafts, unsent, sent, received
     Write a letter       /letters/new
     A draft              /letters/[id]
 
@@ -36,7 +36,7 @@ Us
     Shared book          /our-diary/[spaceId]
   People                 /people             find, invite, create a space
   Understanding          /understanding      mine · shared with me
-  Letters between us     /letters?tab=inbox, ?tab=sent
+  Letters between us     the same letters, shown where one was intentionally sent or shared
     A letter for you     /letters/received/[id]
     A sent letter        /letters/[id]
 
@@ -102,9 +102,27 @@ The creature appears beside either agent, with a label naming the agent and what
 6. Plans (fixes: mobile calendar)
 7. Companion
 
-## Needs your answer
+## Decided
 
-1. Approve this hierarchy?
-2. Stickers need to be saved with a page. That is a database change, which you would apply. Is that all right?
-3. Folders, closed-book and garden pictures: where do you want each?
-4. Are the heart and the "where are you" line wanted? Both need the database change above.
+- Letters live under My Diary by default. Sharing is always explicit; a sent or shared letter also appears in that shared context. One letter system.
+- The creature is the persistent visual companion and a way in to the AI. It reads nothing and is not an agent.
+- Today brings together memories, relationships, unsaid things, shared experiences, what is coming and the companion, not only writing.
+
+## Every pillar has a home
+
+| Pillar | Home | Built today |
+|---|---|---|
+| Personal diary, photos | My Diary | yes |
+| Voice, video, attachments | My Diary | **no** |
+| Shared book | Us | yes |
+| Shared photos | Us | **database only** |
+| Companion creature | Companion, corner | yes |
+| Memory retrieval with sources | Companion, spaces | keyword only |
+| Semantic retrieval | Companion, spaces | **no** (needs billing approval) |
+| Shared understanding | Us | yes |
+| Life events, milestones | Plans, My Diary | partly (linking incomplete) |
+| Unsent and sent letters | My Diary | yes |
+| Scheduled letters, letter attachments | My Diary | **no** |
+| Memory Lane | My Diary | basic |
+| Live connection, presence | Us | partly (open book only) |
+| Shared prompts and rituals | Us, Today | **no** |
