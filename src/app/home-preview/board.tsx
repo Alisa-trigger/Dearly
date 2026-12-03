@@ -128,7 +128,7 @@ export function Board() {
             <Doodle kind="loop" className={s.loop} />
           </p>
           <h1>
-            Welcome to your week, Mira
+            Welcome to your week, <em>Mira</em>
             <Doodle kind="underline" className={s.underline} />
           </h1>
           <p className={`${s.aside} ${s.right}`}>
@@ -177,15 +177,16 @@ export function Board() {
           </Note>
           <Note tone="lilac" tilt={-1} title="From Noor" move={!drawing}>
             <p>“Save me the corner piece. I am coming on Friday.”</p>
-            <small>shared with you yesterday</small>
+            <small>shared with you · 2 December 2026</small>
           </Note>
           <Note tone="blue" tilt={2} title="Coming up" move={!drawing}>
             <p>Ammi&rsquo;s birthday</p>
-            <small>Saturday · in 2 days</small>
+            <small>Saturday, 5 December 2026</small>
             <Doodle kind="circle" className={s.circle} />
           </Note>
           <Note tone="mint" tilt={-1.5} title="A year ago" move={!drawing}>
             <p>You flew a red kite and lost it to the neem tree.</p>
+            <small><time dateTime="2025-12-03">Wednesday, 3 December 2025</time></small>
             <Doodle kind="swirl" className={s.swirl} />
           </Note>
         </div>
