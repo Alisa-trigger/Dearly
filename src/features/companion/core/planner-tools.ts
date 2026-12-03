@@ -53,6 +53,7 @@ export function makeProposal(kind: "reminder" | "event", args: Record<string, un
 }
 
 export const CARD_RULES = `
+- For a question about how to support, reach, comfort or understand someone, or what they like or need, call list_understanding_cards before answering, even if diary pages were already given.
 - list_understanding_cards shows what people chose to tell others about themselves. Each card is the owner's own words. It lists only cards you are allowed to use: someone's own, or ones they shared on purpose.
 - When you use a card, say whose it is and what it says, then mark anything that is your own idea as a suggestion. Add its id to source_ids.
 - Never diagnose, never guess someone's feelings, personality or intentions, and never treat a missing card as a fact. If nothing relevant is shared, say so.
