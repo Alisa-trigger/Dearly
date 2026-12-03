@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState, type PointerEvent } from "react";
-import { Doodle, Icon, Picture, Sticker, type ICONS } from "./art";
+import { Icon, Sticker, type ICONS } from "./art";
 import s from "./board.module.css";
 
 const NAV: { href: string; label: string; icon: keyof typeof ICONS }[] = [
@@ -16,12 +16,12 @@ const NAV: { href: string; label: string; icon: keyof typeof ICONS }[] = [
 // Made-up week, for the design only.
 const WEEK = [
   { day: "mon", date: "nov 30", title: "slow start, called Ammi", tag: "page", sticker: "flower" },
-  { day: "tue", date: "dec 1", title: "first tea outside", tag: "photo", picture: "tea" },
-  { day: "wed", date: "dec 2", title: "the cardamom bread actually rose", tag: "page", sticker: "cherry" },
+  { day: "tue", date: "dec 1", title: "first tea outside", tag: "photo", sticker: "cup" },
+  { day: "wed", date: "dec 2", title: "the cardamom bread actually rose", tag: "page", sticker: "bread" },
   { day: "thu", date: "dec 3", title: "write to Noor, evening walk", tag: "today", sticker: "cat", today: true },
-  { day: "fri", date: "dec 4", title: "dinner at 8", tag: "plan", picture: "window" },
-  { day: "sat", date: "dec 5", title: "market steps, buy film", tag: "plan", sticker: "sun" },
-  { day: "sun", date: "dec 6", title: "rest. really.", tag: "plan", picture: "hills" },
+  { day: "fri", date: "dec 4", title: "dinner at 8", tag: "plan", sticker: "moon" },
+  { day: "sat", date: "dec 5", title: "market steps, buy film", tag: "plan", sticker: "bag" },
+  { day: "sun", date: "dec 6", title: "rest. really.", tag: "plan", sticker: "heart" },
 ] as const;
 
 const INKS = ["#3b3350", "#e0527a", "#4a7fd4", "#e9a21d"];
@@ -83,11 +83,17 @@ export function Board() {
 
   return (
     <div className={s.page}>
-      <header className={`${s.glass} ${s.top}`}>
-        <Link href="/home-preview" className={s.brand}>Dearly</Link>
-        <span className={s.crumb}>Week 49 · 30 Nov to 6 Dec</span>
-        <span className={s.spacer} />
-        <span className={s.sample}>Sample data</span>
+      <div className={`${s.glass} ${s.side}`}>
+        <Link href="/home-preview" className={s.brand} aria-label="Dearly, home">D</Link>
+        <nav aria-label="Main">
+          {NAV.map((item) => (
+            <Link key={item.label} href={item.href} className={s.item} aria-current={item.label === "Today" ? "page" : undefined}>
+              <Icon name={item.icon} />
+              <span>{item.label}</span>
+            </Link>
+          ))}
+        </nav>
+        <i aria-hidden="true" />
         <details className={s.menu}>
           <summary aria-label="Options"><Icon name="dots" /></summary>
           <div className={s.drop}>
@@ -104,31 +110,14 @@ export function Board() {
             <Link href="/companion/creator">My companion</Link>
           </div>
         </details>
-      </header>
-
-      <nav className={`${s.glass} ${s.side}`} aria-label="Main">
-        {NAV.map((item) => (
-          <Link key={item.label} href={item.href} aria-current={item.label === "Today" ? "page" : undefined}>
-            <Icon name={item.icon} />
-            <span>{item.label}</span>
-          </Link>
-        ))}
-      </nav>
+      </div>
 
       <main className={s.board}>
         <div className={s.hero}>
-          <p className={s.aside}>
-            a fresh page for you
-            <Doodle kind="loop" className={s.loop} />
-          </p>
           <h1>
             Welcome to your week, <em>Mira</em>
-            <Doodle kind="underline" className={s.underline} />
           </h1>
-          <p className={`${s.aside} ${s.right}`}>
-            <Doodle kind="spark" className={s.spark} />
-            4 days kept
-          </p>
+          <p>30 November to 6 December 2026 · sample data</p>
         </div>
 
         <div className={s.spread}>
@@ -145,7 +134,7 @@ export function Board() {
                   <p className={s.when}>{d.day} · {d.date}</p>
                 </div>
                 <span className={s.pill}>{d.tag}</span>
-                <span className={s.thumb}>{"picture" in d ? <Picture of={d.picture} /> : <Sticker kind={d.sticker} />}</span>
+                <span className={s.thumb}><Sticker kind={d.sticker} /></span>
               </li>
             ))}
           </ol>
@@ -170,12 +159,14 @@ export function Board() {
           <Note tone="blue" tilt={2} title="Coming up" move={!drawing}>
             <p>Ammi&rsquo;s birthday</p>
             <small>Saturday, 5 December 2026</small>
-            <Doodle kind="circle" className={s.circle} />
           </Note>
           <Note tone="mint" tilt={-1.5} title="A year ago" move={!drawing}>
             <p>You flew a red kite and lost it to the neem tree.</p>
             <small><time dateTime="2025-12-03">Wednesday, 3 December 2025</time></small>
-            <Doodle kind="swirl" className={s.swirl} />
+          </Note>
+          <Note tone="peach" tilt={1} title="Not yet said" move={!drawing}>
+            <p>A letter to Noor, started and waiting for its ending.</p>
+            <small>draft saved · 1 December 2026</small>
           </Note>
         </div>
 

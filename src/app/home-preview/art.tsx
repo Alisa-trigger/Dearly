@@ -23,90 +23,129 @@ export function Icon({ name }: { name: keyof typeof ICONS }) {
   );
 }
 
-export function Doodle({ kind, className }: { kind: "loop" | "swirl" | "underline" | "circle" | "spark"; className?: string }) {
-  const paths = {
-    loop: ["0 0 90 50", "M4 38C24 46 52 36 48 22S26 14 34 30s36 8 50-18M72 12l12 0 0 12"],
-    swirl: ["0 0 80 30", "M3 18c8-18 20 12 28-2s20 12 28-2 14 2 18 4"],
-    underline: ["0 0 220 16", "M3 10C60 3 130 3 217 8M24 14c50-5 110-5 160-2"],
-    circle: ["0 0 120 50", "M60 5C20 3 3 15 6 27s32 20 62 17 50-14 46-26S78 2 44 7"],
-    spark: ["0 0 30 30", "M15 3v8M15 19v8M3 15h8M19 15h8"],
-  } as const;
-  return (
-    <svg viewBox={paths[kind][0]} className={className} aria-hidden="true" {...line} strokeWidth={2}>
-      <path d={paths[kind][1]} />
-    </svg>
-  );
-}
+// Pixel stickers in nude pastels. Each letter is one pixel; a dot is empty.
+const PALETTE: Record<string, string> = {
+  o: "#8f6a62", // cocoa outline
+  p: "#e8b4ad", // dusty rose
+  q: "#d69a94", // deeper rose
+  y: "#f2d9a8", // butter
+  c: "#f5e3d3", // cream
+  m: "#e3c3a8", // latte
+  b: "#c99f83", // caramel
+  s: "#cdbfd6", // mauve
+  w: "#d9cbc4", // steam
+  g: "#a9b89a", // sage
+};
 
-export function Sticker({ kind }: { kind: "cat" | "sun" | "cherry" | "flower" }) {
-  if (kind === "cat")
-    return (
-      <svg viewBox="0 0 64 60" aria-hidden="true">
-        <path d="M8 6l15 10h18L56 6l-2 26c0 14-10 24-22 24S10 46 10 32Z" fill="#8c4a52" stroke="#fff" strokeWidth="4" strokeLinejoin="round" />
-        <ellipse cx="32" cy="38" rx="15" ry="13" fill="#fdf3ea" />
-        <path d="M25 34v3M39 34v3M29 43q3 3 6 0" stroke="#4a2530" strokeWidth="2.4" fill="none" strokeLinecap="round" />
-      </svg>
-    );
-  if (kind === "sun")
-    return (
-      <svg viewBox="0 0 60 60" aria-hidden="true">
-        <rect width="60" height="60" fill="#fbe3c6" />
-        {Array.from({ length: 12 }, (_, i) => (
-          <path key={i} d="M30 30 25-12h10Z" fill="#ee7b4f" transform={`rotate(${i * 30} 30 30)`} />
-        ))}
-        <circle cx="30" cy="30" r="9" fill="#fbe3c6" />
-      </svg>
-    );
-  if (kind === "cherry")
-    return (
-      <svg viewBox="0 0 50 50" aria-hidden="true">
-        <path d="M16 32Q20 10 36 6Q30 20 34 34" fill="none" stroke="#5f8a4a" strokeWidth="2.4" />
-        <path d="M36 6q10-2 10 8-9 2-10-8Z" fill="#7fae5f" />
-        <circle cx="15" cy="37" r="9" fill="#d9435a" />
-        <circle cx="35" cy="39" r="9" fill="#c22f49" />
-        <path d="M11 34q2-3 5-2M31 36q2-3 5-2" stroke="#ffc2cb" strokeWidth="2" fill="none" strokeLinecap="round" />
-      </svg>
-    );
-  return (
-    <svg viewBox="0 0 50 50" aria-hidden="true">
-      {[0, 72, 144, 216, 288].map((turn) => (
-        <ellipse key={turn} cx="25" cy="12" rx="8.5" ry="11" fill="#f7b7cf" stroke="#fff" strokeWidth="2" transform={`rotate(${turn} 25 25)`} />
-      ))}
-      <circle cx="25" cy="25" r="7" fill="#ffd76a" />
-    </svg>
-  );
-}
+const SPRITES = {
+  flower: [
+    "............",
+    "..o..oo..o..",
+    ".opooppoopo.",
+    ".opppppppqo.",
+    ".opppppppqo.",
+    ".opppppppqo.",
+    "..oppppqqo..",
+    "...oooooo...",
+    ".....gg.....",
+    "..gg.gg.gg..",
+    "...gggggg...",
+    ".....gg.....",
+  ],
+  cup: [
+    "....w..w....",
+    "...w..w.....",
+    "....w..w....",
+    "............",
+    ".oooooooo...",
+    ".occccccooo.",
+    ".ommmmmmo.o.",
+    ".ommpmpmo.o.",
+    ".ommmpmmooo.",
+    "..ommmmo....",
+    "ooooooooooo.",
+    ".ooooooooo..",
+  ],
+  bread: [
+    "............",
+    "....oooo....",
+    "..ooccccoo..",
+    ".occmccmcco.",
+    "ocmccccccmco",
+    "occccmccccco",
+    "ommccccccmmo",
+    "ommmmmmmmmmo",
+    "obbbbbbbbbbo",
+    ".obbbbbbbbo.",
+    "..oooooooo..",
+    "............",
+  ],
+  cat: [
+    ".oo......oo.",
+    ".omo....omo.",
+    ".ommoooommo.",
+    ".ommmmmmmmo.",
+    "ommmmmmmmmmo",
+    "ommommmmommo",
+    "ommommmmommo",
+    "opmmmppmmmpo",
+    "ommmommommmo",
+    ".ommmoommmo.",
+    "..oooooooo..",
+    "............",
+  ],
+  moon: [
+    "....oooo....",
+    "..ooyyo.....",
+    ".oyyyo......",
+    ".oyyo....w..",
+    "oyyyo.......",
+    "oyyyo.......",
+    "oyyyyo......",
+    "oyyyyyoo...o",
+    ".oyyyyyyooyo",
+    ".oyyyyyyyyo.",
+    "..ooyyyyoo..",
+    "....oooo....",
+  ],
+  bag: [
+    "....oooo....",
+    "...o....o...",
+    "...o....o...",
+    ".oooooooooo.",
+    ".osssssssso.",
+    ".osssssssso.",
+    ".ossppsppso.",
+    ".osppppppso.",
+    ".osspppppso.",
+    ".ossspppsso.",
+    ".osssspssso.",
+    ".oooooooooo.",
+  ],
+  heart: [
+    "............",
+    "..ooo..ooo..",
+    ".opppoopppo.",
+    "opwppppppppo",
+    "opwppppppppo",
+    "oppppppppppo",
+    ".opppppppqo.",
+    "..oppppqqo..",
+    "...opqqqo...",
+    "....oqqo....",
+    ".....oo.....",
+    "............",
+  ],
+} as const;
 
-export function Picture({ of }: { of: "tea" | "hills" | "window" }) {
-  if (of === "tea")
-    return (
-      <svg viewBox="0 0 120 90" role="img" aria-label="A cup of tea on a pink cloth">
-        <rect width="120" height="90" fill="#f1d9d2" />
-        <ellipse cx="60" cy="52" rx="38" ry="30" fill="#fffaf3" />
-        <circle cx="60" cy="48" r="24" fill="#e9e1d6" />
-        <circle cx="60" cy="48" r="19" fill="#a8bd6a" />
-        <path d="M60 41c9-8 18 4 0 15-18-11-9-23 0-15Z" fill="#eef3d4" />
-        <path d="M83 42q15 0 10 11-4 6-13 3" fill="none" stroke="#e9e1d6" strokeWidth="6" />
-      </svg>
-    );
-  if (of === "hills")
-    return (
-      <svg viewBox="0 0 120 90" role="img" aria-label="Green hills under a pale sky">
-        <rect width="120" height="90" fill="#bfdcf2" />
-        <circle cx="92" cy="22" r="11" fill="#fff1b8" />
-        <path d="M0 58Q30 30 62 56T120 48V90H0Z" fill="#8fb27a" />
-        <path d="M0 72Q40 52 76 72T120 68V90H0Z" fill="#628a56" />
-        <path d="M28 24q6-9 15-3 9-3 11 6H24q0-3 4-3Z" fill="#fff" />
-      </svg>
-    );
+export type StickerName = keyof typeof SPRITES;
+
+export function Sticker({ kind }: { kind: StickerName }) {
   return (
-    <svg viewBox="0 0 120 90" role="img" aria-label="Evening light through a window with a plant">
-      <rect width="120" height="90" fill="#6b5a7e" />
-      <rect x="22" y="10" width="76" height="62" fill="#f6b98f" />
-      <circle cx="60" cy="52" r="15" fill="#fbe0a6" />
-      <path d="M22 62q38-14 76 0v10H22Z" fill="#a8667f" />
-      <path d="M60 10v62M22 40h76" stroke="#f4ece4" strokeWidth="4" />
-      <path d="M92 90V70q-12-2-14-14 14-2 14 12 0-18 16-18 0 18-14 20v20Z" fill="#4f7a58" />
+    <svg viewBox="-1 -1 14 14" shapeRendering="crispEdges" aria-hidden="true">
+      {SPRITES[kind].flatMap((row, y) =>
+        [...row].map((cell, x) => (cell === "." ? null : <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={PALETTE[cell]} />)),
+      )}
     </svg>
   );
 }
