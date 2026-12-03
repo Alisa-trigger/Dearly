@@ -1,0 +1,26 @@
+.side { --ink: #35303f; --soft: #77718a; position: fixed; z-index: 40; left: 0.75rem; top: 50%; display: flex; translate: 0 -50%; flex-direction: column; align-items: center; gap: 0.2rem; border: 1px solid #ffffffd9; border-radius: 999px; padding: 0.35rem; color: var(--ink); background: linear-gradient(135deg, #ffffffb3, #ffffff66); backdrop-filter: blur(18px) saturate(1.5); box-shadow: 0 1px 2px #2a22420f, 0 14px 34px -16px #2a224247; }
+.side nav { display: contents; }
+.side > i { width: 1.4rem; height: 1px; margin: 0.2rem 0; background: #35303f26; }
+.item { position: relative; display: grid; width: 2.5rem; height: 2.5rem; place-items: center; border-radius: 50%; color: var(--soft); transition: background-color 0.25s, color 0.25s; }
+.item:hover { background: #fbdde4; color: var(--ink); }
+.item[aria-current] { background: #35303f; color: #fff; box-shadow: 0 8px 14px -8px #35303f; }
+/* The name slides out beside its icon. */
+.item span { position: absolute; left: calc(100% + 0.8rem); border-radius: 999px; background: #35303f; padding: 0.25rem 0.7rem; font-size: 0.72rem; font-weight: 700; white-space: nowrap; color: #fff; opacity: 0; translate: -6px 0; pointer-events: none; transition: opacity 0.2s, translate 0.25s var(--ease); }
+.item:hover span, .item:focus-visible span { opacity: 1; translate: 0 0; }
+.menu { position: relative; }
+.menu summary { display: grid; width: 2.5rem; height: 2.5rem; cursor: pointer; place-items: center; list-style: none; border-radius: 50%; color: var(--soft); transition: background-color 0.2s; }
+.menu summary::-webkit-details-marker { display: none; }
+.menu summary:hover, .menu[open] summary { background: #fbdde4; }
+.avatar { display: grid; width: 2rem; height: 2rem; place-items: center; border-radius: 50%; background: linear-gradient(135deg, #efc3bd, #cdbfd6); font-weight: 800; font-size: 0.9rem; color: var(--ink); }
+.drop { position: absolute; left: calc(100% + 0.8rem); bottom: 0; display: flex; min-width: 12rem; flex-direction: column; border-radius: 14px; border: 1px solid #ece9f2; background: #fffffffa; padding: 0.4rem; box-shadow: 0 18px 36px -16px #2a224259; }
+.drop > *, .drop form button { border-radius: 9px; padding: 0.5rem 0.7rem; text-align: left; font-size: 0.88rem; }
+.drop form { padding: 0; }
+.drop form button { width: 100%; cursor: pointer; }
+.drop a:hover, .drop > button:hover, .drop form button:hover { background: #fbdde4; cursor: pointer; }
+
+@media (max-width: 760px) {
+  .side { left: 50%; top: auto; bottom: 0.6rem; translate: -50% 0; flex-direction: row; }
+  .side > i, .item span { display: none; }
+  .drop { left: auto; right: 0; bottom: 3.2rem; }
+}
+@media print { .side { display: none; } }

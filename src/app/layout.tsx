@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Cormorant_Garamond, Nunito_Sans, Patrick_Hand } from "next/font/google";
 import "./globals.css";
 import "./books.css";
+import "./desk.css";
 
 const display = Cormorant_Garamond({
   subsets: ["latin"],

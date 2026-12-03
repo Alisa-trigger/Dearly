@@ -2,19 +2,11 @@
 
 import Link from "next/link";
 import { useActionState, useRef, useState, type PointerEvent, type ReactNode } from "react";
-import { signOut } from "@/features/auth/actions";
+import { Rail } from "@/components/desk/rail";
 import { saveEntry, type EntryState } from "@/features/diary/actions";
 import { PROMPTS } from "../days";
-import { Icon, Sticker, type ICONS, type StickerName } from "./art";
+import { Icon, Sticker, type StickerName } from "./art";
 import s from "./board.module.css";
-
-const NAV: { href: string; label: string; icon: keyof typeof ICONS }[] = [
-  { href: "/dashboard", label: "Today", icon: "today" },
-  { href: "/diary", label: "My Diary", icon: "diary" },
-  { href: "/our-diary", label: "Us", icon: "us" },
-  { href: "/events", label: "Plans", icon: "plans" },
-  { href: "/companion", label: "Companion", icon: "companion" },
-];
 
 export type Day = { date: string; weekday: string; short: string; title: string; href: string; tag: string; sticker: StickerName; today: boolean };
 export type Line = { key: string; text: string; href: string; meta: string };
@@ -128,40 +120,9 @@ export function Board({ data, invitations, notifier }: { data: BoardData; invita
 
   return (
     <div className={s.page}>
-      <div className={`${s.glass} ${s.side}`}>
-        <nav aria-label="Main">
-          {NAV.map((item) => (
-            <Link key={item.label} href={item.href} className={s.item} aria-current={item.label === "Today" ? "page" : undefined}>
-              <Icon name={item.icon} />
-              <span>{item.label}</span>
-            </Link>
-          ))}
-        </nav>
-        <i aria-hidden="true" />
-        <details className={s.menu}>
-          <summary aria-label="Options"><Icon name="dots" /></summary>
-          <div className={s.drop}>
-            <button type="button" onClick={() => setStrokes([])}>Clear my drawing</button>
-            <Link href="/reminders">Reminders</Link>
-            <Link href="/memory-lane">Memory Lane</Link>
-            <Link href="/letters">Letters</Link>
-            <Link href="/understanding">Understanding cards</Link>
-            <Link href="/people">People</Link>
-            <Link href="/try-ai">Try Dearly AI</Link>
-          </div>
-        </details>
-        <details className={s.menu}>
-          <summary aria-label="Profile"><span className={s.avatar}>{(data.name || "D").slice(0, 1).toUpperCase()}</span></summary>
-          <div className={s.drop}>
-            <strong>{data.name || "You"}</strong>
-            <Link href="/account">Account</Link>
-            <Link href="/companion/creator">My companion</Link>
-            <form action={signOut}>
-              <button>Sign out</button>
-            </form>
-          </div>
-        </details>
-      </div>
+      <Rail name={data.name}>
+        <button type="button" onClick={() => setStrokes([])}>Clear my drawing</button>
+      </Rail>
 
       <main className={s.board}>
         <div className={s.hero}>

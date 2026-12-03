@@ -1,0 +1,61 @@
+/* Pages in the new look: dotted paper, nude pastels, pink under the pointer. */
+.desk { --ink: #35303f; --soft: #77718a; --font-hand: var(--font-note); min-height: 100dvh; padding: 0.9rem 1.5rem 2rem 5.25rem; color: var(--ink); background: radial-gradient(#b9b4c4 1.1px, transparent 1.2px) 0 0 / 22px 22px #fbfaf8; }
+.desk h1, .desk h2 { font-family: var(--font-title); letter-spacing: -0.03em; color: var(--ink); }
+.desk-main { max-width: 76rem; margin: 0 auto; }
+.desk-main > * { animation: page-in 0.5s var(--ease) backwards; }
+.desk-tabs { display: flex; max-width: 76rem; justify-content: flex-end; gap: 0.35rem; margin: 0 auto; font-family: var(--font-title); font-size: 0.8rem; font-weight: 600; }
+.desk-tabs a { border-radius: 999px; padding: 0.3rem 0.8rem; color: var(--soft); transition: background-color 0.2s; }
+.desk-tabs a:hover { background: #fbdde4; color: var(--ink); }
+.desk-tabs a[aria-current] { background: #35303f; color: #fff; }
+.desk-head h1, .desk-main > h1 { font-size: clamp(1.6rem, 2.6vw, 2.25rem); font-weight: 600; text-align: left; }
+.desk-head em { font-style: normal; font-weight: 700; color: #7a4a74; }
+.desk-head p { font-family: var(--font-title); font-size: 0.82rem; font-weight: 500; color: var(--soft); }
+
+.shelf { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; gap: 2.5rem; margin-top: 1.2rem; }
+.shelf-book { position: sticky; top: 1.5rem; display: flex; flex-direction: column; align-items: center; gap: 1.6rem; perspective: 1400px; }
+.empty-line { font-family: var(--font-note); font-size: 1.2rem; }
+
+/* The same ruler as the week on Today. */
+.ruler { margin-bottom: 1.25rem; font-family: var(--font-note); }
+.ruler h2 { border-top: 1px solid #35303f1f; padding-top: 0.5rem; font-family: var(--font-note); font-size: 1rem; font-weight: 400; letter-spacing: 0; color: var(--soft); }
+.ruler ol { position: relative; margin-top: 0.4rem; }
+.ruler ol::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 0.7rem; border-left: 1.5px solid #35303f59; background: repeating-linear-gradient(transparent 0 8px, #35303f59 8px 9px); }
+.ruler li { position: relative; }
+.ruler li::before { content: ""; position: absolute; left: 0; top: 50%; z-index: 1; width: 3.4rem; height: 2px; border-radius: 2px; background: var(--ink); rotate: -0.6deg; transition: width 0.3s var(--ease), background-color 0.3s; }
+.ruler li:nth-child(even)::before { width: 3.9rem; rotate: 0.7deg; }
+.ruler li:hover::before { width: 4.4rem; background: #e0527a; }
+.ruler a { display: grid; grid-template-columns: minmax(0, 1fr) auto 2.6rem; align-items: center; gap: 0.8rem; min-height: 3.8rem; border-radius: 12px; padding: 0.3rem 0.6rem 0.3rem 5rem; transition: background-color 0.25s; }
+.ruler a:hover, .ruler a:focus-visible { background: #fbdde4; }
+.ruler-title { display: block; overflow: hidden; font-size: 1.08rem; white-space: nowrap; text-overflow: ellipsis; }
+.ruler-date { display: block; font-size: 0.82rem; color: var(--soft); }
+.ruler-pill { border: 1.5px solid #35303f66; border-radius: 12px 10px 13px 9px; padding: 0.05rem 0.6rem; font-size: 0.76rem; color: var(--soft); }
+.ruler-thumb svg { display: block; width: 100%; }
+
+/* The book and the binder take the nude pastel palette. */
+.desk .cover { width: clamp(10rem, 18vw, 14rem); margin: 1rem 0 0; }
+.desk .cover::before { background: #8f6a6240; }
+.desk .cover-front { background: linear-gradient(90deg, #c99f9a 0 16px, #f6dedb 16px 17px, #e9c3bd 17px); color: #4d3733; }
+.desk .cover-front svg { width: 4rem; }
+.desk .stage-binder { background: none; box-shadow: none; padding-inline: 0; }
+.desk .binder { background: linear-gradient(160deg, #d9b3ab, #b98d85); box-shadow: 0 2px 3px #8f6a6240, 0 28px 40px -22px #8f6a62b3; }
+.desk .binder-lid { background: linear-gradient(160deg, #e9c3bd, #c99f9a); }
+.desk .leaf-page { background: repeating-linear-gradient(transparent 0 31px, #efe6e2 31px 32px) #fffdfa; }
+.desk .binder-close { background: #fff; border: 1px solid #e4dfe6; box-shadow: 0 8px 18px -10px #2a224266; transition: background-color 0.2s; }
+.desk .binder-close:hover { background: #fbdde4; }
+.desk .journal { max-width: 52rem; margin: 1rem 0 0; border-radius: 3px 3px 18px 3px; }
+.desk .btn { background: #35303f; }
+.desk .btn-outline:hover { background: #fbdde4; }
+.desk .input:focus { border-color: #e0a3ae; box-shadow: 0 0 0 4px #fbdde4; }
+.desk .stickers { background: #f6e6c4; }
+.desk .tag { background: #f2d3ce; }
+
+@media (max-width: 760px) {
+  .desk { padding: 0.9rem 0.9rem 8rem; }
+  .desk-tabs { justify-content: flex-start; margin-bottom: 0.6rem; }
+  .shelf { grid-template-columns: minmax(0, 1fr); }
+  .shelf-book { position: static; order: -1; }
+  .ruler a { grid-template-columns: minmax(0, 1fr) 0 2.4rem; padding-left: 3.8rem; }
+  .ruler li::before { width: 2.4rem !important; }
+  .ruler-pill { display: none; }
+  .ruler-title { white-space: normal; }
+}
