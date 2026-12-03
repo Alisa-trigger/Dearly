@@ -49,7 +49,7 @@ export function LetterForm({ values = {}, assistant }: { values?: LetterDefaults
         <label className="flex flex-col gap-1">
           <span className="text-sm font-semibold">Your letter</span>
           <textarea
-            ref={bodyBox} className="input min-h-80 font-display text-xl" name="body" value={body} maxLength={20000}
+            ref={bodyBox} className="input min-h-80 font-hand text-xl" name="body" value={body} maxLength={20000}
             onChange={(e) => setBody(e.target.value)}
           />
         </label>

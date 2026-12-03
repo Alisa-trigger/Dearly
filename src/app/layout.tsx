@@ -1,17 +1,11 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Nunito_Sans, Patrick_Hand } from "next/font/google";
+import { Delius, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import "./books.css";
 import "./desk.css";
 
-const display = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["500", "600"],
-  style: ["normal", "italic"],
-  variable: "--font-cormorant",
-});
-const body = Nunito_Sans({ subsets: ["latin"], variable: "--font-nunito" });
-const hand = Patrick_Hand({ subsets: ["latin"], weight: "400", variable: "--font-hand-face" });
+const note = Delius({ subsets: ["latin"], weight: "400", variable: "--font-note" });
+const title = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-title" });
 
 export const metadata: Metadata = {
   title: "Dearly",
@@ -20,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${hand.variable}`}>
+    <html lang="en" className={`${note.variable} ${title.variable}`}>
       <body>{children}</body>
     </html>
   );

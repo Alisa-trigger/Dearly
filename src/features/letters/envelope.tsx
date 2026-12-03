@@ -23,7 +23,7 @@ export function OpenableLetter({ id, sender, subject, wasOpened }: { id: string;
         <div className="envelope-flap" aria-hidden="true" />
         <div className="envelope-front">
           <p className="tag">From</p>
-          <p className="font-display text-2xl">{sender === null ? "A former member" : `@${sender}`}</p>
+          <p className="font-hand text-2xl">{sender === null ? "A former member" : `@${sender}`}</p>
           {subject && <p className="text-sm text-muted">{subject}</p>}
         </div>
         {!letter && <span className="envelope-seal" aria-hidden="true" />}

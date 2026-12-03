@@ -13,7 +13,7 @@ export function MovingLink({ href, className, moving, label, children }: { href:
     event.preventDefault();
     setBusy(true);
     event.currentTarget.closest("[data-book]")?.classList.add(moving);
-    setTimeout(() => router.push(href), 520);
+    setTimeout(() => router.push(href), 650);
   }
   return (
     <a href={href} className={className} aria-label={label} aria-busy={busy} onClick={go}>

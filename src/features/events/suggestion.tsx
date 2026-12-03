@@ -26,7 +26,7 @@ export function SaveEventSuggestion({ suggestion, spaceId }: { suggestion: Event
   });
 
   return (
-    <form action={action} className="mt-2 flex flex-col gap-2 border-2 border-edge bg-paper p-3">
+    <form action={action} className="mt-2 flex flex-col gap-2 border border-edge bg-paper p-3">
       <input type="hidden" name="title" value={suggestion.title} />
       <input type="hidden" name="category" value={suggestion.category} />
       <input type="hidden" name="repeat" value={suggestion.repeat} />

@@ -1,7 +1,6 @@
 /* Pages in the new look: dotted paper, nude pastels, pink under the pointer. */
-.desk { --ink: #35303f; --soft: #77718a; --font-hand: var(--font-note); min-height: 100dvh; padding: 0.9rem 1.5rem 2rem 5.25rem; color: var(--ink); background: radial-gradient(#b9b4c4 1.1px, transparent 1.2px) 0 0 / 22px 22px #fbfaf8; }
-.desk h1, .desk h2 { font-family: var(--font-title); letter-spacing: -0.03em; color: var(--ink); }
-.desk-main { max-width: 76rem; margin: 0 auto; }
+.desk { --ink: #35303f; --soft: #77718a; min-height: 100dvh; padding: 0.9rem 1.5rem 2rem 5.25rem; color: var(--ink); }
+.desk-main { max-width: 76rem; margin: 0 auto; padding-top: 0.5rem; }
 .desk-main > * { animation: page-in 0.5s var(--ease) backwards; }
 .desk-tabs { display: flex; max-width: 76rem; justify-content: flex-end; gap: 0.35rem; margin: 0 auto; font-family: var(--font-title); font-size: 0.8rem; font-weight: 600; }
 .desk-tabs a { border-radius: 999px; padding: 0.3rem 0.8rem; color: var(--soft); transition: background-color 0.2s; }
@@ -31,17 +30,11 @@
 .ruler-pill { border: 1.5px solid #35303f66; border-radius: 12px 10px 13px 9px; padding: 0.05rem 0.6rem; font-size: 0.76rem; color: var(--soft); }
 .ruler-thumb svg { display: block; width: 100%; }
 
-/* The book and the binder take the nude pastel palette. */
 .desk .cover { width: clamp(10rem, 18vw, 14rem); margin: 1rem 0 0; }
 .desk .cover::before { background: #8f6a6240; }
 .desk .cover-front { background: linear-gradient(90deg, #c99f9a 0 16px, #f6dedb 16px 17px, #e9c3bd 17px); color: #4d3733; }
 .desk .cover-front svg { width: 4rem; }
-.desk .stage-binder { background: none; box-shadow: none; padding-inline: 0; }
-.desk .binder { background: linear-gradient(160deg, #d9b3ab, #b98d85); box-shadow: 0 2px 3px #8f6a6240, 0 28px 40px -22px #8f6a62b3; }
-.desk .binder-lid { background: linear-gradient(160deg, #e9c3bd, #c99f9a); }
 .desk .leaf-page { background: repeating-linear-gradient(transparent 0 31px, #efe6e2 31px 32px) #fffdfa; }
-.desk .binder-close { background: #fff; border: 1px solid #e4dfe6; box-shadow: 0 8px 18px -10px #2a224266; transition: background-color 0.2s; }
-.desk .binder-close:hover { background: #fbdde4; }
 .desk .journal { max-width: 52rem; margin: 1rem 0 0; border-radius: 3px 3px 18px 3px; }
 .desk .btn { background: #35303f; }
 .desk .btn-outline:hover { background: #fbdde4; }
@@ -49,13 +42,34 @@
 .desk .stickers { background: #f6e6c4; }
 .desk .tag { background: #f2d3ce; }
 
+/* Plans: a pill bar, a ruled list of days and the new-event note. */
+.plan-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem; margin-top: 1rem; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 0.2rem; border: 1px solid #ffffffd9; border-radius: 999px; background: #ffffffcc; padding: 0.25rem; box-shadow: var(--shadow-soft); }
+.seg a { border-radius: 999px; padding: 0.35rem 0.9rem; font-size: 0.82rem; font-weight: 600; color: var(--soft); transition: background-color 0.2s; }
+.seg a:hover { background: #fbdde4; color: var(--ink); }
+.seg a[aria-current] { background: #35303f; color: #fff; }
+.plan-filter { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.desk .plan-filter .input { width: auto; border-radius: 999px; padding-block: 0.4rem; font-size: 0.85rem; }
+.plan-spread { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; gap: 2rem; margin-top: 1.4rem; }
+.plan { margin-top: 0.6rem; border-radius: 14px; background: #fff; padding: 0.8rem 1rem; box-shadow: var(--shadow-soft); transition: background-color 0.25s; }
+.plan:hover { background: #fbdde4; }
+.plan-note .sheet { border: 0; border-radius: 3px 3px 18px 3px; background: #f6e6c4; box-shadow: 0 1px 1px #2a22421a, 0 18px 24px -18px #2a224273; }
+.calendar { width: 100%; table-layout: fixed; margin-top: 0.8rem; border-collapse: separate; border-spacing: 4px; font-size: 0.85rem; }
+.calendar th { padding: 0.2rem; font-size: 0.72rem; color: var(--soft); }
+.calendar td { height: 4.8rem; vertical-align: top; border-radius: 10px; background: #fff; padding: 0.3rem; box-shadow: 0 1px 3px #2a22421a; }
+.calendar td:empty { background: transparent; box-shadow: none; }
+.calendar td:hover:not(:empty), .calendar td.today { background: #fbdde4; }
+
 @media (max-width: 760px) {
   .desk { padding: 0.9rem 0.9rem 8rem; }
   .desk-tabs { justify-content: flex-start; margin-bottom: 0.6rem; }
-  .shelf { grid-template-columns: minmax(0, 1fr); }
+  .shelf, .plan-spread { grid-template-columns: minmax(0, 1fr); }
   .shelf-book { position: static; order: -1; }
   .ruler a { grid-template-columns: minmax(0, 1fr) 0 2.4rem; padding-left: 3.8rem; }
   .ruler li::before { width: 2.4rem !important; }
   .ruler-pill { display: none; }
   .ruler-title { white-space: normal; }
 }
+
+/* Chips and choice tiles round off like everything else. */
+.desk [class*="border-edge"] { border-radius: 12px; }

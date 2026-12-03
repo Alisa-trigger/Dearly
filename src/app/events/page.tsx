@@ -58,7 +58,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   const row = (o: Occurrence) => {
     const event = details.get(o.event_id);
     return (
-      <li key={`${o.event_id}:${o.on_date}`} className="border-b-2 border-edge py-3">
+      <li key={`${o.event_id}:${o.on_date}`} className="plan">
         <p className="flex flex-wrap items-center gap-2">
           <span className="font-bold break-words">{o.title}</span>
           <span className="tag">{categoryLabel(o.category)}</span>
@@ -125,26 +125,30 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
     <>
       {ok && OK[ok] && <p role="status" className="notice mb-4">{OK[ok]}</p>}
       {problem && <p role="alert" className="mb-4 font-semibold text-red-700">{eventMessage(problem)}</p>}
-      <h1>Events</h1>
+      <header className="desk-head">
+        <h1>Your <em>plans</em></h1>
+        <p>Birthdays, exams, trips and the days worth keeping.</p>
+      </header>
 
-      <nav aria-label="View" className="mt-3 flex flex-wrap items-center gap-2">
-        <Link href={link(search, { view: undefined, past: undefined })} className={view !== "month" && !past ? "btn" : "btn-outline"}>Coming up</Link>
-        <Link href={link(search, { view: "month", month })} className={view === "month" ? "btn" : "btn-outline"}>Calendar</Link>
-        <Link href={link(search, { view: undefined, past: "1" })} className={view !== "month" && past ? "btn" : "btn-outline"}>Past events</Link>
+      <div className="plan-bar">
+      <nav aria-label="View" className="seg">
+        <Link href={link(search, { view: undefined, past: undefined })} aria-current={view !== "month" && !past ? "page" : undefined}>Coming up</Link>
+        <Link href={link(search, { view: "month", month })} aria-current={view === "month" ? "page" : undefined}>Calendar</Link>
+        <Link href={link(search, { view: undefined, past: "1" })} aria-current={view !== "month" && past ? "page" : undefined}>Past events</Link>
       </nav>
-      <form className="mt-3 flex flex-wrap items-end gap-3" aria-label="Filter">
+      <form className="plan-filter" aria-label="Filter">
         {view === "month" && <input type="hidden" name="view" value="month" />}
         {view === "month" && <input type="hidden" name="month" value={month} />}
         {past && <input type="hidden" name="past" value="1" />}
-        <label className="flex flex-col gap-1">
-          <span className="text-sm font-semibold">Kind</span>
+        <label>
+          <span className="sr-only">Kind</span>
           <select className="input !w-auto" name="category" defaultValue={filter.category ?? ""}>
             <option value="">All kinds</option>
             {CATEGORIES.map((c) => <option key={c} value={c}>{CATEGORY_LABELS[c]}</option>)}
           </select>
         </label>
-        <label className="flex flex-col gap-1">
-          <span className="text-sm font-semibold">Whose</span>
+        <label>
+          <span className="sr-only">Whose</span>
           <select className="input !w-auto" name="scope" defaultValue={scope}>
             <option value="all">Mine and shared</option>
             <option value="me">Only mine</option>
@@ -153,25 +157,26 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
         </label>
         <button className="btn-outline">Filter</button>
       </form>
+      </div>
 
-      <div className="mt-6 grid gap-8 md:grid-cols-[1.4fr_1fr]">
+      <div className="plan-spread">
         <div>
           {view === "month" ? (
             <section aria-label="Calendar">
               <p className="flex flex-wrap items-center gap-3">
                 <Link href={link(search, { month: shiftMonth(month, -1) })} className="btn-outline" aria-label="Earlier month">‹</Link>
-                <strong className="font-display text-2xl">{monthLabel(month)}</strong>
+                <strong className="text-xl">{monthLabel(month)}</strong>
                 <Link href={link(search, { month: shiftMonth(month, 1) })} className="btn-outline" aria-label="Later month">›</Link>
               </p>
-              <table className="mt-3 w-full table-fixed border-collapse border-2 border-edge text-sm">
+              <table className="calendar">
                 <thead>
-                  <tr>{["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <th key={d} className="border-2 border-edge bg-blush p-1">{d}</th>)}</tr>
+                  <tr>{["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <th key={d}>{d}</th>)}</tr>
                 </thead>
                 <tbody>
                   {monthGrid(month).map((week, i) => (
                     <tr key={i}>
                       {week.map((cell, j) => (
-                        <td key={j} className={`h-20 border-2 border-edge p-1 align-top ${cell.date === today ? "bg-blush" : "bg-paper"}`}>
+                        <td key={j} className={cell.date === today ? "today" : undefined}>
                           {cell.date && (
                             <>
                               <span className="font-bold">{Number(cell.date.slice(8))}</span>
@@ -205,7 +210,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
             </section>
           ))}
         </div>
-        <div>
+        <div className="plan-note">
           <EventForm
             key={editing?.id ?? entry ?? "new"}
             spaces={spaces}

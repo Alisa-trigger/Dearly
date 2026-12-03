@@ -14,21 +14,19 @@ export default function HomePage() {
         <Brand />
         <Link href="/login" className="link">Sign in</Link>
       </header>
-      <main className="mt-10 grid gap-10 md:grid-cols-[1fr_1fr]">
-        <section className="bg-plum px-8 py-14 text-ivory shadow-[inset_14px_0_0_#0002]">
-          <h1 className="text-5xl text-ivory">More than a diary.</h1>
-          <p className="mt-3 font-display text-2xl text-blush italic">A little world between people.</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/register" className="btn bg-paper text-plum hover:bg-blush">Create an account</Link>
-            <Link href="/login" className="btn border border-blush bg-transparent">I have an account</Link>
-          </div>
-        </section>
-        <ul>
-          {AREAS.map((area) => (
-            <li key={area.title} className="border-b border-line py-5">
-              <p className="tag">{area.state}</p>
-              <h2 className="mt-1">{area.title}</h2>
-              <p className="text-muted">{area.text}</p>
+      <main className="mt-12">
+        <h1 className="!text-5xl">More than a <em className="text-[#7a4a74] not-italic">diary.</em></h1>
+        <p className="mt-2 font-hand text-2xl">A little world between people.</p>
+        <p className="mt-6 flex flex-wrap gap-3">
+          <Link href="/register" className="btn">Create an account</Link>
+          <Link href="/login" className="btn-outline">I have an account</Link>
+        </p>
+        <ul className="mt-12 grid gap-6 sm:grid-cols-3">
+          {AREAS.map((area, i) => (
+            <li key={area.title} className={`rounded-[3px_3px_18px_3px] p-5 shadow-md transition hover:scale-[1.03] ${["-rotate-1 bg-[#f6e6c4]", "rotate-1 bg-[#e3d7e4]", "-rotate-[0.5deg] bg-[#dce5d5]"][i]}`}>
+              <p className="text-xs font-bold tracking-wider uppercase opacity-60">{area.state}</p>
+              <h2 className="mt-2">{area.title}</h2>
+              <p className="mt-1 font-hand text-lg">{area.text}</p>
             </li>
           ))}
         </ul>

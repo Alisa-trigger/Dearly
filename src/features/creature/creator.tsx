@@ -17,7 +17,7 @@ function Chips<T extends string>({ name, value, options, onPick, locked }: { nam
         const why = locked?.(o) ?? null;
         return (
           <button key={o} type="button" role="radio" aria-checked={value === o} disabled={!!why} title={why ?? undefined} onClick={() => onPick(o)}
-            className={`border-2 border-edge px-2.5 py-1 text-sm font-bold ${value === o ? "bg-plum text-white shadow-[3px_3px_0_var(--color-edge)]" : "bg-paper hover:bg-blush"} disabled:opacity-50`}>
+            className={`border border-edge px-2.5 py-1 text-sm font-bold ${value === o ? "bg-plum text-white shadow-sm" : "bg-paper hover:bg-blush"} disabled:opacity-50`}>
             {label(o)}{why ? " 🔒" : ""}
           </button>
         );
@@ -31,9 +31,9 @@ function Swatches({ name, value, colors, onPick }: { name: string; value: string
     <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label={name}>
       {colors.map((c) => (
         <button key={c} type="button" role="radio" aria-checked={value === c} aria-label={`${name} ${c}`} onClick={() => onPick(c)}
-          className={`h-8 w-8 border-2 border-edge ${value === c ? "shadow-[3px_3px_0_var(--color-edge)] outline outline-2 outline-offset-2 outline-plum" : ""}`} style={{ background: c }} />
+          className={`h-8 w-8 border border-edge ${value === c ? "shadow-sm outline outline-2 outline-offset-2 outline-plum" : ""}`} style={{ background: c }} />
       ))}
-      <input type="color" aria-label={`Pick your own ${name} colour`} value={value} onChange={(e) => onPick(e.target.value)} className="h-8 w-10 cursor-pointer border-2 border-edge bg-paper" />
+      <input type="color" aria-label={`Pick your own ${name} colour`} value={value} onChange={(e) => onPick(e.target.value)} className="h-8 w-10 cursor-pointer border border-edge bg-paper" />
     </div>
   );
 }
@@ -72,7 +72,7 @@ export function CompanionCreator({ initial, entries, hasSaved }: { initial: Comp
         <div className="mt-3 flex flex-wrap justify-center gap-1" role="group" aria-label="Try an expression">
           {EXPRESSIONS.map((x) => (
             <button key={x} type="button" aria-pressed={expression === x} onClick={() => setExpression(x)}
-              className={`border-2 border-edge px-2 py-0.5 text-xs font-bold ${expression === x ? "bg-plum text-white" : "bg-paper hover:bg-blush"}`}>{label(x)}</button>
+              className={`border border-edge px-2 py-0.5 text-xs font-bold ${expression === x ? "bg-plum text-white" : "bg-paper hover:bg-blush"}`}>{label(x)}</button>
           ))}
         </div>
         <button type="button" className="btn-outline mt-3 w-full" onClick={hear}>Hear it say hello</button>
@@ -82,7 +82,7 @@ export function CompanionCreator({ initial, entries, hasSaved }: { initial: Comp
         <div role="tablist" aria-label="Customise" className="flex flex-wrap gap-2">
           {TABS.map((t) => (
             <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-              className={`border-2 border-edge px-3 py-1 text-sm font-bold ${tab === t ? "bg-plum text-white shadow-[3px_3px_0_var(--color-edge)]" : "bg-paper hover:bg-blush"}`}>{t}</button>
+              className={`border border-edge px-3 py-1 text-sm font-bold ${tab === t ? "bg-plum text-white shadow-sm" : "bg-paper hover:bg-blush"}`}>{t}</button>
           ))}
         </div>
 
@@ -93,7 +93,7 @@ export function CompanionCreator({ initial, entries, hasSaved }: { initial: Comp
               <div className="flex flex-wrap gap-3">
                 {SPECIES.map((s) => (
                   <button key={s.id} type="button" aria-pressed={species === s.id} onClick={() => chooseSpecies(s.id)}
-                    className={`flex flex-col items-center border-2 border-edge p-2 ${species === s.id ? "bg-blush shadow-[3px_3px_0_var(--color-edge)]" : "bg-paper hover:bg-blush"}`}>
+                    className={`flex flex-col items-center border border-edge p-2 ${species === s.id ? "bg-blush shadow-sm" : "bg-paper hover:bg-blush"}`}>
                     <Creature config={{ ...defaultConfig(s.id), colors: { ...defaultConfig(s.id).colors } }} species={s.id} size={72} label={s.label} />
                     <span className="text-sm font-bold">{s.label}</span>
                   </button>

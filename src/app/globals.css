@@ -1,24 +1,23 @@
 @import "tailwindcss";
 
-/* Tokens from the approved mock-up (docs/design/redesign-mockup.html). */
+/* The one palette: ink on dotted paper, nude pastels, pink under the pointer. */
 @theme {
-  --color-ivory: #f8f2e8;
-  --color-paper: #fffaf1;
-  --color-ink: #3a2a35;
-  --color-muted: #7a6873;
-  --color-plum: #633b58;
-  --color-plum-dark: #4a2a42;
-  --color-rose: #a9637a;
-  --color-rose-ink: #8c4a62;
-  --color-blush: #efd9da;
-  --color-line: #e4d5c6;
-  --color-taupe: #7c6a58;
-  /* Heavy outlines and hard shadows: controls should look like controls. */
-  --color-edge: #24151f;
+  --color-ivory: #fffdfa;
+  --color-paper: #fffdfa;
+  --color-ink: #35303f;
+  --color-muted: #77718a;
+  --color-plum: #35303f;
+  --color-plum-dark: #231f2b;
+  --color-rose: #e0a3ae;
+  --color-rose-ink: #9a4360;
+  --color-blush: #fbdde4;
+  --color-line: #ece6ec;
+  --color-taupe: #d9c6bd;
+  --color-edge: #e4dfe6;
   --color-danger: #b3261e;
-  --font-display: var(--font-cormorant), Georgia, serif;
-  --font-sans: var(--font-nunito), system-ui, sans-serif;
-  --font-hand: var(--font-hand-face), "Segoe Print", cursive;
+  --font-display: var(--font-title), system-ui, sans-serif;
+  --font-sans: var(--font-title), system-ui, sans-serif;
+  --font-hand: var(--font-note), "Segoe Print", cursive;
   --shadow-soft: 0 1px 2px #1d14200a, 0 10px 30px -12px #1d142026;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -26,23 +25,22 @@
 @layer base {
   body {
     @apply min-h-screen font-sans text-ink antialiased;
-    background-color: #fff;
-    background-image: linear-gradient(#6b5a6610 1px, transparent 1px), linear-gradient(90deg, #6b5a6610 1px, transparent 1px);
-    background-size: 32px 32px;
+    background: radial-gradient(#b9b4c4 1.1px, transparent 1.2px) 0 0 / 22px 22px #fbfaf8;
   }
   h1,
   h2,
   h3 {
-    @apply font-display leading-tight font-semibold text-plum-dark;
+    @apply font-display leading-tight font-semibold text-ink;
+    letter-spacing: -0.03em;
   }
   h1 {
-    @apply text-4xl;
+    font-size: clamp(1.6rem, 2.6vw, 2.25rem);
   }
   h2 {
-    @apply text-2xl;
+    @apply text-xl;
   }
   h3 {
-    @apply text-xl;
+    @apply text-base;
   }
   :focus-visible {
     outline: 2px solid var(--color-plum);
@@ -71,10 +69,10 @@
   .btn-outline:active { transform: translateY(0) scale(0.97); }
   .btn:disabled,
   .btn-outline:disabled { @apply cursor-wait opacity-60; transform: none; }
-  .btn { @apply bg-plum text-white; box-shadow: 0 6px 16px -6px #633b5880; }
-  .btn:hover { @apply bg-plum-dark; box-shadow: 0 10px 22px -8px #633b5899; }
+  .btn { @apply bg-plum text-white; box-shadow: 0 6px 16px -6px #35303f66; }
+  .btn:hover { @apply bg-plum-dark; box-shadow: 0 10px 22px -8px #35303f80; }
   .btn-outline { @apply bg-white text-ink; border-color: #e4dfe6; box-shadow: 0 2px 8px #1d14200d; }
-  .btn-outline:hover { background-color: #faf8fb; box-shadow: 0 8px 18px -8px #1d142033; }
+  .btn-outline:hover { background-color: #fbdde4; box-shadow: 0 8px 18px -8px #1d142033; }
   /* Anything that confirms a deletion or removal lives in a dropdown form. */
   details form .btn { background-color: var(--color-danger); }
   details form .btn:hover { background-color: #8f1d17; }
@@ -84,7 +82,7 @@
     border-radius: 12px;
     transition: border-color 0.2s, box-shadow 0.2s;
   }
-  .input:focus { border-color: var(--color-rose); box-shadow: 0 0 0 4px #a9637a26; outline: none; }
+  .input:focus { border-color: var(--color-rose); box-shadow: 0 0 0 4px #fbdde4; outline: none; }
   textarea.input { @apply p-3.5; }
   .link { @apply font-bold text-rose-ink underline decoration-1 underline-offset-4 hover:decoration-2; }
   .tag { @apply inline-block rounded-full bg-blush/60 px-2.5 py-0.5 text-xs font-bold tracking-wider text-plum-dark uppercase; }
@@ -186,7 +184,7 @@
 @media print { .companion-dock { display: none; } }
 
 /* "Try Dearly AI": the sample memory world. */
-.demo-note { border-radius: 16px; border: 1px solid #e6e1e8; background: var(--color-blush); padding: 1rem 1.25rem; box-shadow: 4px 4px 0 var(--color-edge); }
+.demo-note { border-radius: 16px; border: 1px solid #e6e1e8; background: var(--color-blush); padding: 1rem 1.25rem; box-shadow: var(--shadow-soft); }
 .demo-answer { border-radius: 16px; border: 1px solid #e6e1e8; background: #fff; padding: 1rem; box-shadow: var(--shadow-soft); }
 .demo-page { border-radius: 14px; border: 1px solid #e6e1e8; background: var(--color-paper); padding: 0.9rem 1rem; box-shadow: var(--shadow-soft); scroll-margin-top: 1rem; }
 .demo-page:target { background: var(--color-blush); box-shadow: var(--shadow-soft); }
@@ -194,29 +192,12 @@
 .demo-book { display: grid; gap: 1rem; }
 @media (min-width: 640px) { .demo-book { grid-template-columns: 1fr 1fr; border: 1px solid #e6e1e8; background: var(--color-taupe); padding: 0.75rem; } }
 
-/* Shell: five places across the top; on a phone they move to a bar at the bottom. */
-.shell-head { background: #fffffff2; border-bottom: 1px solid #ececec; }
-.places { display: flex; flex: 1; gap: 0.35rem; }
-.places a { border-radius: 10px; padding: 0.4rem 0.85rem; font-size: 0.9rem; font-weight: 700; }
-.places a:hover { background: #f3f1f4; }
-.places a[aria-current] { background: var(--color-plum); color: #fff; }
-.places-icon { display: none; }
-.rooms { order: 5; display: flex; width: 100%; gap: 1.25rem; overflow-x: auto; font-size: 0.85rem; font-weight: 600; color: var(--color-muted); white-space: nowrap; }
-.rooms a { padding-bottom: 0.2rem; border-bottom: 2px solid transparent; }
-.rooms a[aria-current] { color: var(--color-ink); border-color: var(--color-plum); }
-@media (max-width: 719px) {
-  .places { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; justify-content: space-around; background: #fff; border-top: 1px solid #e6e2e8; padding: 0.35rem 0.25rem calc(0.35rem + env(safe-area-inset-bottom)); gap: 0; }
-  .places a { display: flex; flex-direction: column; align-items: center; padding: 0.3rem 0.35rem; font-size: 0.7rem; }
-  .places-icon { display: block; font-size: 1.1rem; }
-  .shell-main { padding-bottom: 9rem; }
+/* On a phone the bar sits at the bottom, so the companion moves up out of its way. */
+@media (max-width: 760px) {
   .companion-dock { bottom: 4.6rem; }
   .companion-body svg { width: 56px; height: auto; }
 }
 
-/* Pages settle into place. "backwards" leaves no transform behind afterwards. */
-.shell-main > * { animation: page-in 0.55s var(--ease) backwards; }
-.shell-main > :nth-child(2) { animation-delay: 0.06s; }
-.shell-main > :nth-child(n + 3) { animation-delay: 0.12s; }
 @keyframes page-in { from { opacity: 0; transform: translateY(14px); } }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) {
