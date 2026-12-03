@@ -598,7 +598,7 @@ try {
   await pageP.click("Add photo");
   check("a photo uploads and appears on the entry", await pageP.until(`!!document.querySelector(".polaroid img")`, 40_000));
   await wait(1500);
-  check("the photo really loads, with its caption", (await pageP.evaluate(`document.querySelector(".polaroid img")?.naturalWidth ?? 0`)) > 0 && (await pageP.has("Ducks at the lake")));
+  check("the photo really loads, with its caption", (await pageP.until(`(document.querySelector(".polaroid img")?.naturalWidth ?? 0) > 0`, 20_000)) && (await pageP.has("Ducks at the lake")));
   const stored = (await admin.from("diary_media").select("storage_path, uploaded, size_bytes").eq("owner_id", pia.id)).data ?? [];
   check("the file is stored privately under the person's own folder", stored.length === 1 && stored[0].uploaded && stored[0].storage_path.startsWith(`${pia.id}/${entryP}/`));
   check("the photo is not public", (await fetch(`${url}/storage/v1/object/public/diary-media/${stored[0]?.storage_path}`)).status >= 400);
