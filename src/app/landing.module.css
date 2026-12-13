@@ -55,3 +55,53 @@
 .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; width: min(76rem, calc(100% - 2 * clamp(1.1rem, 5vw, 4rem))); margin: 0 auto; padding: 2rem 0 3rem; border-top: 1.5px solid #2b2a2233; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; }
 .foot a:hover { text-decoration: underline; }
 @media (max-width: 860px) { .tiles { grid-template-columns: minmax(0, 1fr); } .tile { min-height: 9rem; } }
+
+/* Scroll reveal: content rises into place once, the first time it is seen. */
+[data-reveal] { opacity: 0; translate: 0 28px; transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), translate 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+[data-reveal][data-seen="true"] { opacity: 1; translate: 0 0; }
+@media (prefers-reduced-motion: reduce) { [data-reveal] { opacity: 1; translate: 0 0; transition: none; } }
+
+/* A slow ribbon of words under the hero. */
+.ribbon { overflow: hidden; border-block: 1.5px solid #2b2a2233; background: var(--cream); padding: 0.9rem 0; margin-top: 2.5rem; }
+.ribbon div { display: flex; width: max-content; gap: 3rem; animation: slide 38s linear infinite; font-family: var(--serif), Georgia, serif; font-size: 1.7rem; font-style: italic; white-space: nowrap; }
+.ribbon span::after { content: "✦"; margin-left: 3rem; font-style: normal; font-size: 0.9rem; color: var(--rust); }
+.ribbon:hover div { animation-play-state: paused; }
+@keyframes slide { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .ribbon div { animation: none; } }
+
+/* How it goes: three steps, each with a big numeral. */
+.steps { width: min(76rem, calc(100% - 2 * clamp(1.1rem, 5vw, 4rem))); margin: 0 auto; padding: 3rem 0; }
+.steps h2, .voices h2 { font-family: var(--serif), Georgia, serif; font-size: clamp(2.2rem, 5.5vw, 4.4rem); font-weight: 400; line-height: 1; letter-spacing: -0.035em; color: var(--ink); }
+.steps h2 em, .voices h2 em { font-style: italic; color: var(--rust); }
+.stepList { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; margin-top: 2.4rem; }
+.step { border-top: 1.5px solid var(--ink); padding-top: 1rem; }
+.step b { display: block; font-family: var(--serif), Georgia, serif; font-size: 4rem; font-weight: 400; line-height: 1; color: var(--rust); }
+.step h3 { margin-top: 0.6rem; font-family: var(--serif), Georgia, serif; font-size: 1.7rem; font-weight: 400; color: var(--ink); }
+.step p { margin-top: 0.4rem; font-size: 0.8rem; line-height: 1.65; }
+@media (max-width: 860px) { .stepList { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; } }
+
+/* Voices: two rows of notes drifting in opposite directions. Sample characters, labelled as such. */
+.voices { overflow: hidden; background: var(--sage); border-radius: 2.5rem; margin: 2rem clamp(0.5rem, 2vw, 1.5rem); padding: 3.5rem 0; }
+.voices header { width: min(76rem, calc(100% - 2 * clamp(1.1rem, 5vw, 4rem))); margin: 0 auto 2rem; }
+.voices header p { max-width: 34rem; margin-top: 0.8rem; font-size: 0.78rem; line-height: 1.6; }
+.lane { display: flex; width: max-content; gap: 1.2rem; padding: 0.7rem 0; animation: slide 60s linear infinite; }
+.lane.back { animation-direction: reverse; animation-duration: 75s; }
+.voices:hover .lane { animation-play-state: paused; }
+.quote { width: 19rem; flex: none; border-radius: 3px 3px 20px 3px; padding: 1.2rem; box-shadow: 0 18px 22px -18px #2b2a22b3; transition: rotate 0.3s; }
+.quote:nth-child(odd) { rotate: -1.2deg; }
+.quote:nth-child(even) { rotate: 1deg; }
+.quote:hover { rotate: 0deg; }
+.quote p { font-family: var(--serif), Georgia, serif; font-size: 1.3rem; line-height: 1.2; letter-spacing: -0.01em; }
+.quote small { display: block; margin-top: 0.9rem; font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.1em; }
+@media (prefers-reduced-motion: reduce) { .lane { animation: none; flex-wrap: wrap; width: auto; padding-inline: clamp(1.1rem, 5vw, 4rem); } }
+
+/* The last word. */
+.last { width: min(76rem, calc(100% - 2 * clamp(1.1rem, 5vw, 4rem))); margin: 0 auto; padding: 4.5rem 0 3rem; text-align: center; }
+.last h2 { font-family: var(--serif), Georgia, serif; font-size: clamp(2.8rem, 8vw, 7rem); font-weight: 400; line-height: 0.95; letter-spacing: -0.04em; color: var(--ink); }
+.last h2 em { position: relative; display: inline-block; font-style: italic; color: var(--rust); }
+.last .cta { justify-content: center; }
+.last .btn { font-size: 0.9rem; padding: 0.9rem 1.8rem; }
+
+.fill { display: flex; height: 100%; flex-direction: column; justify-content: space-between; }
+.tile { padding: 0; }
+.tile > .fill { padding: 1.2rem; min-height: inherit; }
