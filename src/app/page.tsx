@@ -19,24 +19,6 @@ const PLACES = [
   { n: "06", title: "Companion", text: "A small friend in the corner, and an AI that tells you what it can read.", bg: "#f1d9c6" },
 ];
 
-const WORDS = ["write privately", "write together", "send a letter", "walk down memory lane", "remember the birthday", "keep the small things"];
-
-const STEPS = [
-  { n: "1", title: "Write", text: "Begin with a private page. Nothing leaves it unless you say so." },
-  { n: "2", title: "Share on purpose", text: "Invite someone into a shared book, or send a letter. You choose each time." },
-  { n: "3", title: "Come back", text: "Plans, reminders and Memory Lane bring the good days back around." },
-];
-
-/** Invented characters from the demo world. These are samples, not reviews from real people. */
-const VOICES = [
-  { text: "I wrote the bread down, and it rose again on the page.", who: "Mira · sample diarist", bg: "#f6e6c4" },
-  { text: "Two pages side by side felt like sitting in the same kitchen.", who: "Noor · sample friend", bg: "#f2d3ce" },
-  { text: "A letter I could not say out loud finally had somewhere to go.", who: "Nani · sample letter", bg: "#e3d7e4" },
-  { text: "It tells me what it can read before it reads anything.", who: "Mira · sample companion note", bg: "#d6dfe6" },
-  { text: "The reminder came a day before the birthday. I cried a little.", who: "Noor · sample plan", bg: "#dce5d5" },
-  { text: "Walking back through last December, I found us laughing.", who: "Mira · sample memory", bg: "#f1d9c6" },
-];
-
 export default function HomePage() {
   return (
     <div className={`${s.page} ${serif.variable} ${mono.variable}`}>
@@ -70,10 +52,6 @@ export default function HomePage() {
         </div>
       </header>
 
-      <div className={s.ribbon} aria-hidden="true">
-        <div>{[...WORDS, ...WORDS, ...WORDS, ...WORDS].map((word, i) => <span key={i}>{word}</span>)}</div>
-      </div>
-
       <section className={s.inside} aria-labelledby="inside">
         <Reveal><h2 id="inside">Inside<br />Dearly</h2>
         <p>Six places, one small world. You choose what is shared, always on purpose.</p></Reveal>
@@ -97,40 +75,6 @@ export default function HomePage() {
       <MindMap />
 
       <Plan />
-
-      <section className={s.steps} aria-labelledby="how">
-        <Reveal><h2 id="how">How it <em>goes</em></h2></Reveal>
-        <ol className={s.stepList}>
-          {STEPS.map((step, i) => (
-            <li key={step.n}>
-              <Reveal delay={i * 120} className={s.step}>
-                <b>{step.n}</b>
-                <h3>{step.title}</h3>
-                <p>{step.text}</p>
-              </Reveal>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className={s.voices} aria-labelledby="voices">
-        <header>
-          <Reveal>
-            <h2 id="voices">Little <em>voices</em></h2>
-            <p>Invented characters from our sample world, Mira, Noor and Nani. These are not reviews from real people.</p>
-          </Reveal>
-        </header>
-        {[false, true].map((back) => (
-          <div key={String(back)} className={`${s.lane} ${back ? s.back : ""}`} aria-hidden={back}>
-            {[...VOICES, ...VOICES].map((voice, i) => (
-              <figure key={i} className={s.quote} style={{ background: voice.bg }}>
-                <blockquote><p>{voice.text}</p></blockquote>
-                <small>{voice.who}</small>
-              </figure>
-            ))}
-          </div>
-        ))}
-      </section>
 
       <section className={s.last}>
         <Reveal>

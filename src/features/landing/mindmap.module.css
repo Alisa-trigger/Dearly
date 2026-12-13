@@ -1,5 +1,5 @@
 /* A finely drawn mind map: hairlines, small hand lettering, marker highlights and margin notes. */
-.wrap { width: min(76rem, calc(100% - 2 * clamp(1.1rem, 5vw, 4rem))); margin: 0 auto; padding: 4rem 0 2rem; }
+.wrap { width: min(76rem, calc(100% - 2 * clamp(1.1rem, 5vw, 4rem))); margin: 0 auto; padding: 2.6rem 0 1rem; }
 .wrap h2 { font-family: var(--serif), Georgia, serif; font-size: clamp(2.2rem, 5.5vw, 4.4rem); font-weight: 400; line-height: 1; letter-spacing: -0.035em; color: #2b2a22; }
 .wrap h2 em { font-style: italic; color: #7a3b2e; }
 .wrap h2 + p { max-width: 36rem; margin-top: 0.9rem; font-size: 0.82rem; line-height: 1.7; }
