@@ -1,36 +1,43 @@
 import Link from "next/link";
-import { Brand } from "@/components/brand";
+import { DM_Serif_Display, Space_Mono } from "next/font/google";
+import { Phones } from "@/features/landing/phones";
+import s from "./landing.module.css";
 
-const AREAS = [
-  { title: "My Diary", text: "A private journal that only you can read.", state: "Available" },
-  { title: "Our Diary", text: "An open book where two people write side by side.", state: "Available" },
-  { title: "Our Memories", text: "Ask about a moment and see where it was written.", state: "Available" },
-];
+const serif = DM_Serif_Display({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--serif" });
+const mono = Space_Mono({ subsets: ["latin"], weight: ["400", "700"], variable: "--mono" });
 
 export default function HomePage() {
   return (
-    <div className="mx-auto max-w-[1040px] px-4 py-6">
-      <header className="flex items-center justify-between">
-        <Brand />
-        <Link href="/login" className="link">Sign in</Link>
+    <div className={`${s.page} ${serif.variable} ${mono.variable}`}>
+      <header className={s.hero}>
+        <div className={s.bar}>
+          <Link href="/" className={s.word}>Dearly</Link>
+          <nav aria-label="Start">
+            <Link href="/register">Create an account</Link>
+            <Link href="/login">Sign in</Link>
+          </nav>
+        </div>
+        <div className={s.grid}>
+          <div>
+            <p className={s.kicker}>Welcome to a diary for two —</p>
+            <h1 className={s.title}>
+              More than a{" "}
+              <em>
+                diary.
+                <svg className={s.ring} viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M20 46C14 18 70 6 118 8c52 2 80 16 78 36-2 22-52 32-106 30C42 72 4 62 8 40c3-14 30-26 62-30" />
+                </svg>
+              </em>
+            </h1>
+            <p className={s.lead}>A little world between people. Write privately, write together, and keep what mattered, with a companion that knows only what you share.</p>
+            <p className={s.cta}>
+              <Link href="/register" className={s.btn}>Create an account</Link>
+              <Link href="/login" className={s.ghost}>I have an account</Link>
+            </p>
+          </div>
+          <Phones />
+        </div>
       </header>
-      <main className="mt-12">
-        <h1 className="!text-5xl">More than a <em className="text-[#7a4a74] not-italic">diary.</em></h1>
-        <p className="mt-2 font-hand text-2xl">A little world between people.</p>
-        <p className="mt-6 flex flex-wrap gap-3">
-          <Link href="/register" className="btn">Create an account</Link>
-          <Link href="/login" className="btn-outline">I have an account</Link>
-        </p>
-        <ul className="mt-12 grid gap-6 sm:grid-cols-3">
-          {AREAS.map((area, i) => (
-            <li key={area.title} className={`rounded-[3px_3px_18px_3px] p-5 shadow-md transition hover:scale-[1.03] ${["-rotate-1 bg-[#f6e6c4]", "rotate-1 bg-[#e3d7e4]", "-rotate-[0.5deg] bg-[#dce5d5]"][i]}`}>
-              <p className="text-xs font-bold tracking-wider uppercase opacity-60">{area.state}</p>
-              <h2 className="mt-2">{area.title}</h2>
-              <p className="mt-1 font-hand text-lg">{area.text}</p>
-            </li>
-          ))}
-        </ul>
-      </main>
     </div>
   );
 }
