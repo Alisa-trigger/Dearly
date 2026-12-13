@@ -1,29 +1,30 @@
-/* A hand-drawn mind map of Dearly. The lines draw themselves when it is first seen. */
+/* A finely drawn mind map: hairlines, small hand lettering, marker highlights and margin notes. */
 .wrap { width: min(76rem, calc(100% - 2 * clamp(1.1rem, 5vw, 4rem))); margin: 0 auto; padding: 4rem 0 2rem; }
 .wrap h2 { font-family: var(--serif), Georgia, serif; font-size: clamp(2.2rem, 5.5vw, 4.4rem); font-weight: 400; line-height: 1; letter-spacing: -0.035em; color: #2b2a22; }
 .wrap h2 em { font-style: italic; color: #7a3b2e; }
 .wrap h2 + p { max-width: 36rem; margin-top: 0.9rem; font-size: 0.82rem; line-height: 1.7; }
-.board { position: relative; margin-top: 1.6rem; border-radius: 1.4rem; background-color: #fbf8ef; background-image: radial-gradient(#2b2a2226 1px, transparent 1.2px); background-size: 20px 20px; box-shadow: 0 30px 40px -30px #2b2a22b3; padding: 0.5rem; overflow: hidden; }
-.map { display: block; width: 100%; height: auto; font-family: var(--font-note), cursive; }
-.line { fill: none; stroke: #2b2a22; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.3s ease var(--d, 0s); }
-.thin { stroke-width: 1.3; stroke: #2b2a2299; }
-.node { opacity: 0; transform-box: fill-box; transform-origin: center; scale: 0.6; transition: opacity 0.5s ease var(--d, 0s), scale 0.7s cubic-bezier(0.34, 1.6, 0.64, 1) var(--d, 0s); }
-.box { stroke: #2b2a22; stroke-width: 1.6; }
-.dash { stroke-dasharray: 6 5; }
-.title { font-family: var(--serif), Georgia, serif; font-size: 34px; letter-spacing: 0.04em; text-transform: uppercase; fill: #2b2a22; }
-.label { font-size: 19px; font-weight: 700; fill: #2b2a22; }
-.small { font-size: 14px; fill: #2b2a22; }
-.hot { fill: #c24a63; }
-.board[data-seen="true"] .line { stroke-dashoffset: 0; }
-.board[data-seen="true"] .node { opacity: 1; scale: 1; }
-.board[data-seen="true"] .sway { animation: sway 6s ease-in-out 2.2s infinite alternate; }
-@keyframes sway { from { translate: 0 0; } to { translate: 0 -5px; } }
+.board { position: relative; margin-top: 1.6rem; border-radius: 1.2rem; background-color: #fbf8ef; background-image: radial-gradient(#2b2a2224 0.8px, transparent 1px); background-size: 18px 18px; box-shadow: 0 30px 40px -32px #2b2a22b3; overflow: hidden; }
+.map { display: block; width: 100%; height: auto; font-family: var(--font-note), cursive; color: #2b2a22; }
+.ink { fill: none; stroke: #2b2a22; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+.line { fill: none; stroke: #2b2a22b3; stroke-width: 1.2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.4s ease var(--d, 0s); }
+.draw { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.2s ease var(--d, 0s); }
+.fade { opacity: 0; transition: opacity 0.7s ease var(--d, 0s); }
+.mark { transform-box: fill-box; transform-origin: left center; scale: 0 1; transition: scale 0.7s ease var(--d, 0s); mix-blend-mode: multiply; }
+.tag { stroke: #2b2a22; stroke-width: 0.9; stroke-dasharray: 4 3; }
+.cap { font-family: var(--mono), monospace; font-size: 10.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; fill: #2b2a22; }
+.hand { font-size: 14px; fill: #2b2a22; }
+.note { font-size: 12.5px; fill: #c0392b; }
+.blue { fill: #2f6ea5; }
+.serif { font-family: var(--serif), Georgia, serif; fill: #2b2a22; }
+.board[data-seen="true"] .line, .board[data-seen="true"] .draw { stroke-dashoffset: 0; }
+.board[data-seen="true"] .fade { opacity: 1; }
+.board[data-seen="true"] .mark { scale: 1 1; }
 .list { display: none; }
 @media (max-width: 760px) {
   .map { display: none; }
-  .list { display: grid; gap: 0.8rem; padding: 0.8rem; font-family: var(--font-note), cursive; }
-  .list li { border-radius: 3px 3px 18px 3px; padding: 1rem; box-shadow: 0 12px 16px -12px #2b2a2280; }
-  .list b { display: block; font-size: 1.15rem; }
-  .list span { font-size: 0.95rem; }
+  .list { display: grid; gap: 0.7rem; padding: 0.9rem; font-family: var(--font-note), cursive; }
+  .list li { border: 1px solid #2b2a2259; border-radius: 4px; background: #fffdfa; padding: 0.8rem 0.9rem; }
+  .list b { display: inline-block; margin-bottom: 0.3rem; border: 1px dashed #2b2a22; padding: 0.05rem 0.5rem; font-family: var(--mono), monospace; font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; }
+  .list span { display: block; font-size: 0.95rem; line-height: 1.5; }
 }
-@media (prefers-reduced-motion: reduce) { .line { transition: none; stroke-dashoffset: 0; } .node { transition: none; opacity: 1; scale: 1; } .sway { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .line, .draw { transition: none; stroke-dashoffset: 0; } .fade { transition: none; opacity: 1; } .mark { transition: none; scale: 1 1; } }

@@ -26,21 +26,59 @@
 }
 @media (prefers-reduced-motion: reduce) { .ring path { animation: none; stroke-dashoffset: 0; } }
 
-/* Three phones that overlap, each a little crooked, like a pinned-up mock-up. */
-.phones { position: relative; height: clamp(24rem, 44vw, 36rem); }
-.phone { position: absolute; width: 46%; aspect-ratio: 9 / 18.5; border: 7px solid #26241d; border-radius: 2.2rem; background: #26241d; box-shadow: 0 30px 40px -24px #2b2a2299; transition: translate 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
-.phone::before { content: ""; position: absolute; z-index: 2; top: 0.45rem; left: 50%; width: 28%; height: 0.6rem; translate: -50% 0; border-radius: 999px; background: #26241d; }
-.p1 { left: 0; top: 14%; rotate: -7deg; z-index: 1; }
-.p2 { left: 27%; top: 0; z-index: 3; }
-.p3 { right: 0; top: 18%; rotate: 6deg; z-index: 2; }
-.phone:hover { translate: 0 -10px; }
-.screen { display: flex; height: 100%; flex-direction: column; gap: 0.45rem; overflow: hidden; border-radius: 1.6rem; padding: 1.6rem 0.8rem 0.8rem; }
-.screen small { font-size: 0.55rem; text-transform: uppercase; letter-spacing: 0.12em; }
-.screen b { font-family: var(--serif), Georgia, serif; font-size: 1.05rem; font-weight: 400; line-height: 1.05; letter-spacing: -0.02em; }
-.screen b.big { font-size: 1.9rem; }
-.screen i { border-radius: 3px 3px 10px 3px; padding: 0.5rem; font-style: normal; font-size: 0.6rem; line-height: 1.35; box-shadow: 0 6px 8px -6px #2b2a2266; }
-.seal { align-self: center; width: 2rem; height: 2rem; border-radius: 50%; background: #a34a3a; box-shadow: 0 4px 6px -2px #2b2a2299; }
-@media (max-width: 860px) { .phones { height: 22rem; margin-top: 1rem; } }
+/* One iPhone with a Dynamic Island. Everything inside scales with the phone's width. */
+.stageBox { position: relative; display: grid; place-items: center; padding: 0.5rem 0 0; }
+.cq { container-type: inline-size; width: clamp(14.5rem, 20vw, 17.5rem); }
+.titan { position: relative; aspect-ratio: 9 / 19.5; border-radius: 15cqw; padding: 1.5cqw; background: linear-gradient(145deg, #d9d2c4, #8d867a 38%, #e4ded2 58%, #7c766b); box-shadow: 0 40px 50px -26px #2b2a22b3, 0 2px 0 #fff6 inset; animation: bob 6s ease-in-out infinite alternate; }
+.bezel { height: 100%; border-radius: 13.6cqw; padding: 2.2cqw; background: #0a0a0b; }
+.display { position: relative; height: 100%; overflow: hidden; border-radius: 11.6cqw; background: #fbf6ea; color: #2b2a22; }
+.bL, .bR { position: absolute; width: 1.2cqw; border-radius: 1cqw; background: linear-gradient(90deg, #9a9387, #d9d2c4); }
+.bL { left: -0.8cqw; } .bR { right: -0.8cqw; }
+.btn1 { top: 17%; height: 4%; } .btn2 { top: 24%; height: 8%; } .b3 { top: 34%; } .btn3 { top: 28%; height: 13%; }
+
+.island { position: absolute; z-index: 6; top: 3cqw; left: 50%; display: flex; align-items: center; justify-content: center; width: 27cqw; height: 7.8cqw; translate: -50% 0; border-radius: 99px; background: #000; overflow: hidden; animation: island 9s cubic-bezier(0.34, 1.3, 0.5, 1) 1.5s infinite; }
+.lens { position: absolute; right: 4.2cqw; width: 3cqw; height: 3cqw; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #2c3a5c, #05070d 65%); }
+.islandBody { display: flex; align-items: center; gap: 2.6cqw; padding: 0 5cqw; opacity: 0; white-space: nowrap; color: #fff; font-size: 3.5cqw; animation: islandText 9s ease 1.5s infinite; }
+.islandBody svg { width: 6.4cqw; flex: none; }
+.islandBody b { font-weight: 600; }
+.islandBody em { width: 2cqw; height: 2cqw; border-radius: 50%; background: #f2a1b6; box-shadow: 0 0 0 0 #f2a1b680; animation: ping 1.6s ease-out infinite; }
+@keyframes island { 0%, 12% { width: 27cqw; height: 7.8cqw; } 18%, 56% { width: 66cqw; height: 15cqw; } 62%, 100% { width: 27cqw; height: 7.8cqw; } }
+@keyframes islandText { 0%, 18% { opacity: 0; } 24%, 52% { opacity: 1; } 56%, 100% { opacity: 0; } }
+@keyframes ping { to { box-shadow: 0 0 0 2.2cqw #f2a1b600; } }
+
+.status { position: absolute; z-index: 5; inset: 3.4cqw 7cqw auto 8cqw; display: flex; justify-content: space-between; font-size: 4cqw; font-weight: 700; }
+.icons { display: flex; align-items: center; gap: 1.4cqw; }
+.icons svg { height: 3.2cqw; }
+.appBar { display: flex; align-items: center; justify-content: space-between; padding: 17cqw 6cqw 0; }
+.appBar svg { width: 6cqw; }
+.appBar span { text-align: center; line-height: 1.15; }
+.appBar b { display: block; font-size: 4.6cqw; font-weight: 700; }
+.appBar small { font-size: 3cqw; opacity: 0.6; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 3cqw; padding: 5cqw 5cqw 0; }
+.tileA { display: flex; min-height: 25cqw; flex-direction: column; border-radius: 1cqw 1cqw 5cqw 1cqw; padding: 3.2cqw; box-shadow: 0 3cqw 3cqw -2.4cqw #2b2a2266; font-family: var(--font-note), cursive; }
+.tileA small { font-size: 2.6cqw; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.6; }
+.tileA p { margin-top: 1.4cqw; font-size: 3.7cqw; line-height: 1.25; }
+.tileA svg { width: 70%; margin: auto; }
+.live { grid-column: 1 / -1; display: flex; align-items: center; gap: 3cqw; border-radius: 99px; background: #fff; padding: 2.6cqw 4cqw; box-shadow: 0 2cqw 4cqw -2.6cqw #2b2a2266; font-size: 3.4cqw; }
+.dots { display: flex; gap: 1.2cqw; }
+.dots i { width: 1.8cqw; height: 1.8cqw; border-radius: 50%; background: #c24a63; animation: blink 1.2s ease-in-out infinite; }
+.dots i:nth-child(2) { animation-delay: 0.2s; } .dots i:nth-child(3) { animation-delay: 0.4s; }
+@keyframes blink { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+.t1, .t2, .t3, .t4, .t5 { opacity: 0; translate: 0 5cqw; animation: tileIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.t1 { animation-delay: 0.5s; } .t2 { animation-delay: 0.65s; } .t3 { animation-delay: 0.8s; } .t4 { animation-delay: 0.95s; } .t5 { animation-delay: 1.1s; }
+@keyframes tileIn { to { opacity: 1; translate: 0 0; } }
+.dock { position: absolute; inset: auto 5cqw 7cqw; display: flex; align-items: center; gap: 3cqw; }
+.field { display: flex; flex: 1; align-items: center; gap: 2cqw; border-radius: 99px; background: #fff; padding: 3cqw 4cqw; font-size: 3.5cqw; box-shadow: 0 2cqw 4cqw -2.6cqw #2b2a2266; opacity: 0.8; }
+.field svg { width: 5cqw; }
+.round { display: grid; width: 11cqw; height: 11cqw; place-items: center; border-radius: 50%; background: #2b2a22; color: #fff; font-size: 6cqw; }
+.home { position: absolute; bottom: 2cqw; left: 50%; width: 30cqw; height: 1.2cqw; translate: -50% 0; border-radius: 99px; background: #2b2a22; }
+
+.floater { position: absolute; z-index: 2; border-radius: 3px 3px 12px 3px; padding: 0.5rem 0.8rem; font-style: normal; font-family: var(--font-note), cursive; font-size: 0.85rem; box-shadow: 0 14px 18px -12px #2b2a2299; animation: bob 5s ease-in-out infinite alternate; }
+.f1 { left: 4%; top: 24%; rotate: -6deg; background: #f6e6c4; }
+.f2 { right: 0; bottom: 22%; rotate: 5deg; background: #e3d7e4; animation-delay: -2s; }
+@keyframes bob { from { translate: 0 0; } to { translate: 0 -8px; } }
+@media (max-width: 860px) { .floater { display: none; } .cq { width: min(15.5rem, 62vw); } }
+@media (prefers-reduced-motion: reduce) { .titan, .floater, .island, .islandBody, .dots i, .islandBody em { animation: none; } .t1, .t2, .t3, .t4, .t5 { animation: none; opacity: 1; translate: 0 0; } }
 
 /* Below the hero: a big heading and pastel tiles, one for each place in Dearly. */
 .inside { width: min(76rem, calc(100% - 2 * clamp(1.1rem, 5vw, 4rem))); margin: 0 auto; padding: 4rem 0 3rem; }
