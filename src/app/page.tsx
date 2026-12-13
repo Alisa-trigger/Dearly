@@ -2,6 +2,7 @@ import Link from "next/link";
 import { DM_Serif_Display, Space_Mono } from "next/font/google";
 import { Phones } from "@/features/landing/phones";
 import { Reveal } from "@/features/landing/reveal";
+import { MindMap } from "@/features/landing/mindmap";
 import { Spread } from "@/features/landing/spread";
 import s from "./landing.module.css";
 
@@ -91,6 +92,8 @@ export default function HomePage() {
       </section>
 
       <Spread />
+
+      <MindMap />
 
       <section className={s.steps} aria-labelledby="how">
         <Reveal><h2 id="how">How it <em>goes</em></h2></Reveal>
