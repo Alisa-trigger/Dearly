@@ -6,6 +6,15 @@ import s from "./landing.module.css";
 const serif = DM_Serif_Display({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--serif" });
 const mono = Space_Mono({ subsets: ["latin"], weight: ["400", "700"], variable: "--mono" });
 
+const PLACES = [
+  { n: "01", title: "My Diary", text: "A private journal that only you can read. Pages, photos and a closed book that opens.", bg: "#f6e6c4" },
+  { n: "02", title: "Our Diary", text: "An open book where two people write side by side, live, and can pause whenever they like.", bg: "#f2d3ce" },
+  { n: "03", title: "Letters", text: "Write what you have not said yet. Once it is sent, it is theirs.", bg: "#e3d7e4" },
+  { n: "04", title: "Memory Lane", text: "Walk back through the pages and plans of a year, newest first.", bg: "#d6dfe6" },
+  { n: "05", title: "Plans", text: "Birthdays, exams and gentle reminders, kept beside the days they belong to.", bg: "#dce5d5" },
+  { n: "06", title: "Companion", text: "A small friend in the corner, and an AI that tells you what it can read.", bg: "#f1d9c6" },
+];
+
 export default function HomePage() {
   return (
     <div className={`${s.page} ${serif.variable} ${mono.variable}`}>
@@ -38,6 +47,27 @@ export default function HomePage() {
           <Phones />
         </div>
       </header>
+
+      <section className={s.inside} aria-labelledby="inside">
+        <h2 id="inside">Inside<br />Dearly</h2>
+        <p>Six places, one small world. You choose what is shared, always on purpose.</p>
+        <ul className={s.tiles}>
+          {PLACES.map((place) => (
+            <li key={place.title} className={s.tile} style={{ background: place.bg }}>
+              <small>{place.n}</small>
+              <div>
+                <h3>{place.title}</h3>
+                <p>{place.text}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <footer className={s.foot}>
+        <span>Dearly · a little world between people</span>
+        <span><Link href="/register">Create an account</Link> · <Link href="/login">Sign in</Link></span>
+      </footer>
     </div>
   );
 }

@@ -41,3 +41,17 @@
 .screen i { border-radius: 3px 3px 10px 3px; padding: 0.5rem; font-style: normal; font-size: 0.6rem; line-height: 1.35; box-shadow: 0 6px 8px -6px #2b2a2266; }
 .seal { align-self: center; width: 2rem; height: 2rem; border-radius: 50%; background: #a34a3a; box-shadow: 0 4px 6px -2px #2b2a2299; }
 @media (max-width: 860px) { .phones { height: 22rem; margin-top: 1rem; } }
+
+/* Below the hero: a big heading and pastel tiles, one for each place in Dearly. */
+.inside { max-width: 76rem; margin: 0 auto; padding: 4rem clamp(1.1rem, 5vw, 4rem) 3rem; }
+.inside h2 { font-family: var(--serif), Georgia, serif; font-size: clamp(2.6rem, 7vw, 6rem); font-weight: 400; line-height: 0.95; letter-spacing: -0.04em; color: var(--ink); text-transform: uppercase; }
+.inside > p { max-width: 32rem; margin-top: 1rem; font-size: 0.85rem; line-height: 1.7; }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; margin-top: 2.2rem; }
+.tile { display: flex; min-height: 13rem; flex-direction: column; justify-content: space-between; border-radius: 1.2rem; padding: 1.2rem; transition: translate 0.35s cubic-bezier(0.22, 1, 0.36, 1), rotate 0.35s cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 0 18px 24px -20px #2b2a2299; }
+.tile:hover { translate: 0 -6px; rotate: -1deg; }
+.tile small { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.12em; }
+.tile h3 { font-family: var(--serif), Georgia, serif; font-size: 2rem; font-weight: 400; line-height: 1; letter-spacing: -0.03em; color: var(--ink); }
+.tile p { margin-top: 0.5rem; font-size: 0.78rem; line-height: 1.55; }
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; max-width: 76rem; margin: 0 auto; padding: 2rem clamp(1.1rem, 5vw, 4rem) 3rem; border-top: 1.5px solid #2b2a2233; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; }
+.foot a:hover { text-decoration: underline; }
+@media (max-width: 860px) { .tiles { grid-template-columns: minmax(0, 1fr); } .tile { min-height: 9rem; } }
